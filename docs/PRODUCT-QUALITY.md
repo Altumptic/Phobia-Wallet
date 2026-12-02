@@ -29,7 +29,7 @@ releases must meet. Every claim here has a proof or is marked as open. Items ref
 | 1 | Unlock is slow, and the window stalls after the password. | N.3 | Measured 2026-12-02. A freeze on #169 (a blocking sealed-file read on the UI thread) is fixed. The window opens in 1.5–3.1 s; the longest UI stretch is 0.9 s warm and 2.5 s cold, mostly page layout. |
 | 2 | ZEC sends fail on the public build. | N.0 | Fixed in PR #169 (v5 transactions, NU7 branch id). No release yet. |
 | 3 | No hardware wallet. Serious users ask for it first. | P2.1 (H.2) | Not started. Needs physical devices to test on. |
-| 4 | No audit. The wallet says so, which is honest, and it still weighs on trust. | R.3 | `AUDIT:NONE`. |
+| 4 | No audit. The wallet says so, which is honest, and it still weighs on trust. | R.3 | `AUDIT:NONE`. The scope for reviewers is written: [AUDIT_SCOPE.md](AUDIT_SCOPE.md). |
 | 5 | Balances come from public servers. When a server is silent, the wallet says "could not be read". | §7 of ROADMAP | Honest behaviour. It is also inconvenient, and it is the first thing a user sees on a bad day. |
 | 6 | The Windows publisher is shown as unknown. | R.1 | Self-signed certificate. A certificate from a certificate authority is needed. |
 | 7 | The documentation is long, and a newcomer cannot find the main point quickly. | this file, ROADMAP §1 | Improved on 2026-11-08. The README should link here for newcomers. |
@@ -53,7 +53,7 @@ product, not only as code.
 
 | Requirement (PSB section) | State | Action | Roadmap | Due |
 |---|---|---|---|---|
-| Independent review of cryptography and key handling (PSB §7: a second reviewer for security-sensitive changes; §9: evidence pack) | `AUDIT:NONE` | Write the scope of an external review of the key, derivation, signing and unlock code. Request two quotes. | R.3 | Scope by 2026-12-31 |
+| Independent review of cryptography and key handling (PSB §7: a second reviewer for security-sensitive changes; §9: evidence pack) | `AUDIT:NONE` | Scope written 2026-12-02 ([AUDIT_SCOPE.md](AUDIT_SCOPE.md)). Send it to two firms and compare quotes. | R.3 | Sent by 2026-12-31 |
 | Reproducible installers (§3.1, §4.2) | Managed assemblies are byte-identical; installers and the APK are not | Publish which files reproduce, and make the installer reproducible or document why it cannot be. | R.4 | 2027-Q1 |
 | Certificate from a certificate authority for Windows (§3.2) | Self-signed | Order a certificate for an individual developer. | R.1 | Order by 2026-12-15 |
 | Security email and a security.txt on a domain (§8) | Email not decided; security.txt only in the repository | Decide the email. Publish security.txt on a domain the project controls. | R.7, R.8 | 2026-12-31 |
