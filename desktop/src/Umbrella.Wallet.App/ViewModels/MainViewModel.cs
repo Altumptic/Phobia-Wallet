@@ -3007,6 +3007,7 @@ public partial class MainViewModel : ViewModelBase
         // The panic password (roadmap P1.3) is checked first, before the throttle: it has to work after
         // whatever mistakes somebody standing over the user forced. The check runs on every unlock and
         // costs the same whether one is set or not.
+        var timings = UnlockTimings.Start();
         var typed = Password;
         if (await Task.Run(() => Panic.Matches(typed)))
         {
@@ -3026,12 +3027,15 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
+        timings.Mark("panic-check");
         await RunBusyAsync(async () =>
         {
+            timings.Mark("busy");
             string mnemonic;
             try
             {
                 mnemonic = await _vault.UnlockAsync(Password);
+                timings.Mark("vault-opened");
             }
             catch
             {
@@ -3054,8 +3058,10 @@ public partial class MainViewModel : ViewModelBase
             _sessionPassword = Password;
             var passphrase = UnlockPassphrase ?? string.Empty; // capture before the fields are cleared
             ClearPasswordFields();
+            timings.Mark("settings-saved");
             SetUnlocked(mnemonic, passphrase);
             ActiveSection = "Portfolio";
+            timings.Mark("portfolio-shown");
             StatusMessage = passphrase.Length > 0
                 ? "Hidden wallet unlocked · loading chain balances"
                 : "Vault unlocked · loading chain balances";
@@ -3064,6 +3070,7 @@ public partial class MainViewModel : ViewModelBase
         // balances on screen, while the live ones are read. Awaiting it here kept every button that
         // waits on IsBusy grey for as long as the first refresh took.
         if (IsUnlocked) _ = RefreshLiveDataAsync();
+        timings.Mark("refresh-started");
     }
 
     /// <summary>
@@ -6044,9 +6051,11 @@ public partial class MainViewModel : ViewModelBase
 
     private void SetUnlocked(string mnemonic, string passphrase = "")
     {
+        var timings = UnlockTimings.Continue();
         _unlockedMnemonic = mnemonic;
         LoadWatchSpec(mnemonic);   // a watch-only wallet's secret is a key to its description (H.5)
         LoadExplorerKey(mnemonic); // the user's own explorer key, if this wallet saved one (N.15)
+        timings.Mark("sealed-files");
         // Push the BIP39 passphrase onto the shared deriver BEFORE any derivation, so accounts,
         // balance scans and signing all target the same (possibly hidden) wallet.
         _unlockedPassphrase = passphrase ?? "";
@@ -6056,28 +6065,38 @@ public partial class MainViewModel : ViewModelBase
         var isBip39 = _mnemonics.Validate(mnemonic).IsValid;
         _isTonWallet = !isBip39 && TonMnemonic.IsTonMnemonic(mnemonic);
         _isMoneroWallet = !isBip39 && !_isTonWallet && MoneroMnemonic.IsMoneroMnemonic(mnemonic);
+        timings.Mark("phrase-kind");
         IsUnlocked = true;
         RefreshWalletList(); // reflect which wallet is now active in the switcher
+        timings.Mark("unlocked-view");
         // Exchange keys are encrypted with a key derived from the seed, so they can only be
         // read once the wallet is unlocked.
         _ = LoadExchangesAsync(mnemonic);
         DeriveAccounts(mnemonic);
+        timings.Mark("derive-accounts");
         _accountsWalletKey = ActiveWalletCacheKey;   // these rows are this wallet's from here on
         if (!IsWatchWallet) LoadFoundAccounts(); // money this phrase holds at other wallets' paths, from its last scan
+        timings.Mark("found-accounts");
         OnPropertyChanged(nameof(SignMsgAddress)); // the Ethereum address the sign-message tool uses
         SignMsgSignature = string.Empty;
         SignMsgInput = string.Empty;
         RestoreCachedBalances(); // show last-known totals instantly; the live refresh corrects them
+        timings.Mark("cached-balances");
         SelectFirstReceive();
+        timings.Mark("receive-target");
         LoadActivity(); // restore the saved history before logging this unlock on top
         LoadAddressBook(); // saved Send destinations for this device
+        timings.Mark("activity-and-contacts");
         _ = LoadWatchAddressesAsync(); // the addresses this wallet watches
         ResumeSwapTracking(); // a swap paid before the wallet was closed is followed to its end
         PushActivity("Security", "Vault", "unlocked", "this device", "now");
+        timings.Mark("swaps-and-log");
         _onChainRows.Clear();
         HistorySynced = false; // this wallet's history hasn't been pulled yet → show "loading", not "empty"
         if (!_isTonWallet && !_isMoneroWallet) _ = LoadOnChainHistoryAsync(); // real on-chain history across the user's addresses
         else _ = LoadTxNotesAsync();   // no history read to bring them in: this wallet's notes, for its own rows
+        timings.Mark("history-started");
+        timings.Finish();
     }
 
     private void SelectFirstReceive()
@@ -6295,7 +6314,7 @@ public partial class MainViewModel : ViewModelBase
     /// time keeps the lists whole whoever calls.</summary>
     private void RefreshHoldings()
     {
-        lock (_holdingsGate) RefreshHoldingsCore();
+        lock (_holdingsGate) UiWork.Time("holdings", RefreshHoldingsCore);
     }
 
     private readonly object _holdingsGate = new();
@@ -6461,7 +6480,9 @@ public partial class MainViewModel : ViewModelBase
             .Select(a => (a.Price * a.Amount, a.Change24h))
             .ToList();
 
-    private void RecalcBalance()
+    private void RecalcBalance() => UiWork.Time("total", RecalcBalanceCore);
+
+    private void RecalcBalanceCore()
     {
         // The total is a sum of what the wallet actually knows. Anything it could not read is counted
         // separately and said out loud, because a number quietly missing an asset is a wrong number

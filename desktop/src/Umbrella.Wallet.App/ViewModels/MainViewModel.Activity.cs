@@ -393,7 +393,9 @@ public partial class MainViewModel
 
             // What this wallet has read before is on screen at once, and stays whatever the explorers
             // answer this time: a server that is rate-limiting today must not make last month vanish.
-            var kept = dataKey is null ? [] : _historyStore.Load(dataKey);
+            // Decrypting up to 3,000 kept rows is done off the UI thread too.
+            var kept = dataKey is null ? [] : await Task.Run(() => _historyStore.Load(dataKey));
+            if (epoch != _lockEpoch) return;
             if (_onChainRows.Count == 0 && kept.Count > 0)
             {
                 ShowOnChainHistory(kept);
@@ -415,23 +417,29 @@ public partial class MainViewModel
                 // branch (Taproot included) — each transaction judged against the whole set, so change
                 // coming back is netted out of "sent" and a spend funded only by change still appears
                 // (roadmap P0.1). Capped per branch so a huge index never fans out into hundreds of calls.
-                foreach (var (sym, chain) in new[] { ("BTC", ChainId.Btc), ("LTC", ChainId.Ltc), ("BCH", ChainId.Bch), ("DOGE", ChainId.Doge) })
+                // Deriving every script to the scan horizon on four chains is real work (about a tenth of a
+                // second, more on a slow machine): off the UI thread, so the window answers at once (N.3).
+                var plans = await Task.Run(() =>
                 {
-                    HistoryAddressPlan plan;
-                    try
+                    var list = new List<(string Symbol, HistoryAddressPlan Plan)>();
+                    foreach (var (sym, chain) in new[] { ("BTC", ChainId.Btc), ("LTC", ChainId.Ltc), ("BCH", ChainId.Bch), ("DOGE", ChainId.Doge) })
                     {
-                        var floors = _addrIndex.FloorsFor(walletId, sym);
-                        var own = Umbrella.Wallet.Core.Psbt.OwnScripts.For(_deriver, mnemonic, chain, floors);
-                        var (_, _, network, _) = HdAddressDeriver.BitcoinLikeParams(chain);
-                        plan = HistoryAddresses.Plan(own, floors, network);
+                        try
+                        {
+                            var floors = _addrIndex.FloorsFor(walletId, sym);
+                            var own = Umbrella.Wallet.Core.Psbt.OwnScripts.For(_deriver, mnemonic, chain, floors);
+                            var (_, _, network, _) = HdAddressDeriver.BitcoinLikeParams(chain);
+                            list.Add((sym, HistoryAddresses.Plan(own, floors, network)));
+                        }
+                        catch
+                        {
+                            // this coin's history is not read this time
+                        }
                     }
-                    catch
-                    {
-                        continue;
-                    }
-
-                    reads.Add(UtxoHistoryRead(sym, plan));
-                }
+                    return list;
+                });
+                if (epoch != _lockEpoch) return;   // locked or switched while the scripts were derived
+                foreach (var (sym, plan) in plans) reads.Add(UtxoHistoryRead(sym, plan));
 
                 string? AddressOf(ChainId chain)
                 {
@@ -486,8 +494,12 @@ public partial class MainViewModel
             if (epoch != _lockEpoch) return;
 
             // This read together with every earlier one, each transaction once.
-            var all = HistoryStore.Merge(fresh, kept);
-            if (dataKey is not null) _historyStore.Save(dataKey, all);
+            IReadOnlyList<ChainTx> all = [];
+            UiWork.Time("history-merge-save", () =>
+            {
+                all = HistoryStore.Merge(fresh, kept);
+                if (dataKey is not null) _historyStore.Save(dataKey, all);
+            });
             ShowOnChainHistory(all);
             LastHistorySync = DateTime.Now.ToString("MMM d · HH:mm", Fx.Culture);
         }
@@ -547,7 +559,10 @@ public partial class MainViewModel
     /// Puts chain rows on screen: newest first, a transaction that touches two of the user's own addresses
     /// listed once, and a local "Pending" row whose transaction the chain now lists marked confirmed.
     /// </summary>
-    private void ShowOnChainHistory(IReadOnlyList<ChainTx> transactions)
+    private void ShowOnChainHistory(IReadOnlyList<ChainTx> transactions) =>
+        UiWork.Time($"history-rows ({transactions.Count})", () => ShowOnChainHistoryCore(transactions));
+
+    private void ShowOnChainHistoryCore(IReadOnlyList<ChainTx> transactions)
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var rows = new List<ActivityRowViewModel>(transactions.Count);

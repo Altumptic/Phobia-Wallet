@@ -26,7 +26,7 @@ releases must meet. Every claim here has a proof or is marked as open. Items ref
 
 | Rank | Observation | Roadmap | State on 2026-11-14 |
 |---|---|---|---|
-| 1 | Unlock is slow, and the window stalls after the password. | N.3 | Not measured yet. The Argon2id cost (64 MiB, four passes, two lanes) is deliberate and takes a second or two by itself. The rest of the unlock is what must be measured. |
+| 1 | Unlock is slow, and the window stalls after the password. | N.3 | Measured 2026-12-02. A freeze on #169 (a blocking sealed-file read on the UI thread) is fixed. The window opens in 1.5–3.1 s; the longest UI stretch is 0.9 s warm and 2.5 s cold, mostly page layout. |
 | 2 | ZEC sends fail on the public build. | N.0 | Fixed in PR #169 (v5 transactions, NU7 branch id). No release yet. |
 | 3 | No hardware wallet. Serious users ask for it first. | P2.1 (H.2) | Not started. Needs physical devices to test on. |
 | 4 | No audit. The wallet says so, which is honest, and it still weighs on trust. | R.3 | `AUDIT:NONE`. |
@@ -42,7 +42,7 @@ These block the next merge and the next release. They come first in the plan.
 |---|---|---|---|
 | Q.1 | Three open review threads on PR #169 (Bugbot): a High finding that legacy plaintext files are taken over by whichever secret opens first, a Medium finding that watch-only UTXO addresses show no history, and a Medium finding that restore leaves the watch list inconsistent. | Done on 2026-12-02: option A (plain files deleted unread, `LegacyRecords`); watched UTXO addresses read; restore sets the old list aside. Full offline suite before merge. | All threads resolved; a test for each finding; PR merged. |
 | Q.2 | ZEC sends fail on the public build. | Merge #169, then tag the next Beta. | The release page lists the new Beta; a live ZEC send is recorded in the release notes with its date. |
-| Q.3 | Unlock is not measured. | Time each step of unlock in a Release build with a scratch vault (N.3). | A table of timings in the PR; the targets in §4 are met or a dated plan exists. |
+| Q.3 | Unlock is measured (2026-12-02). | Done: `UnlockTimings` records each step in memory; the headless harness times UI stretches; the freeze is fixed. Open: page layout. | Targets in §4 met on a typical desktop, measured with the window. |
 
 ---
 
@@ -130,7 +130,7 @@ Each target says where it is measured. Where a target cannot be measured in CI, 
 
 | Area | Target | Measured by | Today |
 |---|---|---|---|
-| Unlock, from Enter to a responsive window | window responds within 1 s after key derivation; full view within 3 s on a typical desktop | timing in a Release build against a scratch vault, recorded in the PR (Q.3) | not measured |
+| Unlock, from Enter to a responsive window | window responds within 1 s after key derivation; full view within 3 s on a typical desktop | `UnlockPerformanceTests` (view-model part) and the headless harness (window) | headless 2026-12-02: open 1.5–3.1 s; longest UI stretch 0.9 s warm, 2.5 s cold; not yet met |
 | Derivation itself | a deliberate cost; not a target to remove | the Argon2id parameters are in the source and in PSB | 64 MiB, four passes, two lanes |
 | Cold start to the first screen | under 3 s on a typical desktop | timing in the UI harness (`Umbrella.Wallet.UiTests`) | not measured |
 | Parsers and attack surface | fuzzing for PSBT, BIP21, address decoding and Zcash transactions, run in CI | a fuzz project and the OpenSSF Scorecard "Fuzzing" check | Scorecard Fuzzing: 0 |
