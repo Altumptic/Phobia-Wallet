@@ -47,6 +47,16 @@ No account · no email · no KYC · no tracking · no fee on your transfers.
 > the Beta over it and the vault and settings stay. An Android copy installed before 7 October 2026 needs
 > one reinstall ([why](docs/guides/android.md#updating)).
 
+> [!IMPORTANT]
+> **Updating from Beta 6 or older:** the next Beta deletes the records older versions kept in plain text
+> instead of carrying them over, so a duress decoy can never be given the real wallet's history. History and
+> balances are read again from the chains; **the activity log, unfinished swaps and watched addresses start
+> empty.** Note any swap in progress and the addresses you watch before you update.
+> ([why](CHANGELOG.md))
+
+**New here?** Three pages are enough to start: [what it does](docs/FEATURES.md) ·
+[how to check a download](docs/BUILD_VERIFY.md) · [the honest part](#the-honest-part) (what it does not do).
+
 ## Why Phobia
 
 <table>
