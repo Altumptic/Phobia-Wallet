@@ -2142,14 +2142,15 @@ public partial class MainViewModel : ViewModelBase
 
         if (RollupNetworks.TryGetValue(key, out var rollup))
         {
-            return Accounts.FirstOrDefault(a => a.Symbol == "ETH" && a.Derivation == EvmSideDerivation
+            return Accounts.ToArray().FirstOrDefault(a => a.Symbol == "ETH" && a.Derivation == EvmSideDerivation
                 && a.Chain.Equals(rollup, StringComparison.OrdinalIgnoreCase)
                 && a.SupportStatus is "Ready" or "Receive only" && IsRealAddress(a.Address));
         }
 
         var requiredChain = TokenSendChain.GetValueOrDefault(key);
 
-        return Accounts.FirstOrDefault(a => a.Symbol == key
+        // A copy: this runs inside every holdings rebuild, and a balance answer may replace a row meanwhile.
+        return Accounts.ToArray().FirstOrDefault(a => a.Symbol == key
             && (requiredChain is null || a.Chain.Equals(requiredChain, StringComparison.OrdinalIgnoreCase))
             && !(key == "ETH" && a.Derivation == EvmSideDerivation)
             && a.SupportStatus is "Ready" or "Receive only" && IsRealAddress(a.Address));
