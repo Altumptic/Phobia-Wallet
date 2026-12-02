@@ -89,8 +89,29 @@ public static class SealedFile
         return plain;
     }
 
-    public static byte[]? Read(string path, string secret, string domain) =>
-        ReadAsync(path, secret, domain).GetAwaiter().GetResult();
+    /// <summary>
+    /// The same read, synchronously, for callers on the UI thread (the per-wallet records read at unlock).
+    ///
+    /// It used to block on <see cref="ReadAsync"/>. On the UI thread the awaited file read resumes on the UI
+    /// thread, which was the one blocked waiting for it: whenever the read did not finish at once (a larger
+    /// activity file, a busy disk), unlocking froze for good. Plain synchronous I/O here, no awaiting.
+    /// </summary>
+    public static byte[]? Read(string path, string secret, string domain)
+    {
+        if (!File.Exists(path)) return null;
+        byte[] blob;
+        try { blob = File.ReadAllBytes(path); }
+        catch { return null; }
+
+        var plain = Open(blob, secret, domain, out var legacy);
+        if (plain is not null && legacy)
+        {
+            try { AtomicFile.WriteAllBytes(path, Seal(plain, secret, domain)); }
+            catch { /* stays v1 until the next read */ }
+        }
+
+        return plain;
+    }
 
     /// <summary>Seals and writes atomically, owner-only.</summary>
     public static async Task WriteAsync(string path, byte[] plaintext, string secret, string domain, CancellationToken ct = default)
