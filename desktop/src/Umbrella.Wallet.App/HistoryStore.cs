@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text.Json;
 using Umbrella.Wallet.Infrastructure;
 using Umbrella.Wallet.Infrastructure.Network;
 
@@ -17,8 +16,8 @@ namespace Umbrella.Wallet.App;
 ///
 /// One sealed file per wallet and secret (<see cref="WalletDataKey"/>): the amounts and counterparties of
 /// someone's transfers say a great deal about them even though each is on a public chain, and a decoy or
-/// hidden wallet must never be shown the real one's. A plain-text file an earlier version wrote is taken
-/// over, sealed, by the first wallet opened under that entry, and then removed. Clearing the history
+/// hidden wallet must never be shown the real one's. A plain-text file an earlier version wrote is deleted
+/// unread (<see cref="LegacyRecords"/>); the chains give the history again. Clearing the history
 /// (Settings) deletes them all.
 /// </summary>
 public sealed class HistoryStore
@@ -44,12 +43,8 @@ public sealed class HistoryStore
             var path = PathFor(key);
             if (File.Exists(path)) return key.Read<List<ChainTx>>(path, Domain) ?? [];
 
-            var legacy = LegacyPathFor(key.WalletId);
-            if (!File.Exists(legacy)) return [];
-            var rows = JsonSerializer.Deserialize<List<ChainTx>>(File.ReadAllText(legacy)) ?? [];
-            Save(key, rows);
-            if (File.Exists(path)) File.Delete(legacy);   // only once the sealed copy is on disk
-            return rows;
+            LegacyRecords.DiscardFile(LegacyPathFor(key.WalletId));   // never handed to whichever secret opens first
+            return [];
         }
         catch
         {

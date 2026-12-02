@@ -31,10 +31,17 @@ and the four exceptions that remain, each with an end date: [docs/PSB.md](docs/P
   records kept on the device were stored per entry: unlocked under duress, the decoy listed the real
   wallet's sends and transfers. History, the activity log, swaps, cached balances, watched addresses and
   found accounts are now **encrypted** (AES-256-GCM, key from HKDF-SHA256), one file per wallet and
-  secret, so each wallet opens only its own. Files from before are taken over by the first wallet opened
-  after updating, encrypted, and removed.
-- **Watched addresses belong to a wallet now.** The list you had goes to the first wallet you open after
-  updating; another wallet starts with its own. Backups carry the encrypted list.
+  secret, so each wallet opens only its own.
+- **Records from Beta 6 and older are deleted when you update, not carried over.** Nothing on the device
+  can tell whether a plain file was the real wallet's or the decoy's (the vault is built so that nobody can
+  tell whether a decoy exists), and handing it to whichever wallet you opened first could give the real
+  history to the decoy. History and balances are read from the chains again; **the local activity log,
+  unfinished swaps and your watched addresses start empty.** Note any swap in progress, and the addresses
+  you watch, before you update. A backup from Beta 6 or older restores its wallet but not its watched
+  addresses, and says so.
+- **Watched addresses belong to a wallet now.** Each wallet has its own list; backups carry the encrypted
+  list. A watched Bitcoin, Litecoin, Bitcoin Cash or Dogecoin address now shows its history (it showed
+  none). Restoring a backup sets aside the list that was there, so the restored wallet reads only its own.
 - **Updates are accepted only when the project signed them** (PHB-2026-10, Medium). Until now a download
   was kept when it matched the release's checksum list and GitHub's digest, but both came from the same
   release page as the file, so whoever could replace all three could offer an "update". Every release

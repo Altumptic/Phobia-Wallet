@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text.Json;
 using Umbrella.Wallet.Infrastructure;
 
 namespace Umbrella.Wallet.App;
@@ -13,8 +12,8 @@ namespace Umbrella.Wallet.App;
 /// is picked up again at the next unlock, and its row says what the route itself says.
 ///
 /// One sealed file per wallet and secret (<see cref="WalletDataKey"/>): the route, the pair, the amounts
-/// and the one-time deposit address. The old shared plain-text file (<c>swaps.json</c>) is taken apart the
-/// same way as the activity log. Cleared with the history and by "Delete everything".
+/// and the one-time deposit address. The old shared plain-text file (<c>swaps.json</c>) is deleted unread,
+/// like the activity log (<see cref="LegacyRecords"/>). Cleared with the history and by "Delete everything".
 /// </summary>
 public sealed class SwapStore
 {
@@ -46,7 +45,8 @@ public sealed class SwapStore
         {
             var path = Path.Combine(_folder, key.FileName);
             if (File.Exists(path)) return key.Read<List<Entry>>(path, Domain) ?? [];
-            return TakeOverLegacy(key, walletsOnDevice);
+            LegacyRecords.DiscardFile(_legacyPath);
+            return [];
         }
         catch
         {
@@ -87,22 +87,6 @@ public sealed class SwapStore
         {
             // non-fatal: this swap is followed until the wallet closes, as before
         }
-    }
-
-    private IReadOnlyList<Entry> TakeOverLegacy(WalletDataKey key, IReadOnlyCollection<string>? walletsOnDevice)
-    {
-        if (!File.Exists(_legacyPath)) return [];
-        var all = JsonSerializer.Deserialize<List<Entry>>(File.ReadAllText(_legacyPath)) ?? [];
-
-        var mine = all.Where(e => e.WalletId == key.WalletId).ToList();
-        Save(key, mine);
-        if (!File.Exists(Path.Combine(_folder, key.FileName))) return mine;
-
-        var rest = all.Where(e => e.WalletId != key.WalletId &&
-                                  (walletsOnDevice is null || walletsOnDevice.Contains(e.WalletId))).ToList();
-        if (rest.Count == 0) File.Delete(_legacyPath);
-        else AtomicFile.WriteAllText(_legacyPath, JsonSerializer.Serialize(rest));
-        return mine;
     }
 
     private static bool Same(Entry a, Entry b) =>

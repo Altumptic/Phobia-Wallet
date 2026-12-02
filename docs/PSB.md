@@ -91,7 +91,7 @@ Argon2id/HKDF), which quantum computers weaken but do not break the way they bre
 |---|---|
 | Recovery phrase (vault) | encrypted (Argon2id → AES-256-GCM) |
 | Notes, exchange API keys, address book, explorer key, watch-only description | encrypted (HKDF → AES-256-GCM) |
-| History, activity log, swaps, cached balances, watched addresses, found accounts | encrypted per wallet and secret (HKDF → AES-256-GCM); files from older versions are taken over and removed |
+| History, activity log, swaps, cached balances, watched addresses, found accounts | encrypted per wallet and secret (HKDF → AES-256-GCM); plain files from Beta 6 and older are deleted unread at start (`LegacyRecords`), never handed to whichever wallet opens first |
 | Settings, the wallet list, address counters, cached prices and rates | **plain text, owner-only**; see exception [E-1](#12-exceptions) |
 
 Every store is written whole and owner-only: `0600` in a `0700` folder on Linux, the profile's ACL on

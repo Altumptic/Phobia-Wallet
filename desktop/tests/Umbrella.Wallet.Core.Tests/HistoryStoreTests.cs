@@ -113,17 +113,18 @@ public sealed class HistoryStoreTests : IDisposable
     }
 
     [Fact]
-    public void A_plain_file_from_before_is_taken_over_sealed_and_removed()
+    public void A_plain_file_from_before_is_deleted_unread()
     {
+        // Whichever secret opens the entry first may be the duress decoy: the plain file goes to nobody,
+        // and the chains give the history again.
         Directory.CreateDirectory(_folder);
         var legacy = Path.Combine(_folder, "wallet-1.json");
         File.WriteAllText(legacy, JsonSerializer.Serialize(new List<ChainTx> { Tx("old", 50) }));
 
         var store = new HistoryStore(_folder);
-        Assert.Equal("old", Assert.Single(store.Load(Key("wallet-1"))).Hash);
-
+        Assert.Empty(store.Load(Key("wallet-1")));
         Assert.False(File.Exists(legacy));
-        Assert.Equal("old", Assert.Single(store.Load(Key("wallet-1"))).Hash);   // now from the sealed file
+        Assert.Empty(store.Load(Key("wallet-1")));
     }
 
     [Fact]

@@ -275,13 +275,7 @@ public partial class MainViewModel
             var own = Umbrella.Wallet.Core.Psbt.OwnScripts.For(source, floors);
             var plan = HistoryAddresses.Plan(own, floors, XpubAddressSource.NetworkFor(source.Chain));
             var symbol = SymbolFor(source.Chain);
-            reads.Add(symbol switch
-            {
-                "DOGE" => _coinHistory.GetDogecoinAsync(plan.Query.Take(10).ToList()),
-                "LTC" when Umbrella.Wallet.Core.Safety.ChainEndpoints.OverrideFor("LTC") is null
-                    => _coinHistory.GetLitecoinAsync(plan.Query.Take(10).ToList()),
-                _ => ReadUtxoHistoryAsync(symbol, plan),
-            });
+            reads.Add(UtxoHistoryRead(symbol, plan));
         }
 
         foreach (var a in _watchSpec?.Addresses ?? [])

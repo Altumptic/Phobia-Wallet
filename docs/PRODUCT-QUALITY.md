@@ -40,7 +40,7 @@ These block the next merge and the next release. They come first in the plan.
 
 | ID | Blocker | Next step | Proof when done |
 |---|---|---|---|
-| Q.1 | Three open review threads on PR #169 (Bugbot): a High finding that legacy plaintext files are taken over by whichever secret opens first, a Medium finding that watch-only UTXO addresses show no history, and a Medium finding that restore leaves the watch list inconsistent. | The maintainer chooses the migration policy for the legacy files: option A (drop them after upgrade, no takeover) or option B (keep the takeover, which can expose the real wallet's records to the decoy). Option A is recommended. Nothing is decided until the maintainer answers. Fix the two Medium findings. Re-run the full offline suite. | All threads resolved; a test for each finding; PR merged. |
+| Q.1 | Three open review threads on PR #169 (Bugbot): a High finding that legacy plaintext files are taken over by whichever secret opens first, a Medium finding that watch-only UTXO addresses show no history, and a Medium finding that restore leaves the watch list inconsistent. | Done on 2026-12-02: option A (plain files deleted unread, `LegacyRecords`); watched UTXO addresses read; restore sets the old list aside. Full offline suite before merge. | All threads resolved; a test for each finding; PR merged. |
 | Q.2 | ZEC sends fail on the public build. | Merge #169, then tag the next Beta. | The release page lists the new Beta; a live ZEC send is recorded in the release notes with its date. |
 | Q.3 | Unlock is not measured. | Time each step of unlock in a Release build with a scratch vault (N.3). | A table of timings in the PR; the targets in §4 are met or a dated plan exists. |
 

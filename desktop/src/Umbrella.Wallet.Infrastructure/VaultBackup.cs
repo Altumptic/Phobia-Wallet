@@ -294,11 +294,17 @@ public static class VaultBackup
             if (bundle.TryGetValue(WatchSpecKey, out var spec) && !string.IsNullOrWhiteSpace(spec))
                 await AtomicFile.WriteAllBytesAsync(specPath, Convert.FromBase64String(spec), ct);
 
-            if (bundle.TryGetValue("watchAddresses", out var watch) && !string.IsNullOrWhiteSpace(watch))
-            {
-                // A plain list from an older backup: the wallet seals it at its next unlock.
-                await AtomicFile.WriteAllTextAsync(AppPaths.WatchAddressesFile, watch, ct);
-            }
+            // The watch lists of the wallet just replaced go aside with its vault (the moved names no longer
+            // match a list's name), so the restored wallet reads only what its own backup carried.
+            var stamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
+            foreach (var old in WalletDataKey.FilesOf(WatchAddressStore.WatchedFolder, "main"))
+                File.Move(old, $"{old}.replaced-{stamp}");
+
+            // A plain list from a backup made before Beta 7 is not written back: nothing can tell which of
+            // the wallets behind this vault (the real one, the duress decoy, a passphrase wallet) it belonged
+            // to, and handing it to whichever opened first showed the real list in the decoy.
+            LegacyRecords.DiscardFile(AppPaths.WatchAddressesFile);
+            var plainListLeftOut = bundle.TryGetValue("watchAddresses", out var watch) && !string.IsNullOrWhiteSpace(watch);
 
             if (bundle.TryGetValue(WatchedKey, out var watched) && !string.IsNullOrWhiteSpace(watched))
             {
@@ -318,7 +324,9 @@ public static class VaultBackup
                     Path.Combine(AppPaths.DataRoot, "exchanges.bin"), Convert.FromBase64String(exchanges), ct);
             }
 
-            return (true, "Backup restored · unlock with the password that made it");
+            return (true, plainListLeftOut
+                ? "Backup restored · unlock with the password that made it. Its watched addresses come from an older version and were not restored: add them again."
+                : "Backup restored · unlock with the password that made it");
         }
         catch (Exception ex)
         {

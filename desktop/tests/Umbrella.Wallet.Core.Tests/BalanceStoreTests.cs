@@ -16,7 +16,7 @@ namespace Umbrella.Wallet.Core.Tests;
 /// path, where a display cache has no business failing at all.
 ///
 /// The cache is sealed per wallet and secret (<see cref="WalletDataKey"/>); a cache an earlier version
-/// wrote in plain text is taken over by the wallet opened first.
+/// wrote in plain text is deleted unread.
 /// </summary>
 public sealed class BalanceStoreTests : IDisposable
 {
@@ -82,39 +82,30 @@ public sealed class BalanceStoreTests : IDisposable
     }
 
     [Fact]
-    public void A_cache_written_in_plain_text_before_is_taken_over_and_removed()
+    public void A_cache_written_in_plain_text_before_is_deleted_unread()
     {
-        // Old files are real: somebody updates the wallet and their balances.json predates sealing, and
-        // even the network field. It degrades to an empty network, never to an exception on unlock.
+        // Whichever wallet opens first after updating may be the duress decoy, so the plain cache is
+        // handed to nobody: it is deleted, and the live refresh fills the sealed cache again.
         File.WriteAllText(Legacy,
             """
-            {"Wallets":{"main":[{"Symbol":"ETH","Address":"0xabc","Amount":1.5,"Price":3000,"Change":2}],
-                        "other":[{"Symbol":"BTC","Address":"bc1q","Amount":1,"Price":60000,"Change":0}]}}
+            {"Wallets":{"main":[{"Symbol":"ETH","Address":"0xabc","Amount":1.5,"Price":3000,"Change":2}]}}
             """);
 
-        var entry = Assert.Single(Store().Load(Key()));
-        Assert.Equal("ETH", entry.Symbol);
-        Assert.Equal(1.5, entry.Amount);
-        Assert.Equal(string.Empty, entry.Network);
-
-        // Sealed now, and the plain file — another wallet's figures included — is gone.
+        Assert.Empty(Store().Load(Key("main", DecoyPhrase)));
         Assert.False(File.Exists(Legacy));
-        Assert.Equal("ETH", Assert.Single(Store().Load(Key())).Symbol);
+        Assert.Empty(Store().Load(Key()));
     }
 
     [Fact]
-    public void A_plain_file_holding_two_rows_with_the_same_key_is_survivable()
+    public void Rows_with_the_same_key_in_the_sealed_cache_are_survivable()
     {
-        // Written by an older build, hand-edited, or half-flushed. Loading must hand back what is
-        // there and let the caller decide — the caller groups rather than building a dictionary that
-        // throws on the duplicate.
-        File.WriteAllText(Legacy,
-            """
-            {"Wallets":{"main":[
-              {"Symbol":"ETH","Address":"0xabc","Amount":1,"Price":3000,"Change":0,"Network":""},
-              {"Symbol":"ETH","Address":"0xabc","Amount":2,"Price":3100,"Change":0,"Network":""}
-            ]}}
-            """);
+        // Two rows with one key (an older build, a half-written refresh). Loading hands back what is
+        // there; the caller groups rather than building a dictionary that throws on the duplicate.
+        Store().Save(Key(),
+        [
+            new BalanceStore.Entry("ETH", "0xabc", 1, 3000, 0, ""),
+            new BalanceStore.Entry("ETH", "0xabc", 2, 3100, 0, ""),
+        ]);
 
         var loaded = Store().Load(Key());
         Assert.Equal(2, loaded.Count);

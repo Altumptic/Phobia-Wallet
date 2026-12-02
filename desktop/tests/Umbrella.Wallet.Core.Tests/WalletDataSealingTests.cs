@@ -62,33 +62,67 @@ public sealed class WalletDataSealingTests : IDisposable
         Assert.Equal("secret", Assert.Single(WalletDataKey.For("main", Phrase).Read<List<string>>(path, "test-v1")!));
     }
 
-    // ---- the activity log ----------------------------------------------------------------------------
+    // ---- plain files from Beta 6 and older --------------------------------------------------------------
+    //
+    // They were taken over by whichever secret opened the entry first after updating. The decoy opened
+    // first then sealed the real wallet's history under ITS key and listed it (Bugbot, High, #169).
+    // Nothing can tell the decoy apart (the vault is built so), so the files are deleted unread.
+
+    private static readonly string[] PlainFiles = ["activity.json", "swaps.json", "balances.json", "watch-addresses.json"];
+
+    private void WritePlainRecords()
+    {
+        File.WriteAllText(Path.Combine(_dir, "activity.json"), JsonSerializer.Serialize(new List<ActivityStore.Entry>
+        {
+            new("Sent", "BTC", "0.1", "bc1qfriend", "now", "https://x/tx/1", WalletId: "main"),
+        }));
+        File.WriteAllText(Path.Combine(_dir, "swaps.json"), JsonSerializer.Serialize(new List<SwapStore.Entry>
+        {
+            new("main", "NearIntents", "SOL", "ETH", 1m, 0.04m, "dep-1", null, null, "tx1", 1),
+        }));
+        File.WriteAllText(Path.Combine(_dir, "balances.json"), """{"Wallets":{"main":[{"Symbol":"BTC","Address":"bc1qcold","Amount":2.5,"Price":1,"Change":0}]}}""");
+        File.WriteAllText(Path.Combine(_dir, "watch-addresses.json"), JsonSerializer.Serialize(new List<WatchAddress> { new("BTC", "bc1qcoldstorage", "cold") }));
+        Directory.CreateDirectory(Path.Combine(_dir, "history"));
+        File.WriteAllText(Path.Combine(_dir, "history", "main.json"), "[]");
+        Directory.CreateDirectory(Path.Combine(_dir, "found"));
+        File.WriteAllText(Path.Combine(_dir, "found", "main.json"), "{}");
+    }
 
     [Fact]
-    public void The_shared_activity_file_is_taken_apart_wallet_by_wallet_and_then_removed()
+    public async Task A_decoy_opened_first_after_updating_is_given_none_of_the_plain_records()
     {
-        var legacy = Path.Combine(_dir, "activity.json");
-        var folder = Path.Combine(_dir, "activity");
-        File.WriteAllText(legacy, JsonSerializer.Serialize(new List<ActivityStore.Entry>
-        {
-            new("Sent", "BTC", "0.1", "bc1qfriend", "now", "https://x/tx/1", WalletId: "w1"),
-            new("Sent", "ETH", "2", "0xshop", "now", "https://x/tx/2", WalletId: "w2"),
-            new("Security", "Vault", "unlocked", "this device", "now", null),            // saved before rows had a wallet
-            new("Sent", "LTC", "5", "ltc1qgone", "now", "https://x/tx/3", WalletId: "removed"),
-        }));
-        var onDevice = new[] { "w1", "w2" };
+        WritePlainRecords();
+        var decoy = WalletDataKey.For("main", DecoyPhrase);
 
-        var w1 = new ActivityStore(folder, legacy).Load(WalletDataKey.For("w1", Phrase), onDevice);
-        Assert.Equal(new[] { "BTC", "Vault" }, w1.Select(e => e.Asset));
-        Assert.True(File.Exists(legacy));   // w2 has not been opened yet
+        Assert.Empty(new ActivityStore(Path.Combine(_dir, "activity"), Path.Combine(_dir, "activity.json")).Load(decoy));
+        Assert.Empty(new SwapStore(Path.Combine(_dir, "swaps"), Path.Combine(_dir, "swaps.json")).Load(decoy));
+        Assert.Empty(new BalanceStore(Path.Combine(_dir, "balances"), Path.Combine(_dir, "balances.json")).Load(decoy));
+        Assert.Empty(await new WatchAddressStore(Path.Combine(_dir, "watched"), Path.Combine(_dir, "watch-addresses.json")).LoadAsync(decoy));
+        Assert.Empty(new HistoryStore(Path.Combine(_dir, "history")).Load(decoy));
 
-        var w2 = new ActivityStore(folder, legacy).Load(WalletDataKey.For("w2", DecoyPhrase), onDevice);
-        Assert.Equal("ETH", Assert.Single(w2).Asset);
-        Assert.False(File.Exists(legacy));  // nothing left for any wallet still listed
+        // Read by nobody, and gone: the real wallet opened next is not handed them either.
+        foreach (var name in PlainFiles) Assert.False(File.Exists(Path.Combine(_dir, name)), name);
+        Assert.False(File.Exists(Path.Combine(_dir, "history", "main.json")));
+        var real = WalletDataKey.For("main", Phrase);
+        Assert.Empty(new ActivityStore(Path.Combine(_dir, "activity"), Path.Combine(_dir, "activity.json")).Load(real));
+        Assert.Empty(await new WatchAddressStore(Path.Combine(_dir, "watched"), Path.Combine(_dir, "watch-addresses.json")).LoadAsync(real));
+    }
 
-        // Sealed, and read back from the sealed files from now on.
-        Assert.Equal(2, new ActivityStore(folder, legacy).Load(WalletDataKey.For("w1", Phrase)).Count);
-        Assert.DoesNotContain("bc1qfriend", string.Concat(Directory.GetFiles(folder).Select(File.ReadAllText)), StringComparison.Ordinal);
+    [Fact]
+    public void Startup_deletes_every_plain_record_and_leaves_the_sealed_ones()
+    {
+        WritePlainRecords();
+        var key = WalletDataKey.For("main", Phrase);
+        var sealedHistory = Path.Combine(_dir, "history", key.FileName);
+        key.Write(sealedHistory, new List<string> { "x" }, "phobia-history-v1");
+
+        var removed = LegacyRecords.Discard(_dir);
+
+        Assert.Equal(6, removed.Count);
+        foreach (var name in PlainFiles) Assert.False(File.Exists(Path.Combine(_dir, name)), name);
+        Assert.False(File.Exists(Path.Combine(_dir, "found", "main.json")));
+        Assert.True(File.Exists(sealedHistory));
+        Assert.Empty(LegacyRecords.Discard(_dir));   // nothing left the second time
     }
 
     [Fact]
@@ -99,49 +133,21 @@ public sealed class WalletDataSealingTests : IDisposable
             [new ActivityStore.Entry("Sent", "BTC", "1.5", "bc1qcold", "now", "https://x/tx/9", WalletId: "main")]);
 
         Assert.Empty(store.Load(WalletDataKey.For("main", DecoyPhrase)));
+        Assert.Single(store.Load(WalletDataKey.For("main", Phrase)));
     }
 
-    // ---- swaps ---------------------------------------------------------------------------------------
-
     [Fact]
-    public void The_shared_swap_file_is_taken_apart_the_same_way()
+    public async Task Each_wallet_behind_one_entry_keeps_its_own_watch_list()
     {
-        var legacy = Path.Combine(_dir, "swaps.json");
-        var folder = Path.Combine(_dir, "swaps");
-        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        File.WriteAllText(legacy, JsonSerializer.Serialize(new List<SwapStore.Entry>
-        {
-            new("w1", "NearIntents", "SOL", "ETH", 1m, 0.04m, "dep-1", null, null, "tx1", now),
-            new("w2", "Exolix", "BTC", "XMR", 0.01m, 2m, "dep-2", null, "o", "tx2", now),
-        }));
-
-        var w1 = new SwapStore(folder, legacy).Load(WalletDataKey.For("w1", Phrase), ["w1", "w2"]);
-        Assert.Equal("dep-1", Assert.Single(w1).DepositAddress);
-        var w2 = new SwapStore(folder, legacy).Load(WalletDataKey.For("w2", Phrase), ["w1", "w2"]);
-        Assert.Equal("dep-2", Assert.Single(w2).DepositAddress);
-        Assert.False(File.Exists(legacy));
-    }
-
-    // ---- watched addresses ---------------------------------------------------------------------------
-
-    [Fact]
-    public async Task Watched_addresses_go_to_the_first_wallet_opened_and_belong_to_it()
-    {
-        var legacy = Path.Combine(_dir, "watch-addresses.json");
-        var folder = Path.Combine(_dir, "watched");
-        File.WriteAllText(legacy, JsonSerializer.Serialize(new List<WatchAddress> { new("BTC", "bc1qcoldstorage", "cold") }));
-
+        var store = new WatchAddressStore(Path.Combine(_dir, "watched"), Path.Combine(_dir, "watch-addresses.json"));
         var real = WalletDataKey.For("main", Phrase);
-        var store = new WatchAddressStore(folder, legacy);
-        Assert.Equal("bc1qcoldstorage", Assert.Single(await store.LoadAsync(real)).Address);
-        Assert.False(File.Exists(legacy));
-        Assert.DoesNotContain("bc1qcoldstorage", File.ReadAllText(Assert.Single(Directory.GetFiles(folder))), StringComparison.Ordinal);
-
-        // The decoy has a list of its own, and saving it leaves the real one as it was.
         var decoy = WalletDataKey.For("main", DecoyPhrase);
+
+        await store.SaveAsync(real, [new WatchAddress("BTC", "bc1qcoldstorage", "cold")]);
         Assert.Empty(await store.LoadAsync(decoy));
         await store.SaveAsync(decoy, [new WatchAddress("ETH", "0xdecoy", "")]);
         Assert.Equal("bc1qcoldstorage", Assert.Single(await store.LoadAsync(real)).Address);
+        Assert.DoesNotContain("bc1qcoldstorage", string.Concat(Directory.GetFiles(Path.Combine(_dir, "watched")).Select(File.ReadAllText)), StringComparison.Ordinal);
     }
 
     // ---- delete everything ---------------------------------------------------------------------------

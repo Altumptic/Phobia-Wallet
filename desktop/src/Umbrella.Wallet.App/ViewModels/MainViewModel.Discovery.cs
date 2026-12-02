@@ -41,7 +41,7 @@ public partial class MainViewModel
 
     private static string FoundFolder => Path.Combine(AppPaths.DataRoot, "found");
 
-    /// <summary>A plain-text file an earlier version wrote: taken over, sealed, by the wallet opened first.</summary>
+    /// <summary>A plain-text file an earlier version wrote: deleted unread (<see cref="LegacyRecords"/>); a scan finds it again.</summary>
     private static string LegacyFoundFile(string walletId) =>
         Path.Combine(FoundFolder, $"{WalletDataKey.SafeId(walletId)}.json");
 
@@ -67,13 +67,8 @@ public partial class MainViewModel
             var file = Path.Combine(FoundFolder, key.FileName);
             if (File.Exists(file)) return key.Read<FoundAccountsFile>(file, FoundDomain);
 
-            var legacy = LegacyFoundFile(key.WalletId);
-            if (!File.Exists(legacy)) return null;
-            var found = JsonSerializer.Deserialize<FoundAccountsFile>(File.ReadAllText(legacy));
-            if (found is null) return null;
-            WriteFound(key, found);
-            if (File.Exists(file)) File.Delete(legacy);   // only once the sealed copy is on disk
-            return found;
+            LegacyRecords.DiscardFile(LegacyFoundFile(key.WalletId));
+            return null;
         }
         catch
         {

@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text.Json;
 using Umbrella.Wallet.Infrastructure;
 
 namespace Umbrella.Wallet.App;
@@ -11,9 +10,8 @@ namespace Umbrella.Wallet.App;
 ///
 /// One sealed file per wallet and secret (<see cref="WalletDataKey"/>). It used to be one plain-text file
 /// for every wallet, filtered by wallet id on the way in, which listed the real wallet's sends in the
-/// decoy that the duress password opens. That file (<c>activity.json</c>) is taken apart on first use:
-/// each wallet, when it is next opened, takes its own rows (and the rows older versions saved without a
-/// wallet), and the file is removed once no wallet still on this device has rows left in it.
+/// decoy that the duress password opens. That file (<c>activity.json</c>) is deleted unread
+/// (<see cref="LegacyRecords"/>): nothing can tell whether its rows were the real wallet's or the decoy's.
 /// </summary>
 public sealed class ActivityStore
 {
@@ -39,15 +37,15 @@ public sealed class ActivityStore
         string? CounterpartyFull = null);
 
     /// <param name="key">The open wallet's key.</param>
-    /// <param name="walletsOnDevice">The wallet entries still listed: rows of any other wallet in the old
-    /// shared file are let go when it is taken apart.</param>
+    /// <param name="walletsOnDevice">Unused since the old shared file is deleted rather than taken apart.</param>
     public IReadOnlyList<Entry> Load(WalletDataKey key, IReadOnlyCollection<string>? walletsOnDevice = null)
     {
         try
         {
             var path = Path.Combine(_folder, key.FileName);
             if (File.Exists(path)) return key.Read<List<Entry>>(path, Domain) ?? [];
-            return TakeOverLegacy(key, walletsOnDevice);
+            LegacyRecords.DiscardFile(_legacyPath);
+            return [];
         }
         catch
         {
@@ -76,21 +74,5 @@ public sealed class ActivityStore
         catch { /* non-fatal */ }
         try { if (File.Exists(_legacyPath)) File.Delete(_legacyPath); }
         catch { /* non-fatal */ }
-    }
-
-    private IReadOnlyList<Entry> TakeOverLegacy(WalletDataKey key, IReadOnlyCollection<string>? walletsOnDevice)
-    {
-        if (!File.Exists(_legacyPath)) return [];
-        var all = JsonSerializer.Deserialize<List<Entry>>(File.ReadAllText(_legacyPath)) ?? [];
-
-        var mine = all.Where(e => string.IsNullOrEmpty(e.WalletId) || e.WalletId == key.WalletId).ToList();
-        Save(key, mine);
-        if (!File.Exists(Path.Combine(_folder, key.FileName))) return mine;   // not sealed: the old file stays
-
-        var rest = all.Where(e => e.WalletId is { Length: > 0 } id && id != key.WalletId &&
-                                  (walletsOnDevice is null || walletsOnDevice.Contains(id))).ToList();
-        if (rest.Count == 0) File.Delete(_legacyPath);
-        else AtomicFile.WriteAllText(_legacyPath, JsonSerializer.Serialize(rest));
-        return mine;
     }
 }

@@ -2504,8 +2504,8 @@ public sealed class PublicMarketRatesClient
 ///
 /// Sealed per wallet and secret (<see cref="WalletDataKey"/>), so it belongs to the wallet it was made in:
 /// the decoy behind the duress password used to show the real wallet's list. The single plain-text list
-/// an earlier version kept (<c>watch-addresses.json</c>) goes to the first wallet opened after updating,
-/// sealed, and is then removed.
+/// an earlier version kept (<c>watch-addresses.json</c>) is deleted unread (<see cref="LegacyRecords"/>):
+/// nothing can tell which of the wallets behind one entry it belonged to.
 /// </summary>
 public sealed class WatchAddressStore
 {
@@ -2529,13 +2529,8 @@ public sealed class WatchAddressStore
         var path = Path.Combine(_folder, key.FileName);
         if (File.Exists(path))
             return Task.FromResult<IReadOnlyList<WatchAddress>>(key.Read<List<WatchAddress>>(path, Domain) ?? []);
-        if (!File.Exists(_legacyPath)) return Task.FromResult<IReadOnlyList<WatchAddress>>([]);
-
-        var rows = JsonSerializer.Deserialize<List<WatchAddress>>(File.ReadAllText(_legacyPath)) ?? [];
-        Directory.CreateDirectory(_folder);
-        key.Write(path, rows, Domain);
-        if (File.Exists(path)) File.Delete(_legacyPath);   // only once the sealed copy is on disk
-        return Task.FromResult<IReadOnlyList<WatchAddress>>(rows);
+        LegacyRecords.DiscardFile(_legacyPath);
+        return Task.FromResult<IReadOnlyList<WatchAddress>>([]);
     }
 
     public Task SaveAsync(WalletDataKey key, IEnumerable<WatchAddress> rows, CancellationToken ct = default)

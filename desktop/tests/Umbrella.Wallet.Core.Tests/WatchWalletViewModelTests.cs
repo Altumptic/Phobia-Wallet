@@ -65,6 +65,25 @@ public sealed class WatchWalletViewModelTests : IDisposable
         Assert.DoesNotContain("dEaD", sealedBytes, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu")]
+    [InlineData("ltc1qg82tthhymvqkhpd7vmsss0ef4fqmvqn5p8p3dy")]
+    [InlineData("DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L")]
+    public async Task A_watched_utxo_address_has_its_history_read(string address)
+    {
+        // A pasted Bitcoin, Litecoin, Bitcoin Cash or Dogecoin address went to the single-address
+        // readers, which had no UTXO case, and Activity stayed empty for an address with transfers.
+        var vm = NewViewModel();
+        await ImportWatchAsync(vm, address);
+        Assert.True(vm.IsWatchWallet);
+
+        var method = typeof(MainViewModel).GetMethod("WatchHistoryReads",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        var reads = (System.Collections.IList)method.Invoke(vm, [new HashSet<string>(StringComparer.Ordinal)])!;
+
+        Assert.NotEmpty(reads);
+    }
+
     [Fact]
     public async Task Lock_and_unlock_bring_it_back_as_it_was()
     {

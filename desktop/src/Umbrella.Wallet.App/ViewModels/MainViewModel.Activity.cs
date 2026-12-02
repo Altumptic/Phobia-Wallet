@@ -430,16 +430,7 @@ public partial class MainViewModel
                         continue;
                     }
 
-                    // BlockCypher (Dogecoin's source) answers a hundred keyless calls an hour: the first ten
-                    // used addresses, not every one.
-                    reads.Add(sym switch
-                    {
-                        "DOGE" => _coinHistory.GetDogecoinAsync(plan.Query.Take(10).ToList()),
-                        // Litecoin from BlockCypher too, unless the user chose their own (Esplora) server.
-                        "LTC" when Umbrella.Wallet.Core.Safety.ChainEndpoints.OverrideFor("LTC") is null
-                            => _coinHistory.GetLitecoinAsync(plan.Query.Take(10).ToList()),
-                        _ => ReadUtxoHistoryAsync(sym, plan),
-                    });
+                    reads.Add(UtxoHistoryRead(sym, plan));
                 }
 
                 string? AddressOf(ChainId chain)
@@ -521,12 +512,18 @@ public partial class MainViewModel
     ];
 
     /// <summary>
-    /// The history reads for one address on a single-address chain — the wallet's own, or one a
+    /// The history reads for one address — the wallet's own on a single-address chain, or one a
     /// watch-only wallet watches. Ethereum is its native transfers only here; the networks read at the
     /// same 0x address are added where the wallet holds something on them.
+    ///
+    /// A watched Bitcoin, Litecoin, Bitcoin Cash or Dogecoin address is read like a wallet's own UTXO
+    /// addresses, with itself as the only address that counts as its own. It used to fall through to
+    /// nothing, and Activity stayed empty for an address with transfers (review on #169).
     /// </summary>
     private List<Task<IReadOnlyList<ChainTx>>> SingleAddressHistoryReads(ChainId chain, string address, HashSet<string> knownSolana) => chain switch
     {
+        ChainId.Btc or ChainId.Ltc or ChainId.Bch or ChainId.Doge =>
+            [UtxoHistoryRead(UtxoSymbol(chain)!, new HistoryAddressPlan([address], new HashSet<string>(StringComparer.Ordinal) { address }))],
         ChainId.Tron => [_history.GetTronTrc20Async(address), _history.GetTronNativeAsync(address)],
         ChainId.Eth => [_history.GetEthereumAsync(address)],
         ChainId.Ton => [_history.GetTonAsync(address)],
@@ -615,6 +612,25 @@ public partial class MainViewModel
 
     /// <summary>A UTXO chain's history, its used addresses one after another: the explorers behind
     /// these (mempool.space, litecoinspace, Haskoin) turn a burst from one client away.</summary>
+    /// <summary>The symbol of a UTXO chain whose history is read address by address; null for any other.</summary>
+    public static string? UtxoSymbol(ChainId chain) => chain switch
+    {
+        ChainId.Btc => "BTC", ChainId.Ltc => "LTC", ChainId.Bch => "BCH", ChainId.Doge => "DOGE", _ => null,
+    };
+
+    /// <summary>
+    /// One UTXO chain's history for a set of addresses, from the source its balance comes from.
+    /// BlockCypher (Dogecoin's source, and Litecoin's unless the user chose their own Esplora server)
+    /// answers a hundred keyless calls an hour: the first ten addresses, not every one.
+    /// </summary>
+    private Task<IReadOnlyList<ChainTx>> UtxoHistoryRead(string symbol, HistoryAddressPlan plan) => symbol switch
+    {
+        "DOGE" => _coinHistory.GetDogecoinAsync(plan.Query.Take(10).ToList()),
+        "LTC" when Umbrella.Wallet.Core.Safety.ChainEndpoints.OverrideFor("LTC") is null
+            => _coinHistory.GetLitecoinAsync(plan.Query.Take(10).ToList()),
+        _ => ReadUtxoHistoryAsync(symbol, plan),
+    };
+
     private async Task<IReadOnlyList<ChainTx>> ReadUtxoHistoryAsync(string symbol, HistoryAddressPlan plan)
     {
         var all = new List<ChainTx>();
