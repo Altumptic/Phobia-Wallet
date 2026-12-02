@@ -25,6 +25,10 @@ public partial class App : Application
             // is opened, so the wallet keeps working and stops growing C:.
             AppPaths.MigrateLegacyData();
 
+            // Plain-text records from Beta 6 and older are deleted before any wallet can open
+            // (PHB-2026-11): none of them can be told apart as the real wallet's or the decoy's.
+            LegacyRecords.Discard();
+
             // Theme and language before the first window paints, so nothing flashes the
             // default palette on the way to the user's choice.
             UiSettings.LoadAndApply();
@@ -63,6 +67,7 @@ public partial class App : Application
         else if (ApplicationLifetime is ISingleViewApplicationLifetime singleView)
         {
             // Android: one view, the phone layout, over the same view model as the desktop.
+            LegacyRecords.Discard();
             UiSettings.LoadAndApply();
             singleView.MainView = new MobileShell
             {

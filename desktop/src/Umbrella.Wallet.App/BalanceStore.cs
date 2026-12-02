@@ -1,21 +1,30 @@
 using System.IO;
-using System.Text.Json;
 using Umbrella.Wallet.Infrastructure;
 
 namespace Umbrella.Wallet.App;
 
 /// <summary>
-/// Caches the last-seen balances/prices per wallet on this device, so the portfolio total shows
+/// Caches the last-seen balances/prices of the open wallet on this device, so the portfolio total shows
 /// instantly on unlock or wallet-switch instead of flashing $0 while the network catches up. It is a
 /// display cache only (device-local, never a server); the authoritative amounts always come from the
 /// live refresh, which overwrites this a moment later.
+///
+/// One sealed file per wallet and secret (<see cref="WalletDataKey"/>) — how much someone holds is the
+/// first thing a thief wants to know. The old shared plain-text file (<c>balances.json</c>) is deleted
+/// unread (<see cref="LegacyRecords"/>): it is only a cache, read again from the chains.
 /// </summary>
 public sealed class BalanceStore
 {
-    private readonly string _path;
+    private const string Domain = "phobia-balances-v1";
 
-    public BalanceStore(string? path = null) =>
-        _path = path ?? Path.Combine(AppPaths.DataRoot, "balances.json");
+    private readonly string _folder;
+    private readonly string _legacyPath;
+
+    public BalanceStore(string? folder = null, string? legacyPath = null)
+    {
+        _folder = folder ?? Path.Combine(AppPaths.DataRoot, "balances");
+        _legacyPath = legacyPath ?? Path.Combine(AppPaths.DataRoot, "balances.json");
+    }
 
     /// <summary>
     /// One cached holding, matched back to an account by symbol + address + network.
@@ -23,22 +32,20 @@ public sealed class BalanceStore
     /// The network is part of the identity, not decoration. Ethereum and its L2 rollups all report the
     /// symbol "ETH" at the SAME 0x address, so ETH on Arbitrum and ETH on Base are indistinguishable
     /// without it — four separate holdings collapsing onto one key. It is last and defaulted so a
-    /// balances.json written before this field existed still loads.
+    /// cache written before this field existed still loads.
     /// </summary>
     public sealed record Entry(
         string Symbol, string Address, double Amount, double Price, double Change, string Network = "");
 
-    private sealed record Wrapper(Dictionary<string, List<Entry>> Wallets);
-
-    public IReadOnlyList<Entry> Load(string walletId)
+    public IReadOnlyList<Entry> Load(WalletDataKey key)
     {
         try
         {
-            if (File.Exists(_path))
-            {
-                var w = JsonSerializer.Deserialize<Wrapper>(File.ReadAllText(_path));
-                if (w?.Wallets is not null && w.Wallets.TryGetValue(walletId, out var list)) return list;
-            }
+            var path = Path.Combine(_folder, key.FileName);
+            if (File.Exists(path)) return key.Read<List<Entry>>(path, Domain) ?? [];
+
+            LegacyRecords.DiscardFile(_legacyPath);   // a cache: read again from the chains
+            return [];
         }
         catch
         {
@@ -48,20 +55,12 @@ public sealed class BalanceStore
         return [];
     }
 
-    public void Save(string walletId, IEnumerable<Entry> entries)
+    public void Save(WalletDataKey key, IEnumerable<Entry> entries)
     {
         try
         {
-            var wrapper = new Wrapper(new Dictionary<string, List<Entry>>());
-            if (File.Exists(_path))
-            {
-                var existing = JsonSerializer.Deserialize<Wrapper>(File.ReadAllText(_path));
-                if (existing?.Wallets is not null) wrapper = existing;
-            }
-
-            wrapper.Wallets[walletId] = entries.ToList();
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            Umbrella.Wallet.Infrastructure.AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(wrapper));
+            Directory.CreateDirectory(_folder);
+            key.Write(Path.Combine(_folder, key.FileName), entries.ToList(), Domain);
         }
         catch
         {
@@ -71,7 +70,9 @@ public sealed class BalanceStore
 
     public void Clear()
     {
-        try { if (File.Exists(_path)) File.Delete(_path); }
+        try { if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true); }
+        catch { /* non-fatal */ }
+        try { if (File.Exists(_legacyPath)) File.Delete(_legacyPath); }
         catch { /* non-fatal */ }
     }
 }

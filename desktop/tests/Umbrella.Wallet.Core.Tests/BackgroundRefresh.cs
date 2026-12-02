@@ -14,6 +14,15 @@ internal static class BackgroundRefresh
     /// offline, so every read fails at once).</summary>
     internal static async Task SettleAsync(MainViewModel vm)
     {
-        for (var i = 0; i < 400 && vm.IsRefreshing; i++) await Task.Delay(25);
+        // The live refresh and the history read both run on after an unlock or a create. Without a UI
+        // thread their continuations write the account list on the thread pool, so a test that touches
+        // the list before they end races them ("Collection was modified"). Wait until both have been
+        // idle for a short while.
+        var quiet = 0;
+        for (var i = 0; i < 600 && quiet < 4; i++)
+        {
+            quiet = vm.IsRefreshing || vm.HistoryLoading ? 0 : quiet + 1;
+            await Task.Delay(25);
+        }
     }
 }
