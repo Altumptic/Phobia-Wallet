@@ -58,6 +58,7 @@
         </LinearGradientBrush>
       </Setter>
       <Setter Property="Padding" Value="16"/>
+      <Setter Property="BoxShadow" Value="{DynamicResource UmPanelShadow}"/>
     </Style>
 
     <!-- Square icon buttons in the header. -->
@@ -257,36 +258,38 @@
             </Grid>
 
             <!-- Total balance. -->
-            <Border Classes="mcard" Padding="0" ClipToBounds="True" MinHeight="150">
+            <Border Classes="balance" Padding="0" ClipToBounds="True" MinHeight="150">
               <Panel>
                 <StackPanel Margin="18,20,18,16" Spacing="6" HorizontalAlignment="Left">
                   <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="{Binding [common.total], Source={x:Static app:Loc.Instance}}" FontSize="12.5"
-                               LetterSpacing="1.2" Foreground="{DynamicResource UmTextDim}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding [common.total], Source={x:Static app:Loc.Instance}}" FontSize="12.5" Classes="soft"
+                               LetterSpacing="1.2" VerticalAlignment="Center"/>
                     <Button Classes="mlink" Padding="2" Command="{Binding ToggleBalanceHiddenCommand}" VerticalAlignment="Center"
                             AutomationProperties.Name="{Binding HideBalanceLabel}">
                       <Path Data="M2 12 C4.5 7 8 5 12 5 C16 5 19.5 7 22 12 C19.5 17 16 19 12 19 C8 19 4.5 17 2 12 Z M12 9.5 C13.4 9.5 14.5 10.6 14.5 12 C14.5 13.4 13.4 14.5 12 14.5 C10.6 14.5 9.5 13.4 9.5 12 C9.5 10.6 10.6 9.5 12 9.5 Z"
-                            Stroke="{DynamicResource UmTextDim}" StrokeThickness="1.6" Width="17" Height="17" Stretch="Uniform"/>
+                            Stroke="#FFFFFF" StrokeThickness="1.6" Width="17" Height="17" Stretch="Uniform"/>
                     </Button>
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                     <TextBlock Text="{Binding CurrencySymbol}" FontSize="34" FontWeight="Medium" VerticalAlignment="Bottom" Margin="0,0,4,6"/>
                     <TextBlock Text="{Binding BalanceDisplayMain}" FontSize="58" FontWeight="SemiBold" VerticalAlignment="Bottom" LineHeight="62"/>
-                    <TextBlock Text="{Binding BalanceDisplayCents}" FontSize="30" Foreground="{DynamicResource UmTextDim}"
+                    <TextBlock Text="{Binding BalanceDisplayCents}" FontSize="30" Classes="soft"
                                VerticalAlignment="Bottom" Margin="1,0,0,7"/>
                   </StackPanel>
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBlock Text="{Binding PortfolioChangePercent}" Foreground="{Binding PortfolioChangeColor}" FontSize="15"/>
-                    <TextBlock Text="{Binding Change24hDelta}" Foreground="{Binding PortfolioChangeColor}" FontSize="15"/>
-                  </StackPanel>
+                  <Border Classes="change">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                      <TextBlock Text="{Binding PortfolioChangePercent}" Foreground="{Binding PortfolioChangeColor}" FontSize="14" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Change24hDelta}" Foreground="{Binding PortfolioChangeColor}" FontSize="14"/>
+                    </StackPanel>
+                  </Border>
                   <Button Margin="0,8,0,0" Padding="12,8" CornerRadius="999" HorizontalAlignment="Left"
-                          Background="{DynamicResource UmBgAlt}" BorderBrush="{DynamicResource UmBorder2}" BorderThickness="1"
+                          Background="#24FFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1"
                           IsVisible="{Binding HasUnreadActivity}" Command="{Binding QuickActionCommand}" CommandParameter="Activity">
                     <StackPanel Orientation="Horizontal" Spacing="9">
-                      <Path Data="M12 3 L19 6 V11 C19 15.5 16 18.8 12 20.5 C8 18.8 5 15.5 5 11 V6 Z" Fill="{DynamicResource UmAccentBright}"
+                      <Path Data="M12 3 L19 6 V11 C19 15.5 16 18.8 12 20.5 C8 18.8 5 15.5 5 11 V6 Z" Fill="#FFFFFF"
                             Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"/>
                       <TextBlock Text="{Binding UnreadActivityLabel}" FontSize="13" VerticalAlignment="Center"/>
-                      <Path Data="M9 6 L15 12 L9 18" Stroke="{DynamicResource UmAccentBright}" StrokeThickness="1.8"
+                      <Path Data="M9 6 L15 12 L9 18" Stroke="#FFFFFF" StrokeThickness="1.8"
                             StrokeLineCap="Round" StrokeJoin="Round" Width="10" Height="10" Stretch="Uniform" VerticalAlignment="Center"/>
                     </StackPanel>
                   </Button>

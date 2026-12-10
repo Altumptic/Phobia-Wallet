@@ -69,6 +69,14 @@ public static class Theming
     public static IReadOnlyList<string> AccentColours(string accent, bool light) =>
         Accents.TryGetValue(accent, out var set) ? (light ? set.Light : set.Dark) : (light ? AccentOnLight : AccentOnDark);
 
+    /// <summary>The two ends of the balance card for an accent: the accent deepening on a light theme, its
+    /// dark fill on a dark one. Both are dark enough for white text.</summary>
+    public static (string From, string To) HeroColours(string accent, bool light)
+    {
+        var set = AccentColours(accent, light);
+        return light ? (set[0], set[2]) : (set[3], set[4]);
+    }
+
     /// <summary>Switches the accent and repaints. An unknown name means the default.</summary>
     public static void SetAccent(string? accent)
     {
@@ -226,12 +234,27 @@ public static class Theming
         resources["UmAccentText"] = new SolidColorBrush(AccentTextFor(accent));
         resources["UmAccentWash"] = new SolidColorBrush(accent) { Opacity = 0.10 };
 
-        // Cards are one flat colour on a hairline edge.
+        // Cards are one flat colour on a hairline edge, lifted off the page by a soft shadow.
         resources["UmCardTop"] = card;
         resources["UmCardBottom"] = card;
         resources["UmCardEdge"] = Solid("UmBorder");
-        resources["UmCardShadow"] = BoxShadows.Parse("0 0 0 0 #00000000");
-        resources["UmPanelShadow"] = BoxShadows.Parse("0 0 0 0 #00000000");
+        resources["UmCardShadow"] = BoxShadows.Parse(light ? "0 12 32 -20 #331A1712" : "0 14 34 -20 #99000000");
+        resources["UmPanelShadow"] = BoxShadows.Parse(light ? "0 8 22 -16 #2B1A1712" : "0 10 24 -16 #8C000000");
+
+        // The one surface that carries the accent: the balance. White on it reads on every theme.
+        var (from, to) = HeroColours(CurrentAccent, light);
+        var glow = Color.Parse(from);
+        resources["UmBalanceFill"] = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(glow, 0), new GradientStop(Color.Parse(to), 1) },
+        };
+        resources["UmBalanceShadow"] = new BoxShadows(new BoxShadow
+        {
+            OffsetY = 18, Blur = 38, Spread = -22,
+            Color = light ? Color.FromArgb(0xB0, glow.R, glow.G, glow.B) : Color.FromArgb(0xA0, 0, 0, 0),
+        });
         resources["UmHeroCardShadow"] = BoxShadows.Parse("0 0 0 0 #00000000");
 
         resources["UmHeroGradient"] = new SolidColorBrush(card);

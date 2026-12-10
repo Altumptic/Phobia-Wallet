@@ -114,3 +114,28 @@ public sealed class NearSummedDepositTests
         Assert.Equal("2.5", row.Amount);
     }
 }
+
+/// <summary>The balance card is the one coloured surface: its white figures must read at both ends of it.</summary>
+public sealed class BalanceCardContrastTests
+{
+    [Fact]
+    public void White_reads_on_the_balance_card_in_every_accent()
+    {
+        static double L(Color c)
+        {
+            static double Ch(byte v) { var s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }
+            return 0.2126 * Ch(c.R) + 0.7152 * Ch(c.G) + 0.0722 * Ch(c.B);
+        }
+
+        foreach (var accent in Theming.AccentIds)
+        foreach (var light in new[] { true, false })
+        {
+            var (from, to) = Theming.HeroColours(accent, light);
+            foreach (var end in new[] { from, to })
+            {
+                var ratio = 1.05 / (L(Color.Parse(end)) + 0.05);
+                Assert.True(ratio >= 4.5, $"white on {accent} ({(light ? "light" : "dark")}) {end}: {ratio:0.0}:1");
+            }
+        }
+    }
+}

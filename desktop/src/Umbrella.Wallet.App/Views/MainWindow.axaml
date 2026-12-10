@@ -371,60 +371,64 @@
 
               <!-- Portfolio -->
               <StackPanel Classes="page" IsVisible="{Binding IsPortfolio}" Spacing="18">
-                <!-- The balance, on the page itself. One large figure, its change today, and nothing beside it. -->
-                <StackPanel Spacing="6" HorizontalAlignment="Left" Margin="0,8,0,0">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Classes="eyebrow" Text="{Binding TotalBalanceCaption}" VerticalAlignment="Center"/>
-                    <Button Classes="chip" Content="{Binding HideBalanceLabel}" Command="{Binding ToggleBalanceHiddenCommand}" VerticalAlignment="Center"/>
-                  </StackPanel>
-                  <StackPanel Orientation="Horizontal">
-                    <TextBlock Classes="serif" FontSize="34" Foreground="{DynamicResource UmTextDim}" Text="{Binding CurrencySymbol}" Margin="0,0,6,10" VerticalAlignment="Bottom"/>
-                    <TextBlock Classes="serif" FontSize="68" Text="{Binding BalanceDisplayMain}" VerticalAlignment="Bottom" LineHeight="74"/>
-                    <TextBlock Classes="serif" FontSize="34" Foreground="{DynamicResource UmTextDim}" Text="{Binding BalanceDisplayCents}"
-                               VerticalAlignment="Bottom" Margin="1,0,0,10"/>
-                  </StackPanel>
-                  <TextBlock Text="{Binding Change24hLabel}" Foreground="{Binding PortfolioChangeColor}" FontSize="13.5"/>
-                  <!-- A total that is missing an asset says so. Silently summing what could be
-                       read produces a wrong number indistinguishable from a right one (P0.6). -->
-                  <TextBlock IsVisible="{Binding IsTotalIncomplete}" Text="{Binding TotalIncompleteLabel}" Foreground="{DynamicResource UmWarn}"
-                             FontSize="12.5" TextWrapping="Wrap" HorizontalAlignment="Left" MaxWidth="520"/>
-                </StackPanel>
+                <!-- The balance, on the one surface that carries the accent: the figure, its change today,
+                     what you can do with it, and how it moved. -->
+                <Border Classes="balance">
+                  <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="eyebrow soft" Text="{Binding TotalBalanceCaption}" VerticalAlignment="Center"/>
+                      <Button Grid.Column="1" Classes="onFill small" Content="{Binding HideBalanceLabel}" Command="{Binding ToggleBalanceHiddenCommand}"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Classes="serif soft" FontSize="34" Text="{Binding CurrencySymbol}" Margin="0,0,6,10" VerticalAlignment="Bottom"/>
+                      <TextBlock Classes="serif" FontSize="64" Text="{Binding BalanceDisplayMain}" VerticalAlignment="Bottom" LineHeight="70"/>
+                      <TextBlock Classes="serif soft" FontSize="34" Text="{Binding BalanceDisplayCents}" VerticalAlignment="Bottom" Margin="1,0,0,10"/>
+                    </StackPanel>
+                    <Border Classes="change">
+                      <TextBlock Text="{Binding Change24hLabel}" Foreground="{Binding PortfolioChangeColor}" FontSize="13" FontWeight="SemiBold"/>
+                    </Border>
+                    <!-- A total that is missing an asset says so. Silently summing what could be
+                         read produces a wrong number indistinguishable from a right one (P0.6). -->
+                    <TextBlock IsVisible="{Binding IsTotalIncomplete}" Text="{Binding TotalIncompleteLabel}" Classes="soft"
+                               FontSize="12.5" TextWrapping="Wrap" HorizontalAlignment="Left" MaxWidth="520"/>
 
-                <WrapPanel HorizontalAlignment="Left" Margin="-5,4,0,0">
-                  <Button Classes="quiet main" Command="{Binding SelectSectionCommand}" CommandParameter="Send"
-                          AutomationProperties.Name="{Binding [nav.send], Source={x:Static app:Loc.Instance}}" Content="{Binding [nav.send], Source={x:Static app:Loc.Instance}}"/>
-                  <Button Classes="quiet main" Command="{Binding SelectSectionCommand}" CommandParameter="Receive"
-                          AutomationProperties.Name="{Binding [nav.receive], Source={x:Static app:Loc.Instance}}" Content="{Binding [nav.receive], Source={x:Static app:Loc.Instance}}"/>
-                  <Button Classes="quiet" Command="{Binding SelectSectionCommand}" CommandParameter="Swap"
-                          AutomationProperties.Name="{Binding [nav.swap], Source={x:Static app:Loc.Instance}}" Content="{Binding [nav.swap], Source={x:Static app:Loc.Instance}}"/>
-                  <Button Classes="quiet" Command="{Binding SelectSectionCommand}" CommandParameter="Buy"
-                          AutomationProperties.Name="{Binding [section.buyCrypto], Source={x:Static app:Loc.Instance}}" Content="{Binding [section.buyCrypto], Source={x:Static app:Loc.Instance}}"/>
-                </WrapPanel>
+                    <!-- What today's holdings have been worth across the chosen window. Not a history of past
+                         balances; the note under it says so. It takes no room until there is something to draw. -->
+                    <StackPanel IsVisible="{Binding HasPortfolioSeries}" Spacing="8" Margin="0,6,0,0">
+                      <controls:GlowChart Height="120" Values="{Binding PortfolioSeries}" LineColor="#FFFFFF"
+                                          PointLabels="{Binding PortfolioPointLabels}" PointCaptions="{Binding PortfolioPointCaptions}"
+                                          MinSpanFraction="0.01"
+                                          EndLabel="{Binding HeroEndLabel}" EndCaption="{Binding [chart.now], Source={x:Static app:Loc.Instance}}"
+                                          LabelBackground="{DynamicResource UmCard}" LabelBorder="{DynamicResource UmBorder2}"
+                                          LabelForeground="{DynamicResource UmText}" CaptionForeground="{DynamicResource UmTextMuted}"/>
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <TextBlock Text="{Binding PortfolioChartNoteShort}" ToolTip.Tip="{Binding PortfolioChartNote}" Classes="soft"
+                                   FontSize="11" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                          <Button Classes="onFill small" Content="1D" Command="{Binding SetPortfolioRangeCommand}" CommandParameter="1D"
+                                  Classes.main="{Binding PortfolioRange, Converter={StaticResource StringEquals}, ConverterParameter=1D}"/>
+                          <Button Classes="onFill small" Content="1W" Command="{Binding SetPortfolioRangeCommand}" CommandParameter="1W"
+                                  Classes.main="{Binding PortfolioRange, Converter={StaticResource StringEquals}, ConverterParameter=1W}"/>
+                          <Button Classes="onFill small" Content="1M" Command="{Binding SetPortfolioRangeCommand}" CommandParameter="1M"
+                                  Classes.main="{Binding PortfolioRange, Converter={StaticResource StringEquals}, ConverterParameter=1M}"/>
+                          <Button Classes="onFill small" Content="1Y" Command="{Binding SetPortfolioRangeCommand}" CommandParameter="1Y"
+                                  Classes.main="{Binding PortfolioRange, Converter={StaticResource StringEquals}, ConverterParameter=1Y}"/>
+                        </StackPanel>
+                      </Grid>
+                    </StackPanel>
 
-                <!-- What today's holdings have been worth across the chosen window. Not a history of past
-                     balances; the note under it says so. It takes no room until there is something to draw. -->
-                <StackPanel IsVisible="{Binding HasPortfolioSeries}" Spacing="6" Margin="0,8,0,0">
-                  <controls:GlowChart Height="130" Values="{Binding PortfolioSeries}" LineColor="{DynamicResource UmGlow}"
-                                      PointLabels="{Binding PortfolioPointLabels}" PointCaptions="{Binding PortfolioPointCaptions}"
-                                      MinSpanFraction="0.01"
-                                      EndLabel="{Binding HeroEndLabel}" EndCaption="{Binding [chart.now], Source={x:Static app:Loc.Instance}}"
-                                      LabelBackground="{DynamicResource UmCard}" LabelBorder="{DynamicResource UmBorder2}"
-                                      LabelForeground="{DynamicResource UmText}" CaptionForeground="{DynamicResource UmTextMuted}"/>
-                  <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Center">
-                    <Button Classes="chip" Content="1D" Padding="10,4" MinHeight="0" FontSize="11.5" Command="{Binding SetPortfolioRangeCommand}" CommandParameter="1D"
-                            Classes.active="{Binding PortfolioRange, Converter={StaticResource StringEquals}, ConverterParameter=1D}"/>
-                    <Button Classes="chip" Content="1W" Padding="10,4" MinHeight="0" FontSize="11.5" Command="{Binding SetPortfolioRangeCommand}" CommandParameter="1W"
-                            Classes.active="{Binding PortfolioRange, Converter={StaticResource StringEquals}, ConverterParameter=1W}"/>
-                    <Button Classes="chip" Content="1M" Padding="10,4" MinHeight="0" FontSize="11.5" Command="{Binding SetPortfolioRangeCommand}" CommandParameter="1M"
-                            Classes.active="{Binding PortfolioRange, Converter={StaticResource StringEquals}, ConverterParameter=1M}"/>
-                    <Button Classes="chip" Content="1Y" Padding="10,4" MinHeight="0" FontSize="11.5" Command="{Binding SetPortfolioRangeCommand}" CommandParameter="1Y"
-                            Classes.active="{Binding PortfolioRange, Converter={StaticResource StringEquals}, ConverterParameter=1Y}"/>
+                    <WrapPanel Margin="0,10,0,-8">
+                    <Button Classes="onFill main" Margin="0,0,10,8" Command="{Binding SelectSectionCommand}" CommandParameter="Send"
+                            AutomationProperties.Name="{Binding [nav.send], Source={x:Static app:Loc.Instance}}" Content="{Binding [nav.send], Source={x:Static app:Loc.Instance}}"/>
+                    <Button Classes="onFill main" Margin="0,0,10,8" Command="{Binding SelectSectionCommand}" CommandParameter="Receive"
+                            AutomationProperties.Name="{Binding [nav.receive], Source={x:Static app:Loc.Instance}}" Content="{Binding [nav.receive], Source={x:Static app:Loc.Instance}}"/>
+                    <Button Classes="onFill" Margin="0,0,10,8" Command="{Binding SelectSectionCommand}" CommandParameter="Swap"
+                            AutomationProperties.Name="{Binding [nav.swap], Source={x:Static app:Loc.Instance}}" Content="{Binding [nav.swap], Source={x:Static app:Loc.Instance}}"/>
+                    <Button Classes="onFill" Margin="0,0,10,8" Command="{Binding SelectSectionCommand}" CommandParameter="Buy"
+                            AutomationProperties.Name="{Binding [section.buyCrypto], Source={x:Static app:Loc.Instance}}" Content="{Binding [section.buyCrypto], Source={x:Static app:Loc.Instance}}"/>
+                    </WrapPanel>
                   </StackPanel>
-                  <TextBlock Text="{Binding PortfolioChartNoteShort}" ToolTip.Tip="{Binding PortfolioChartNote}" HorizontalAlignment="Center"
-                             FontSize="11" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
-                             Foreground="{DynamicResource UmTextMuted}"
-                             IsVisible="{Binding PortfolioChartNoteShort, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                </StackPanel>
+                </Border>
 
                 <!-- Your assets beside recent transactions when the window has room, stacked when it does not. -->
                 <UniformGrid Columns="{Binding HomeColumns}" ColumnSpacing="24" RowSpacing="28" Margin="0,16,0,0">

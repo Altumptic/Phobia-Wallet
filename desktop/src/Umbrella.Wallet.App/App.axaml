@@ -75,7 +75,12 @@
         <x:Boolean x:Key="UmIsHouse">True</x:Boolean>
         <x:Boolean x:Key="UmIsScenic">False</x:Boolean>
         <x:Double x:Key="UmHouseArt">0.09</x:Double>
-        <BoxShadows x:Key="UmCardShadow">0 10 28 -20 #40281E12</BoxShadows>
+        <BoxShadows x:Key="UmCardShadow">0 12 32 -20 #331A1712</BoxShadows>
+        <LinearGradientBrush x:Key="UmBalanceFill" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#2457C5"/>
+            <GradientStop Offset="1" Color="#1C479F"/>
+        </LinearGradientBrush>
+        <BoxShadows x:Key="UmBalanceShadow">0 18 38 -22 #B02457C5</BoxShadows>
         <BoxShadows x:Key="UmPanelShadow">0 6 16 -12 #30281E12</BoxShadows>
         <BoxShadows x:Key="UmHeroCardShadow">0 12 32 -22 #48281E12</BoxShadows>
 
@@ -387,6 +392,66 @@
         <!-- A settings card found by the search: its edge lights up for a moment. -->
         <Style Selector="Border.card.found">
             <Setter Property="BorderBrush" Value="{DynamicResource UmAccent}" />
+        </Style>
+
+        <!-- The balance: the accent surface at the top of the home screen. Everything on it is white. -->
+        <Style Selector="Border.balance">
+            <Setter Property="Background" Value="{DynamicResource UmBalanceFill}"/>
+            <Setter Property="BoxShadow" Value="{DynamicResource UmBalanceShadow}"/>
+            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="Padding" Value="28,24"/>
+        </Style>
+        <Style Selector="Border.balance TextBlock">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance TextBlock.soft">
+            <Setter Property="Opacity" Value="0.84"/>
+        </Style>
+        <!-- The day's change sits on a plain chip, so its green or red stays readable. -->
+        <Style Selector="Border.balance Border.change">
+            <Setter Property="Background" Value="{DynamicResource UmCard}"/>
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill">
+            <Setter Property="Background" Value="#24FFFFFF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#40FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="Padding" Value="22,11"/>
+            <Setter Property="MinWidth" Value="124"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill /template/ ContentPresenter">
+            <Setter Property="Background" Value="#24FFFFFF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#40FFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3DFFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill.main">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="Foreground" Value="#15161A"/>
+            <Setter Property="BorderBrush" Value="#FFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill.main /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="Foreground" Value="#15161A"/>
+            <Setter Property="BorderBrush" Value="#FFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill.main:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E6FFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance Button.small">
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="11,4"/>
+            <Setter Property="FontSize" Value="11.5"/>
         </Style>
 
         <!-- The home page's actions: pills. Sending and receiving filled with ink, the rest outlined. -->

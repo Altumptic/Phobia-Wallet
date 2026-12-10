@@ -9,7 +9,7 @@
              x:Class="Umbrella.Wallet.App.Views.Pages.SecurityPage"
              x:DataType="vm:MainViewModel"
              x:CompileBindings="True">
-  <StackPanel Classes="page" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+  <StackPanel Classes="page" Spacing="14" MaxWidth="760">
     <StackPanel Orientation="Horizontal" Spacing="10">
       <TextBlock Classes="serif" FontSize="26" VerticalAlignment="Center"
                  Text="{Binding [sec.title], Source={x:Static app:Loc.Instance}}"/>
