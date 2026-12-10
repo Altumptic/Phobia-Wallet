@@ -75,7 +75,7 @@ apksigner verify --print-certs PhobiaWallet-Beta-android.apk
 `Signer #1 certificate SHA-256 digest` must equal the fingerprint above. Android itself enforces it from
 then on: an update signed with any other key will not install over the app.
 
-**The checksum list** (from the next Beta on; the Beta of 15 October 2026 and older have none). The
+**The checksum list** (since the Beta of 10 December 2026; the Beta of 15 October 2026 and older have none). The
 Windows key also signs `SHA256SUMS-<label>.txt`; the signature is `SHA256SUMS-<label>.txt.sig`. This is
 the check that covers every file at once, the Linux tarball included, and it is the one the wallet's
 updater makes before it downloads anything:

@@ -192,7 +192,7 @@ sha256sum -c SHA256SUMS-Beta.txt --ignore-missing                      # the fil
 gh attestation verify PhobiaWallet-Setup-Beta.exe --repo Altumptic/Phobia-Wallet   # and it was built here
 ```
 
-From the next Beta the checksum list is signed as well (`SHA256SUMS-Beta.txt.sig`, key in [keys/](keys/README.md)),
+The checksum list is signed as well (`SHA256SUMS-Beta.txt.sig`, key in [keys/](keys/README.md)),
 and the wallet's own updater refuses a release whose list does not verify.
 
 Every file goes through the same chain before it reaches you, and every link of it can be checked
@@ -351,8 +351,8 @@ Each row says when it was measured. Re-run them yourself with the commands in
 
 | Check | Result |
 |---|---|
-| Offline test suite (30 Oct, the next Beta's code) | ✅ **2,211 / 2,211** passed · rendered screens **4 / 4** |
-| Live tests against real explorers, nodes and GitHub (29 Oct) | ✅ **69 / 69** after one fix: two Zcash checks found that NU7 (block 3,543,405) refuses the v4 transactions the wallet built, so sends now use v5; two more had timed out and passed when run again |
+| Offline test suite (10 Dec, 4.10.0-beta.7) | ✅ **2,264 / 2,264** passed before release |
+| Live tests against real explorers, nodes and GitHub (10 Dec) | 🟡 **66 / 69**: THORChain had paused trading, the public Nano server answered with errors, and the Cosmos archive node no longer searches old transactions |
 | The published Beta re-checked as a stranger would (29 Oct) | ✅ every file against its checksum list, and the build attestation of all 11 files and both lists (`scripts/verify-published-release.sh`) |
 | Line coverage of the offline suite (9–14 Oct) | **Core 90.6 %** — the money logic: derivation, signing, fees, parsing · Infrastructure 41.9 % (network code; the live tests cover it instead) · App 54.1 % · **58.5 %** overall ([by assembly](docs/testing.md#coverage)) |
 | Static analysis (29 Oct) | ✅ CodeQL: **0** open alerts · ✅ Semgrep: **0** open findings, over the C# code, the workflows and secrets |
@@ -369,7 +369,7 @@ Each row says when it was measured. Re-run them yourself with the commands in
 | | |
 |---|---|
 | ✅ Shipped | 18 chains with send and history · Tor + kill-switch · Monero full wallet · swaps · staking · Security Center · Privacy Radar · PSBT and PayJoin · duress password · signed, attested releases with SBOM |
-| 🧪 In the next Beta | Seedless watch-only wallets · panic password · private broadcast · your own explorer key · updates the wallet refuses unless the project signed them · history and activity encrypted per wallet · Zcash sends ready for NU7 |
+| 🆕 New in this Beta | Key file as a second factor · sync between your devices · Seedless watch-only wallets · panic password · private broadcast · your own explorer key · updates the wallet refuses unless the project signed them · history and activity encrypted per wallet · Zcash sends work after NU7 |
 | 🔜 Next | Ledger / Trezor · NEAR staking on the Staking screen |
 | 🧪 Beta | Android, with its own Tor and Monero service |
 | 🗓 Planned | Byte-for-byte reproducible installers · a CA-issued Windows certificate · an external security audit |
