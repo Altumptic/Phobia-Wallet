@@ -443,14 +443,12 @@ public sealed record HoldingRowViewModel(
         "ADA" => "#2A5ED9",
         "XMR" => "#F26822",
         "USDT" => "#26A17B",
-        _ => "#6E5FB8",
+        _ => "#4B5563",
     };
 
-    /// <summary>A soft glow of the coin's own colour under its badge — the thematic, bolder touch.
-    /// Typed as <see cref="Avalonia.Media.BoxShadows"/> so the binding is an identity assignment;
-    /// a raw string would not runtime-convert to the BoxShadow property the way a colour string does.</summary>
-    public Avalonia.Media.BoxShadows BadgeShadow =>
-        Avalonia.Media.BoxShadows.Parse($"0 0 15 0 #59{BadgeColor[1..]}");
+    /// <summary>No glow: the icons are flat, like the rest of the house style. Typed as
+    /// <see cref="Avalonia.Media.BoxShadows"/> because that is what the badge binds.</summary>
+    public Avalonia.Media.BoxShadows BadgeShadow => default;
 
     /// <summary>A single recognizable mark for each coin, replacing the 3-letter ticker on the badge.
     /// Uses each coin's own currency/symbol glyph where one exists (rendered in a symbol-capable
@@ -521,7 +519,7 @@ public static class CoinBadge
         "NEAR" => "#00B07A",
         "XNO" => "#209CE9",
         "DCR" => "#2970FF",
-        _ => "#6E5FB8",
+        _ => "#4B5563",
     };
 
     // Coin logos in Assets/coins/<SYMBOL>.png. A symbol NOT here falls back to the coloured glyph

@@ -31,7 +31,7 @@ public partial class MainViewModel
     [ObservableProperty] private double _windowWidth = 1240;
 
     /// <summary>Assets and recent transactions side by side once there is room, stacked otherwise.</summary>
-    public int HomeColumns => WindowWidth >= 1380 && !MobileMode ? 2 : 1;
+    public int HomeColumns => WindowWidth >= 1240 && !MobileMode ? 2 : 1;
 
     partial void OnWindowWidthChanged(double value) => OnPropertyChanged(nameof(HomeColumns));
 

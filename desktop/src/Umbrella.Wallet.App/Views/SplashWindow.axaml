@@ -40,7 +40,7 @@
         </Animation>
       </Style.Animations>
     </Style>
-    <!-- A clay rule that draws out across the bottom edge for as long as the wallet is loading. -->
+    <!-- A thin rule that draws out across the bottom edge for as long as the wallet is loading. -->
     <Style Selector="Border.progress">
       <Style.Animations>
         <Animation Duration="0:0:0.9" Easing="CubicEaseInOut" FillMode="Both">
@@ -71,7 +71,7 @@
                    Foreground="{DynamicResource UmText}" VerticalAlignment="Center"/>
       </StackPanel>
 
-      <Border Classes="progress" Height="3" Background="#D97757" HorizontalAlignment="Left" VerticalAlignment="Bottom"/>
+      <Border Classes="progress" Height="3" Background="{DynamicResource UmAccentBright}" HorizontalAlignment="Left" VerticalAlignment="Bottom"/>
     </Panel>
   </Border>
 </Window>

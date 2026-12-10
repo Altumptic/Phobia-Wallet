@@ -343,7 +343,7 @@
                  either — it reads as one tidy, balanced column at any size. -->
             <!-- Right margin is a touch wider than the left so the floating vertical scrollbar never
                  sits over a card's right edge (which clipped rows on Activity). -->
-            <StackPanel Spacing="24" Margin="40,24,44,64" MaxWidth="780" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="24" Margin="40,24,44,64" MaxWidth="1080" HorizontalAlignment="Stretch">
 
               <!-- An update is waiting: found, downloading, or downloaded and verified. Installing it is
                    always the user's click; closing this only hides it for the session. -->
@@ -370,25 +370,25 @@
               <!-- Portfolio -->
               <StackPanel Classes="page" IsVisible="{Binding IsPortfolio}" Spacing="18">
                 <!-- The balance, on the page itself. One large figure, its change today, and nothing beside it. -->
-                <StackPanel Spacing="6" HorizontalAlignment="Center" Margin="0,18,0,0">
-                  <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                <StackPanel Spacing="6" HorizontalAlignment="Left" Margin="0,8,0,0">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBlock Classes="eyebrow" Text="{Binding TotalBalanceCaption}" VerticalAlignment="Center"/>
                     <Button Classes="chip" Content="{Binding HideBalanceLabel}" Command="{Binding ToggleBalanceHiddenCommand}" VerticalAlignment="Center"/>
                   </StackPanel>
-                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                  <StackPanel Orientation="Horizontal">
                     <TextBlock Classes="serif" FontSize="34" Foreground="{DynamicResource UmTextDim}" Text="{Binding CurrencySymbol}" Margin="0,0,6,10" VerticalAlignment="Bottom"/>
                     <TextBlock Classes="serif" FontSize="68" Text="{Binding BalanceDisplayMain}" VerticalAlignment="Bottom" LineHeight="74"/>
                     <TextBlock Classes="serif" FontSize="34" Foreground="{DynamicResource UmTextDim}" Text="{Binding BalanceDisplayCents}"
                                VerticalAlignment="Bottom" Margin="1,0,0,10"/>
                   </StackPanel>
-                  <TextBlock Text="{Binding Change24hLabel}" Foreground="{Binding PortfolioChangeColor}" FontSize="13.5" HorizontalAlignment="Center"/>
+                  <TextBlock Text="{Binding Change24hLabel}" Foreground="{Binding PortfolioChangeColor}" FontSize="13.5"/>
                   <!-- A total that is missing an asset says so. Silently summing what could be
                        read produces a wrong number indistinguishable from a right one (P0.6). -->
                   <TextBlock IsVisible="{Binding IsTotalIncomplete}" Text="{Binding TotalIncompleteLabel}" Foreground="{DynamicResource UmWarn}"
-                             FontSize="12.5" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" MaxWidth="460"/>
+                             FontSize="12.5" TextWrapping="Wrap" HorizontalAlignment="Left" MaxWidth="520"/>
                 </StackPanel>
 
-                <WrapPanel HorizontalAlignment="Center" Margin="0,6,0,0">
+                <WrapPanel HorizontalAlignment="Left" Margin="-5,4,0,0">
                   <Button Classes="quiet main" Command="{Binding SelectSectionCommand}" CommandParameter="Send"
                           AutomationProperties.Name="{Binding [nav.send], Source={x:Static app:Loc.Instance}}" Content="{Binding [nav.send], Source={x:Static app:Loc.Instance}}"/>
                   <Button Classes="quiet main" Command="{Binding SelectSectionCommand}" CommandParameter="Receive"
@@ -425,7 +425,7 @@
                 </StackPanel>
 
                 <!-- Your assets beside recent transactions when the window has room, stacked when it does not. -->
-                <StackPanel Spacing="28" Margin="0,16,0,0">
+                <UniformGrid Columns="{Binding HomeColumns}" ColumnSpacing="24" RowSpacing="28" Margin="0,16,0,0">
                   <StackPanel Spacing="10">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Classes="serif" FontSize="22" Text="{Binding [home.yourAssets], Source={x:Static app:Loc.Instance}}" VerticalAlignment="Center"/>
@@ -587,7 +587,7 @@
                       </StackPanel>
                     </Border>
                   </StackPanel>
-                </StackPanel>
+                </UniformGrid>
               </StackPanel>
 
               <!-- Receive. DockPanel rather than a star Grid on purpose: a 95-char Monero

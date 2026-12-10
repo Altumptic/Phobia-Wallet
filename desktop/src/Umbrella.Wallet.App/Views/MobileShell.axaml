@@ -15,6 +15,37 @@
        screen of its own, a bottom bar with the crystal in the middle, and sheets that rise from below. -->
 
   <UserControl.Styles>
+    <!-- Phone sizes for the pages shared with the desktop: wider targets, full-width actions, less
+         padding, text a finger and an arm's length can use. -->
+    <Style Selector="Border.card">
+      <Setter Property="Padding" Value="16"/>
+      <Setter Property="CornerRadius" Value="18"/>
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="MinHeight" Value="52"/>
+    </Style>
+    <Style Selector="Button.ghost">
+      <Setter Property="MinHeight" Value="48"/>
+    </Style>
+    <Style Selector="Button.chip">
+      <Setter Property="MinHeight" Value="38"/>
+      <Setter Property="Padding" Value="14,8"/>
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="MinHeight" Value="44"/>
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="MinHeight" Value="52"/>
+      <Setter Property="FontSize" Value="15"/>
+    </Style>
+    <Style Selector="TextBox.bare">
+      <Setter Property="MinHeight" Value="0"/>
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="MinHeight" Value="52"/>
+    </Style>
     <!-- A card: blue-tinted surface, hairline edge, large radius. -->
     <Style Selector="Border.mcard">
       <Setter Property="CornerRadius" Value="22"/>
@@ -264,7 +295,8 @@
             </Border>
 
             <!-- Portfolio: what the coins held now were worth across the window, under the finger. -->
-            <Border Classes="mcard">
+            <!-- The chart takes its room once there is something to draw. -->
+            <Border Classes="mcard" IsVisible="{Binding HasPortfolioSeries}">
               <Grid RowDefinitions="Auto,Auto,Auto">
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Text="{Binding [mobile.portfolio], Source={x:Static app:Loc.Instance}}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>

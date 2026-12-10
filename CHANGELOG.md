@@ -17,8 +17,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versioning follo
 
 ### A new look
 
-- Phobia in the Altumptic style: seven calm themes (the older ones are gone), a one-column home screen,
-  a new app icon.
+- Phobia in the Altumptic style: seven calm themes (the older ones are gone) and a new app icon.
+- One colour throughout, the blue of the logo. Every coin icon redrawn in one flat style.
+- The computer and the phone each have their own layout: two columns on a wide window; larger fields and
+  full-width buttons on a phone.
+- Send and Receive say how your request travels (Tor, proxy or directly) and what that lets others see.
 
 ### Zcash: ready for NU7
 

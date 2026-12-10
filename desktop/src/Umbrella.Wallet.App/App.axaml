@@ -103,15 +103,15 @@
             <GradientStop Offset="0.45" Color="#5AA9FF"/>
             <GradientStop Offset="1" Color="#316EE5"/>
         </LinearGradientBrush>
-        <Color x:Key="UmGlow">#5B3FE8</Color>
+        <Color x:Key="UmGlow">#2457C5</Color>
         <Color x:Key="UmCrystalTint">#00000000</Color>
-        <SolidColorBrush x:Key="UmTileEdge" Color="#665B3FE8"/>
-        <SolidColorBrush x:Key="UmPrimaryFill" Color="#5B3FE8"/>
-        <SolidColorBrush x:Key="UmPrimaryFillHover" Color="#6A50F0"/>
-        <BoxShadows x:Key="UmPrimaryGlow">0 8 24 -10 #905B3FE8</BoxShadows>
+        <SolidColorBrush x:Key="UmTileEdge" Color="#CDC8BC"/>
+        <SolidColorBrush x:Key="UmPrimaryFill" Color="#2457C5"/>
+        <SolidColorBrush x:Key="UmPrimaryFillHover" Color="#1C479F"/>
+        <BoxShadows x:Key="UmPrimaryGlow">0 0 0 0 #00000000</BoxShadows>
         <SolidColorBrush x:Key="UmCardEdge" Color="#22222E"/>
         <SolidColorBrush x:Key="UmAccent2" Color="#4E7BFF"/>
-        <BoxShadows x:Key="UmTileGlow">0 0 22 0 #305B3FE8</BoxShadows>
+        <BoxShadows x:Key="UmTileGlow">0 0 0 0 #00000000</BoxShadows>
         <!-- Hero balance surface: a muted navy→blue→violet sweep that stays readable under white text. -->
         <LinearGradientBrush x:Key="UmHeroGradient" StartPoint="0%,0%" EndPoint="100%,100%">
             <GradientStop Offset="0" Color="#183A66"/>
@@ -407,14 +407,14 @@
             <Setter Property="Foreground" Value="{DynamicResource UmText}"/>
         </Style>
         <Style Selector="Button.quiet.main">
-            <Setter Property="Background" Value="{DynamicResource UmText}"/>
-            <Setter Property="Foreground" Value="{DynamicResource UmInverseText}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource UmText}"/>
+            <Setter Property="Background" Value="{DynamicResource UmPrimaryFill}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UmAccentText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource UmPrimaryFill}"/>
         </Style>
         <Style Selector="Button.quiet.main:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource UmAccent}"/>
+            <Setter Property="Background" Value="{DynamicResource UmPrimaryFillHover}"/>
             <Setter Property="Foreground" Value="{DynamicResource UmAccentText}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource UmAccent}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource UmPrimaryFillHover}"/>
         </Style>
 
         <!-- Primary: solid, bold — the single strongest call to action on a screen. -->

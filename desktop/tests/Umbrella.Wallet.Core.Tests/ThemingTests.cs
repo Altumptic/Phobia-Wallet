@@ -153,10 +153,18 @@ public sealed class ThemingTests
         Assert.Equal(Theming.DefaultTheme, Theming.Themes[0].Id);
         Assert.True(Theming.IsLightTheme("altumptic"));
         Assert.False(Theming.IsLightTheme("altumptic-dark"));
-        var clay = Color.Parse(Theming.PaletteOf("altumptic")!["UmAccentBright"]);
-        Assert.True(clay.R > clay.G && clay.G > clay.B, $"the default accent is not clay: {clay}");
+        var accent = Color.Parse(Theming.PaletteOf("altumptic")!["UmAccentBright"]);
+        Assert.True(accent.B > accent.G && accent.G > accent.R, $"the accent is not the logo's blue: {accent}");
         Assert.Contains(Theming.Themes, x => Theming.IsLightTheme(x.Id));
         Assert.Contains(Theming.Themes, x => !Theming.IsLightTheme(x.Id));
+    }
+
+    [Fact]
+    public void Every_theme_uses_the_one_accent()
+    {
+        // The brand and the app must not compete: one blue on light pages, its lighter form on dark ones.
+        foreach (var group in Theming.Themes.GroupBy(x => Theming.IsLightTheme(x.Id)))
+            Assert.Single(group.Select(x => Theming.PaletteOf(x.Id)!["UmAccentBright"]).Distinct());
     }
 
     [Fact]

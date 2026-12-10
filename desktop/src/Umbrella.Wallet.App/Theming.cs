@@ -8,7 +8,7 @@ namespace Umbrella.Wallet.App;
 
 /// <summary>
 /// Runtime colour themes, all in one house style (Altumptic): flat surfaces, hairline edges, near-black
-/// or ivory type and a single accent. A theme changes the paper and the ink, never the design.
+/// or ivory type and a single accent. A theme changes the paper and the ink, never the accent or the design.
 ///
 /// Every themed surface binds a DynamicResource key, so swapping the palette repaints the whole window
 /// without a restart. The QR code's white plate is deliberately NOT themed — a QR needs dark-on-light
@@ -42,70 +42,78 @@ public static class Theming
         "UmInverse", "UmInverseHover", "UmInverseText",
     ];
 
+    // ---- The one accent -------------------------------------------------------------------------------
+    //
+    // The blue of the wallet's own logo, and nothing else competes with it: themes change the paper and
+    // the ink, never the accent, and the maker's mark is drawn in ink. To change the product's colour,
+    // change these two rows. Order: accent, accent (bright), hover, selected fill, faint fill.
+    private static readonly string[] AccentOnLight = ["#2457C5", "#2457C5", "#1C479F", "#DCE6FA", "#E4ECFB"];
+    private static readonly string[] AccentOnDark = ["#8DB2F5", "#8DB2F5", "#A9C5F8", "#22324F", "#1B2638"];
+
     // Every text colour is at least 4.5:1 on both the page and a card (checked by ThemingTests).
     // bg        bgAlt      card       input      cardAlt    hover      bd         bd2        bd3        accent     accentBr   accentHv   accentSel  accentDim  text       textSoft   textDim    textMut    pos        inverse    inverseHv  inverseTx
     private static readonly Dictionary<string, string[]> Palettes = new()
     {
-        // Paper — the house itself: warm paper, near-black ink, clay.
+        // Paper — the house itself: warm paper and near-black ink.
         ["altumptic"] =
         [
             "#ECEAE4", "#E4E1D9", "#FBF9F5", "#F4F2EC", "#EFECE5", "#E6E2D9",
             "#DDD9CF", "#CDC8BC", "#B5AFA2",
-            "#A24E2D", "#A24E2D", "#8A4125", "#F1DDD3", "#EDD9CE",
+            .. AccentOnLight,
             "#141413", "#33322E", "#52504A", "#66645C", "#1D7347",
             "#141413", "#000000", "#F4F2EC",
         ],
-        // Snow — clean white with the blue of Phobia's crystal.
+        // Snow — clean white.
         ["snow"] =
         [
             "#F5F6F8", "#ECEEF2", "#FFFFFF", "#F7F8FA", "#F0F2F5", "#E8EBF0",
             "#E2E5EB", "#D2D7DF", "#B6BDC9",
-            "#2457C5", "#2457C5", "#1C479F", "#DCE6FA", "#E4ECFB",
+            .. AccentOnLight,
             "#10131A", "#2C323D", "#4A515E", "#5E6573", "#137A4B",
             "#10131A", "#000000", "#F5F6F8",
         ],
-        // Sand — a warmer, deeper paper with a bronze accent.
+        // Sand — a warmer, deeper paper.
         ["sand"] =
         [
             "#EFE7D8", "#E7DECC", "#FAF5EA", "#F3ECDD", "#EDE5D3", "#E5DBC6",
             "#DDD2BB", "#CCBFA4", "#B3A488",
-            "#7A5312", "#7A5312", "#63430E", "#EEDFBC", "#EADDBE",
+            .. AccentOnLight,
             "#1C170E", "#3A3222", "#554B37", "#665B45", "#2F6B2A",
             "#1C170E", "#000000", "#FAF5EA",
         ],
-        // Sage — quiet green-grey with a slate-teal accent, apart from the green of a gain.
+        // Sage — a quiet green-grey.
         ["sage"] =
         [
             "#E6EAE3", "#DDE2D9", "#F7F9F4", "#EEF1EA", "#E7EBE2", "#DDE3D7",
             "#D5DBCF", "#C4CCBC", "#A9B3A0",
-            "#2D5566", "#2D5566", "#234452", "#D3E2E7", "#D9E6EA",
+            .. AccentOnLight,
             "#121712", "#2B332C", "#475047", "#586158", "#24713A",
             "#121712", "#000000", "#F7F9F4",
         ],
-        // Ink — the house after dark: ivory on near-black, the brand's clay.
+        // Ink — the house after dark: ivory on near-black.
         ["altumptic-dark"] =
         [
             "#141413", "#191917", "#1F1E1C", "#1A1A18", "#272624", "#302E2B",
             "#2E2C29", "#3B3935", "#4F4C45",
-            "#D97757", "#D97757", "#E48E71", "#46281C", "#33201A",
+            .. AccentOnDark,
             "#F0EEE6", "#D8D5CB", "#ABA9A0", "#8F8D85", "#6FCF97",
             "#F0EEE6", "#FFFFFF", "#141413",
         ],
-        // Graphite — neutral dark with a soft blue.
+        // Graphite — a neutral dark.
         ["graphite"] =
         [
             "#111214", "#16171A", "#1C1E21", "#17181B", "#242629", "#2C2F33",
             "#2A2D31", "#363A40", "#4A5058",
-            "#8DB2F5", "#8DB2F5", "#A9C5F8", "#22324F", "#1B2638",
+            .. AccentOnDark,
             "#EDEFF2", "#D2D6DC", "#A6ACB5", "#8A919B", "#5FD39A",
             "#EDEFF2", "#FFFFFF", "#111214",
         ],
-        // Midnight — deep navy with periwinkle.
+        // Midnight — a deep navy.
         ["midnight"] =
         [
             "#0C1020", "#111628", "#171D32", "#12172B", "#1E2540", "#262E4C",
             "#252D49", "#313B5C", "#465280",
-            "#9AA8FF", "#9AA8FF", "#B6C0FF", "#252C5C", "#1C2247",
+            .. AccentOnDark,
             "#EEF0FA", "#D3D7EA", "#A7ADC8", "#8B92B0", "#56D6B0",
             "#EEF0FA", "#FFFFFF", "#0C1020",
         ],
