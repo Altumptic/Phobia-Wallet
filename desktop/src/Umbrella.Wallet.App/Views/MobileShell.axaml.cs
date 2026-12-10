@@ -83,7 +83,9 @@ public partial class MobileShell : UserControl
         if (e.PropertyName is nameof(MainViewModel.IsUnlocked) or nameof(MainViewModel.AutoLockMinutes)) RestartAutoLock();
         if (e.PropertyName is nameof(MainViewModel.IsBackupStage)
             or nameof(MainViewModel.IsSettingsPhraseVisible)
-            or nameof(MainViewModel.IsMoneroKeysVisible))
+            or nameof(MainViewModel.IsMoneroKeysVisible)
+            or nameof(MainViewModel.IsUnlocked)
+            or nameof(MainViewModel.ProtectPhoneScreen))
         {
             ReportSecret();
         }
@@ -100,7 +102,9 @@ public partial class MobileShell : UserControl
 
     private void ReportSecret()
     {
-        var shown = _observed is { } vm && (vm.IsBackupStage || vm.IsSettingsPhraseVisible || vm.IsMoneroKeysVisible);
+        // A secret always; the open wallet too, unless the user switched that off.
+        var shown = _observed is { } vm && (vm.IsBackupStage || vm.IsSettingsPhraseVisible || vm.IsMoneroKeysVisible
+                                            || (vm.IsUnlocked && vm.ProtectPhoneScreen));
         if (shown == IsSecretOnScreen) return;
         IsSecretOnScreen = shown;
         SecretOnScreenChanged?.Invoke(shown);

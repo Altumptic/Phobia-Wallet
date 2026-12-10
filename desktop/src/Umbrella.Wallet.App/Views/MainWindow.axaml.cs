@@ -189,6 +189,7 @@ public partial class MainWindow : Window
             _observed.PropertyChanged += OnViewModelPropertyChanged;
             _observed.SettingsFocusRequested += FocusSettingsCard;
             Classes.Set("nostickers", !_observed.StickersEnabled);
+            ApplyUiScale();
             UpdateCaptureProtection();
             ApplyMobileMode();
             PlatformFiles.Wire(_observed, () => this);
@@ -238,8 +239,18 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ApplyUiScale()
+    {
+        if (_observed is null || this.FindControl<LayoutTransformControl>("ScaleHost") is not { } host) return;
+        host.LayoutTransform = Math.Abs(_observed.UiScale - 1) < 0.001
+            ? null
+            : new Avalonia.Media.ScaleTransform(_observed.UiScale, _observed.UiScale);
+    }
+
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(MainViewModel.UiScale)) ApplyUiScale();
+
         // Every section shares one scroll view. Without this a page opened wherever the previous page
         // had been scrolled to — Security opened halfway down, below its own summary.
         if (e.PropertyName is nameof(MainViewModel.ActiveSection))

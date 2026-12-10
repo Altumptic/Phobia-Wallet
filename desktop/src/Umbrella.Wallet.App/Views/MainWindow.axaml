@@ -82,6 +82,8 @@
     <KeyBinding Gesture="Ctrl+Shift+W" Command="{Binding SwitchToNextWalletCommand}" />
   </Window.KeyBindings>
 
+  <!-- The whole interface, drawn at the size chosen in Settings. -->
+  <LayoutTransformControl x:Name="ScaleHost">
   <Grid RowDefinitions="36,*">
 
     <!-- The one piece of scenery (the Phobia artwork, pared down): crystalline mountains along the bottom
@@ -988,4 +990,5 @@
       </Button>
     </Border>
   </Grid>
+  </LayoutTransformControl>
 </Window>

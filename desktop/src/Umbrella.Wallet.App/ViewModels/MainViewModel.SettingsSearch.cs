@@ -35,6 +35,7 @@ public partial class MainViewModel
         new("settings.interface", "Appearance", ["settings.interface", "settings.scrollTop", "settings.scrollTopHint", "settings.notesReset", "settings.notesResetHint", "settings.notesResetBtn"], "interface scroll top button notes tips інтерфейс кнопка нагору підказки интерфейс наверх подсказки"),
         new("settings.scrollTop", "Appearance", ["settings.scrollTop", "settings.scrollTopHint"], "scroll top back up button прокрутка нагору кнопка наверх"),
         new("settings.notesReset", "Appearance", ["settings.notesReset", "settings.notesResetHint"], "notes tips hints closed підказки закриті подсказки"),
+        new("accent.title", "Appearance", ["accent.title", "scale.title", "accent.blue", "accent.teal", "accent.violet", "accent.rose", "accent.graphite", "phone.protect", "phone.protectHint"], "accent colour color size zoom scale screenshot акцент колір розмір масштаб цвет размер"),
         new("settings.motion", "Appearance", ["settings.motion", "settings.motionHint", "settings.animOn", "settings.animOff", "settings.stickers", "settings.floating", "settings.glints", "settings.shine", "settings.aurora"], "animation motion effects анімація ефекти анимация эффекты"),
         new("settings.stickers", "Appearance", ["settings.stickers"], ""),
         new("settings.profile", "Appearance", ["settings.profile", "settings.profileHint", "settings.walletNameHint", "settings.sidebarBg", "settings.reset"], "profile avatar banner photo профіль аватар фото профиль"),

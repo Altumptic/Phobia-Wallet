@@ -328,6 +328,33 @@
       </StackPanel>
     </Border>
 
+    <!-- Make it yours: the accent colour, and on a computer the size of everything. -->
+    <Border Classes="card" IsVisible="{Binding IsTabAppearance}">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="eyebrow" Text="{Binding [accent.title], Source={x:Static app:Loc.Instance}}"/>
+        <ComboBox ItemsSource="{Binding AccentOptions}" SelectedValue="{Binding AccentId, Mode=TwoWay}"
+                  SelectedValueBinding="{Binding Id}" Width="260" HorizontalAlignment="Left">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="app:Theming+ThemeOption">
+              <TextBlock Text="{Binding Name}"/>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <StackPanel Spacing="10" IsVisible="{Binding !IsPhone}" Margin="0,8,0,0">
+          <TextBlock Classes="eyebrow" Text="{Binding [scale.title], Source={x:Static app:Loc.Instance}}"/>
+          <ComboBox ItemsSource="{Binding UiScaleOptions}" SelectedValue="{Binding UiScaleChoice, Mode=TwoWay}"
+                    Width="260" HorizontalAlignment="Left"/>
+        </StackPanel>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding IsPhone}" Margin="0,8,0,0">
+          <StackPanel Spacing="3">
+            <TextBlock Text="{Binding [phone.protect], Source={x:Static app:Loc.Instance}}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding [phone.protectHint], Source={x:Static app:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource UmTextDim}" TextWrapping="Wrap"/>
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding ProtectPhoneScreen, Mode=TwoWay}" OnContent="" OffContent=""/>
+        </Grid>
+      </StackPanel>
+    </Border>
+
     <Border Classes="card" IsVisible="{Binding IsTabAppearance}">
       <StackPanel Spacing="10">
         <TextBlock Classes="eyebrow" Text="{Binding [settings.nav], Source={x:Static app:Loc.Instance}}"/>
@@ -1042,6 +1069,29 @@
                   Content="{Binding [endpoint.reset], Source={x:Static app:Loc.Instance}}"
                   Command="{Binding ResetEndpointCommand}"/>
         </Grid>
+
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <Button Classes="ghost" Content="{Binding [srv.test], Source={x:Static app:Loc.Instance}}"
+                  Command="{Binding TestEndpointCommand}" IsEnabled="{Binding !IsTestingEndpoint}"/>
+          <TextBlock Grid.Column="1" Text="{Binding EndpointTestResult}" Foreground="{Binding EndpointTestColor}"
+                     FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- Several servers at once: your own, a friend's, or a set somebody publishes. -->
+        <StackPanel Spacing="8" Margin="0,10,0,0">
+          <TextBlock Classes="eyebrow" Text="{Binding [srv.setTitle], Source={x:Static app:Loc.Instance}}"/>
+          <TextBlock Text="{Binding [srv.setHint], Source={x:Static app:Loc.Instance}}" FontSize="12"
+                     Foreground="{DynamicResource UmTextDim}" TextWrapping="Wrap"/>
+          <TextBox Classes="mono" Text="{Binding ServerSetText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64"
+                   Watermark="{Binding ServerSetExample}"/>
+          <WrapPanel>
+            <Button Classes="ghost" Margin="0,0,8,6" Content="{Binding [srv.setApply], Source={x:Static app:Loc.Instance}}"
+                    Command="{Binding ApplyServerSetCommand}"/>
+            <Button Classes="ghost" Margin="0,0,8,6" Content="{Binding [srv.setCopy], Source={x:Static app:Loc.Instance}}"
+                    Command="{Binding CopyServerSetCommand}"/>
+          </WrapPanel>
+          <TextBlock Text="{Binding ServerSetStatus}" Foreground="{Binding ServerSetColor}" FontSize="12" TextWrapping="Wrap"/>
+        </StackPanel>
       </StackPanel>
     </Border>
 

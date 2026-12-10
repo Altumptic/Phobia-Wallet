@@ -23,6 +23,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versioning follo
   full-width buttons on a phone.
 - Send and Receive say how your request travels (Tor, proxy or directly) and what that lets others see.
 
+### Your own servers, your own look
+
+- **Test a server before you rely on it.** Settings → Privacy shows whether it answers, how fast, and
+  the latest block it knows. The test goes through the same Tor or proxy as everything else.
+- **Change several servers at once** with one pasted line, and copy yours to use on another device. If any
+  entry is not acceptable (unencrypted, with a password in it, unknown chain), nothing changes.
+- An accent colour of your choice, and on a computer an interface size from 90 to 125 percent.
+- The wallet opens sooner: a much shorter intro, and none at all with animations off.
+- On the phone, the open wallet is hidden from screenshots and the recent-apps preview (you can switch
+  this off).
+
+### Fixed
+
+- NEAR history was empty: the history server changed the shape of its answer.
+- A swap refused by THORChain said "Malformed quote". It now gives the reason, for example that trading
+  for the pair is paused.
+- Cosmos history: the archive server stopped answering searches. The wallet now asks the other servers,
+  which keep only recent transactions, so **older ATOM history may be missing**.
+
 ### Zcash: ready for NU7
 
 - **Zcash sends are now v5 transactions.** Zcash's upgrade NU7 activates at block 3,543,405, and from that

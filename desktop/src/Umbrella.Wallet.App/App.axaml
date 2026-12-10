@@ -965,10 +965,10 @@
              section, so navigating feels like a page turn rather than a hard cut. -->
         <Style Selector=":is(Panel).page, :is(StackPanel).page, :is(Grid).page">
             <Style.Animations>
-                <Animation Duration="0:0:0.26" Easing="CubicEaseOut" FillMode="Forward">
+                <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
                     <KeyFrame Cue="0%">
                         <Setter Property="Opacity" Value="0"/>
-                        <Setter Property="TranslateTransform.Y" Value="14"/>
+                        <Setter Property="TranslateTransform.Y" Value="6"/>
                     </KeyFrame>
                     <KeyFrame Cue="100%">
                         <Setter Property="Opacity" Value="1"/>
@@ -981,7 +981,7 @@
         <!-- Cards ease in, so lists don't snap into place. -->
         <Style Selector="Border.card">
             <Style.Animations>
-                <Animation Duration="0:0:0.3" Easing="CubicEaseOut" FillMode="Forward">
+                <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
                     <KeyFrame Cue="0%">
                         <Setter Property="Opacity" Value="0"/>
                         <Setter Property="ScaleTransform.ScaleY" Value="0.985"/>

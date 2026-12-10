@@ -44,11 +44,37 @@ public static class Theming
 
     // ---- The one accent -------------------------------------------------------------------------------
     //
-    // The blue of the wallet's own logo, and nothing else competes with it: themes change the paper and
-    // the ink, never the accent, and the maker's mark is drawn in ink. To change the product's colour,
-    // change these two rows. Order: accent, accent (bright), hover, selected fill, faint fill.
+    // One accent at a time, and nothing else competes with it: themes change the paper and the ink, and
+    // the maker's mark is drawn in ink. The default is the blue of the wallet's own logo; the user may
+    // pick another. Order: accent, accent (bright), hover, selected fill, faint fill.
     private static readonly string[] AccentOnLight = ["#2457C5", "#2457C5", "#1C479F", "#DCE6FA", "#E4ECFB"];
     private static readonly string[] AccentOnDark = ["#8DB2F5", "#8DB2F5", "#A9C5F8", "#22324F", "#1B2638"];
+
+    public const string DefaultAccent = "blue";
+
+    private static readonly Dictionary<string, (string[] Light, string[] Dark)> Accents = new()
+    {
+        [DefaultAccent] = (AccentOnLight, AccentOnDark),
+        ["teal"] = (["#0E636C", "#0E636C", "#0A4D54", "#D0E8EB", "#DDEFF1"], ["#6FCFD9", "#6FCFD9", "#93DCE4", "#143A3F", "#112D31"]),
+        ["violet"] = (["#5B45C9", "#5B45C9", "#47359F", "#E4DFF8", "#EBE7FA"], ["#B3A4FF", "#B3A4FF", "#C8BEFF", "#2E275C", "#231E47"]),
+        ["rose"] = (["#9E2A55", "#9E2A55", "#7E2144", "#F5DCE5", "#F8E6EC"], ["#F29BB8", "#F29BB8", "#F6B6CB", "#4A1F30", "#381826"]),
+        ["graphite"] = (["#33363E", "#33363E", "#1F2127", "#DFE0E4", "#E8E9EC"], ["#D6D9DF", "#D6D9DF", "#EEF0F3", "#383B43", "#2A2D33"]),
+    };
+
+    public static IReadOnlyList<string> AccentIds { get; } = [DefaultAccent, "teal", "violet", "rose", "graphite"];
+
+    public static string CurrentAccent { get; private set; } = DefaultAccent;
+
+    /// <summary>The five colours of an accent, for the light or the dark themes.</summary>
+    public static IReadOnlyList<string> AccentColours(string accent, bool light) =>
+        Accents.TryGetValue(accent, out var set) ? (light ? set.Light : set.Dark) : (light ? AccentOnLight : AccentOnDark);
+
+    /// <summary>Switches the accent and repaints. An unknown name means the default.</summary>
+    public static void SetAccent(string? accent)
+    {
+        CurrentAccent = accent is not null && Accents.ContainsKey(accent) ? accent : DefaultAccent;
+        Apply(Current);
+    }
 
     // Every text colour is at least 4.5:1 on both the page and a card (checked by ThemingTests).
     // bg        bgAlt      card       input      cardAlt    hover      bd         bd2        bd3        accent     accentBr   accentHv   accentSel  accentDim  text       textSoft   textDim    textMut    pos        inverse    inverseHv  inverseTx
@@ -173,8 +199,12 @@ public static class Theming
 
     public static void Apply(string id)
     {
-        if (!Palettes.TryGetValue(id, out var palette)) return;
+        if (!Palettes.TryGetValue(id, out var stored)) return;
         var app = Application.Current?.Resources;
+        // The chosen accent goes where the theme's own sits.
+        var palette = (string[])stored.Clone();
+        var chosen = AccentColours(CurrentAccent, IsLightTheme(id));
+        for (var i = 0; i < chosen.Count; i++) palette[Array.IndexOf(Keys, "UmAccent") + i] = chosen[i];
         if (app is null) return;
 
         // Built off to the side and swapped in whole: writing the keys one at a time made every control

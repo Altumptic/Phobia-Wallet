@@ -26,7 +26,7 @@ Test names are classes in `desktop/tests/Umbrella.Wallet.Core.Tests` (add `Tests
 | # | Threat | STRIDE | Controls | Proof | Status | What remains |
 |---|---|---|---|---|---|---|
 | R1 | A stolen disk or vault file is brute-forced offline | Information disclosure | Argon2id (64 MiB, 4 passes, 2 lanes), AES-256-GCM, fixed-size vault file | `EncryptedFileSeedVault`, `DeniableVaultFormat` | Tested | A weak password stays weak. No hardware-bound key (see R3) |
-| R2 | Someone with the unlocked or locked device | Spoofing | Auto-lock (5 minutes by default), unlock throttle, panic password | `UnlockThrottle`, `PanicPassword` | Tested | No biometric unlock |
+| R2 | Someone with the unlocked or locked device | Spoofing | Auto-lock on desktop and Android (5 minutes by default), unlock throttle, panic password; on Android the open wallet is kept out of screenshots and recent apps | `UnlockThrottle`, `PanicPassword`, `AppBackgroundLock` | Tested | No biometric unlock. The screen protection has no automated test |
 | R3 | A copied data folder is opened on another machine | Information disclosure | Everything secret is encrypted under the password or the seed | `WalletDataSealing`, `SealedFile` | Partial | No DPAPI/TPM, Secret Service or Android Keystore wrapping. Settings and the wallet list are plain (PSB E-1) |
 | R4 | Coercion: made to open the wallet | Information disclosure | Duress decoy in the same file; records kept per secret | `DuressWalletScenario`, `DuressRecords` | Tested | Two snapshots of the file over time can show a second wallet was added |
 | R5 | Memory scraping by malware running as the user | Information disclosure | Key and plaintext buffers zeroed where the code owns them | `SensitiveBytes` | Partial | .NET strings holding the phrase cannot be wiped. Malware running as you is out of scope in the threat model |
@@ -63,9 +63,9 @@ no account with roles.
 | ISO/IEC 27001:2022 Annex A | 8.24 cryptography; 8.25–8.29 secure development and testing; 8.8 vulnerabilities; 8.32 change management; 5.23 external services | R1, R6, R7; CI gates; branch rules; [WORKFLOW.md](WORKFLOW.md) | Organisational controls (risk register review, access reviews, incident exercise) do not exist for a one-person project |
 | ISO/IEC 27701 | Privacy by design, minimisation, disclosure of third parties | R13; [PRIVACY.md](../PRIVACY.md) | No records-of-processing document |
 | ISO/IEC 25010 | Performance efficiency, reliability, usability | `UnlockPerformance`; [PRODUCT-QUALITY.md §4](PRODUCT-QUALITY.md) | Cold start and memory have no measured targets in CI |
-| OWASP MASVS (Android) | STORAGE, CRYPTO, AUTH, NETWORK, PLATFORM | Encrypted storage, `allowBackup="false"`, screenshots blocked on secret screens (`FLAG_SECURE`), TLS only | **Gaps:** no Android Keystore, no biometric authentication, no tampering checks |
+| OWASP MASVS (Android) | STORAGE, CRYPTO, AUTH, NETWORK, PLATFORM | Encrypted storage, `allowBackup="false"`, screenshots blocked on secret screens and, by default, whenever the wallet is open (`FLAG_SECURE`), TLS only | **Gaps:** no Android Keystore, no biometric authentication, no tampering checks |
 | OWASP ASVS (desktop, where it applies) | Cryptography, data protection, communications, files | R1, R3, R9; atomic owner-only writes | Not walked requirement by requirement |
-| WCAG 2.2 AA | Contrast, keyboard, screen-reader names | Keyboard shortcuts and a command palette; some controls have accessible names; light and dark themes | **Partial:** no contrast or screen-reader test; many controls have no accessible name (ROADMAP M.2) |
+| WCAG 2.2 AA | Contrast, keyboard, screen-reader names | Contrast of every theme and accent is tested (`Theming`, `ServerSet`); keyboard shortcuts and a command palette; interface size up to 125%; animations can be switched off | **Partial:** no screen-reader test; many controls have no accessible name (ROADMAP M.2) |
 
 ---
 
@@ -77,7 +77,7 @@ no account with roles.
 | 2 | A consent step for third-party services on first run, each with an off switch | GDPR row |
 | 3 | A support period and a security email in SECURITY.md | CRA row |
 | 4 | Fuzz PSBT, payment links and Zcash parsing | R12 |
-| 5 | Accessible names and a contrast test on the main screens | WCAG row |
+| 5 | Accessible names on the main screens | WCAG row |
 | 6 | Biometric unlock on Android | R2, MASVS-AUTH |
 
 Each of these changes how existing wallets are opened or what the first run shows, so each is its own change
