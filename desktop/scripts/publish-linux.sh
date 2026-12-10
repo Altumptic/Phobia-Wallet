@@ -64,8 +64,8 @@ if [ ! -f "${OUT}/tor/tor" ]; then
 fi
 
 # --- monero-wallet-rpc (official CLI bundle, linux-x64) ---
-MONERO_VERSION="${MONERO_VERSION:-v0.18.5.4}"
-MONERO_SHA256="${MONERO_SHA256:-ba2928962c101b609434bf8c1b43ad59ebe96c5525977284ca599d8bf0f02d10}"
+MONERO_VERSION="${MONERO_VERSION:-v0.18.5.5}"
+MONERO_SHA256="${MONERO_SHA256:-143522112e46ff2a878e96986302da732fa51a34411e4a3a75e75c3775f82978}"
 if [ ! -f "${OUT}/monero/monero-wallet-rpc" ]; then
     echo "Fetching Monero ${MONERO_VERSION}…"
     if mkdir -p "${OUT}/monero" /tmp/umbrella-monero \
