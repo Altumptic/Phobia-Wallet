@@ -350,6 +350,10 @@
                        Text="{Binding [unlock.passphraseHint], Source={x:Static app:Loc.Instance}}"/>
           </StackPanel>
 
+          <!-- The second factor, when this wallet uses one (or under Advanced, for a restored copy). -->
+          <Button Classes="ghost" IsVisible="{Binding ShowKeyFileOnUnlock}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Margin="0,12,0,0" Content="{Binding KeyFileUnlockLabel}" Command="{Binding ChooseKeyFileCommand}"/>
+
           <Border IsVisible="{Binding HasFormError}" Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}"
                   BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,14,0,0">
             <TextBlock Text="{Binding FormError}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>

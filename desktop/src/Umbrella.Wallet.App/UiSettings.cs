@@ -120,6 +120,13 @@ public sealed class UiSettings
     /// screen-share never catches an unlocked wallet left in the background.</summary>
     public bool LockOnMinimize { get; set; } = false;
 
+    /// <summary>Whether unlocking also takes a key file. Only what the screens ask for: the vault itself
+    /// cannot be opened without the file either way.</summary>
+    public bool KeyFileRequired { get; set; }
+
+    /// <summary>Where the key file was last found, so a plugged-in USB stick is enough. Computer only.</summary>
+    public string KeyFilePath { get; set; } = string.Empty;
+
     /// <summary>The accent colour (<see cref="Theming.AccentIds"/>).</summary>
     public string Accent { get; set; } = Theming.DefaultAccent;
 

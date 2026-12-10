@@ -34,9 +34,15 @@ public static class PlatformFiles
             if (topLevel()?.StorageProvider is not { } storage) return null;
             var isCsv = string.Equals(kind, "csv", StringComparison.OrdinalIgnoreCase);
             var isPsbt = string.Equals(kind, "psbt", StringComparison.OrdinalIgnoreCase);
+            var isKey = string.Equals(kind, "keyfile", StringComparison.OrdinalIgnoreCase);
+            var isSync = string.Equals(kind, "sync", StringComparison.OrdinalIgnoreCase);
             var (ext, typeName) = isCsv
                 ? ("csv", "CSV spreadsheet")
-                : isPsbt
+                : isSync
+                    ? ("phobiasync", "Phobia sync file")
+                    : isKey
+                    ? ("phobiakey", "Phobia key file")
+                    : isPsbt
                     ? ("psbt", "Partially signed Bitcoin transaction")
                     : ("json", "Phobia backup");
 
@@ -44,7 +50,7 @@ public static class PlatformFiles
             {
                 var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
                 {
-                    Title = isCsv ? "Export transaction history" : isPsbt ? "Save PSBT" : "Save Phobia backup",
+                    Title = isCsv ? "Export transaction history" : isSync ? "Save the sync file" : isKey ? "Save the key file" : isPsbt ? "Save PSBT" : "Save Phobia backup",
                     SuggestedFileName = suggested,
                     DefaultExtension = ext,
                     FileTypeChoices = [new FilePickerFileType(typeName) { Patterns = [$"*.{ext}"] }],
@@ -59,7 +65,7 @@ public static class PlatformFiles
 
             var opened = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = isPsbt ? "Open a PSBT" : "Restore Phobia backup",
+                Title = isSync ? "Open the sync file" : isKey ? "Choose the key file" : isPsbt ? "Open a PSBT" : "Restore Phobia backup",
                 AllowMultiple = false,
                 // Android filters by MIME type, which these files do not have: a pattern there hides them.
                 FileTypeFilter = OperatingSystem.IsAndroid()
@@ -103,6 +109,14 @@ public static class PlatformFiles
         {
             try { File.Delete(path); } catch { /* removed at the next start */ }
         }
+    }
+
+    /// <summary>Removes the wallet's own copy of a picked document, for files that must not stay behind
+    /// (a key file kept inside the wallet's folder would be no second factor). A real path is left alone.</summary>
+    internal static void DiscardCopy(string path)
+    {
+        if (!path.StartsWith(StagingFolder, StringComparison.Ordinal)) return;
+        try { File.Delete(path); } catch { /* removed at the next start */ }
     }
 
     private static async Task<string> LocalCopyAsync(IStorageFile file, string extension)

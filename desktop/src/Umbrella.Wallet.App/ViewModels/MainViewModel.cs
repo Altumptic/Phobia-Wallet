@@ -3007,6 +3007,7 @@ public partial class MainViewModel : ViewModelBase
         // whatever mistakes somebody standing over the user forced. The check runs on every unlock and
         // costs the same whether one is set or not.
         var timings = UnlockTimings.Start();
+        LoadRememberedKeyFile();
         var typed = Password;
         if (await Task.Run(() => Panic.Matches(typed)))
         {
@@ -3044,6 +3045,8 @@ public partial class MainViewModel : ViewModelBase
                 _uiSettings.FailedUnlocks++;
                 _uiSettings.LastFailedUnlockUtc = DateTimeOffset.UtcNow;
                 _uiSettings.Save();
+                if (KeyFileEnabled && !Umbrella.Wallet.Infrastructure.KeyFileFactor.IsLoaded)
+                    throw new ArgumentException(Loc.Instance["kf.missing"]);   // shown as it is, not as "wrong password"
                 throw;
             }
 
@@ -3547,6 +3550,8 @@ public partial class MainViewModel : ViewModelBase
         WatchAddresses.Clear();
         _otherWalletBalances.Clear();
         SetSessionPassword(null);
+        Umbrella.Wallet.Infrastructure.KeyFileFactor.Use(null);   // the second factor leaves with the password
+        OnKeyFileChanged();
         IsResettingPassword = false;
 
         IsUnlocked = false;
@@ -3822,7 +3827,9 @@ public partial class MainViewModel : ViewModelBase
         if (_lockEpoch != epoch) return false;
 
         _registry.SetActive(id);
+        var keyFile = Umbrella.Wallet.Infrastructure.KeyFileFactor.Current();
         LockVault();
+        Umbrella.Wallet.Infrastructure.KeyFileFactor.Use(keyFile);   // switching wallets is not locking the app
         _vault = targetVault;
         HasVault = _vault.Exists;
         RefreshWalletList();
@@ -3856,8 +3863,10 @@ public partial class MainViewModel : ViewModelBase
         var entry = _registry.Add(label);
         _pendingNewWalletId = entry.Id;
         _registry.SetActive(entry.Id);
+        var keyFile = Umbrella.Wallet.Infrastructure.KeyFileFactor.Current();
         LockVault();                       // clears the seed + session password of the current wallet…
         SetSessionPassword(pw);            // …but keep the app password so the new wallet reuses it
+        Umbrella.Wallet.Infrastructure.KeyFileFactor.Use(keyFile);   // …and the key file with it
         IsAddingWallet = true;
         _vault = BuildActiveVault();       // points at the new (not-yet-created) vault → HasVault=false
         HasVault = false;
@@ -4081,7 +4090,9 @@ public partial class MainViewModel : ViewModelBase
 
         await RunBusyAsync(async () =>
         {
+            LoadRememberedKeyFile();   // with the stick in, the restored wallet keeps its second factor
             await _vault.CreateAsync(normalized, Password); // overwrite the active vault
+            ForgetKeyFileIfUnused();
             SetSessionPassword(Password);
             IsResettingPassword = false;
             SetUnlocked(normalized);

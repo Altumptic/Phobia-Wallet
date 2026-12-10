@@ -23,6 +23,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versioning follo
   full-width buttons on a phone.
 - Send and Receive say how your request travels (Tor, proxy or directly) and what that lets others see.
 
+### Two factors: a key file (encryption change)
+
+- **Settings → Security → Two-factor** creates a small key file; keep it on a USB stick. Unlocking then
+  needs the password **and** the file. The file's 32 random bytes go into the vault's key derivation
+  (Argon2id's secret value), so a copied vault does not open with the password alone, even offline.
+- **If you lose the file, only your 24 words restore the wallet.** Write them down first.
+- Off by default. Vaults without a key file are unchanged and open as before; the file format is the same.
+- A backup made while it is on needs the key file too. Switching it on or off removes a decoy wallet from
+  the vault; set it up again afterwards. Older versions of the wallet cannot open a vault protected this way.
+
+### Sync between your devices
+
+- **Settings → Backup → Sync** saves contacts, transaction notes, servers and look into one file, and opens
+  it on your other device. No server and no account: the file is encrypted so that only the same wallet can
+  read it, and it contains no keys. Opening it adds what is missing and overwrites no contact or note.
+
+### A warmer look
+
+- The balance, its chart and the actions sit on one card in your accent colour, on the computer and the phone.
+- Cards have soft depth; forms are centred in a wide window; Receive shows two columns when there is room.
+
 ### Your own servers, your own look
 
 - **Test a server before you rely on it.** Settings → Privacy shows whether it answers, how fast, and

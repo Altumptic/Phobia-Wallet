@@ -55,9 +55,51 @@ public sealed class EncryptedFileSeedVault
 
         // Every new vault gets the deniable shape, whether or not a duress password is ever set. A
         // file that only became two-slot when the user configured one would be the giveaway.
+        var factor = KeyFileFactor.Current();
         var file = await Task.Run(
-            () => DeniableVaultFormat.Create(mnemonic, password, DeriveKey), cancellationToken);
+            () => DeniableVaultFormat.Create(mnemonic, password, Kdf(factor)), cancellationToken);
         await WriteAtomicAsync(file, cancellationToken);
+    }
+
+    /// <summary>
+    /// Re-encrypts this vault with a key file as a second factor, or without one (<paramref name="newFactor"/>
+    /// null). The new bytes are opened and compared before they replace the old ones. A decoy wallet in the
+    /// other slot cannot be re-encrypted without its password and does not survive this.
+    /// </summary>
+    public async Task SetKeyFileAsync(string password, byte[]? newFactor, CancellationToken cancellationToken = default)
+    {
+        var mnemonic = await UnlockAsync(password, cancellationToken);
+        var file = await Task.Run(
+            () => DeniableVaultFormat.Create(mnemonic, password, Kdf(newFactor)), cancellationToken);
+        var check = await Task.Run(
+            () => DeniableVaultFormat.TryOpen(file, password, Kdf(newFactor), out var value) ? value : null,
+            cancellationToken);
+        if (check != mnemonic.Normalize(NormalizationForm.FormKD).Trim())
+        {
+            throw new InvalidOperationException("The rewritten vault did not open — keeping the existing one.");
+        }
+
+        await WriteAtomicAsync(file, cancellationToken);
+    }
+
+    /// <summary>
+    /// Opens a two-slot file with the password: with the loaded key file first, then without, so a wallet
+    /// that does not use the key file still opens while one is loaded. Says which derivation worked.
+    /// </summary>
+    private static async Task<(string Secret, VaultKeyDerivation Kdf)?> OpenAsync(
+        byte[] file, string password, CancellationToken cancellationToken)
+    {
+        var factor = KeyFileFactor.Current();
+        return await Task.Run<(string, VaultKeyDerivation)?>(
+            () =>
+            {
+                if (factor is not null && DeniableVaultFormat.TryOpen(file, password, Kdf(factor), out var withFile))
+                    return (withFile!, Kdf(factor));
+                return DeniableVaultFormat.TryOpen(file, password, Kdf(null), out var alone)
+                    ? (alone!, Kdf(null))
+                    : null;
+            },
+            cancellationToken);
     }
 
     /// <summary>
@@ -79,9 +121,9 @@ public sealed class EncryptedFileSeedVault
             throw new ArgumentException("Seed phrase is required.", nameof(duressMnemonic));
         }
 
-        var file = await ReadDeniableOrMigrateAsync(password, cancellationToken);
+        var (file, kdf) = await ReadDeniableOrMigrateAsync(password, cancellationToken);
         var updated = await Task.Run(
-            () => DeniableVaultFormat.AddSecret(file, password, duressMnemonic, duressPassword, DeriveKey),
+            () => DeniableVaultFormat.AddSecret(file, password, duressMnemonic, duressPassword, kdf),
             cancellationToken);
 
         // Prove the real wallet still opens from the new bytes BEFORE they replace the old ones.
@@ -97,9 +139,9 @@ public sealed class EncryptedFileSeedVault
     public async Task RemoveDuressWalletAsync(string password, CancellationToken cancellationToken = default)
     {
         ValidatePassword(password);
-        var file = await ReadDeniableOrMigrateAsync(password, cancellationToken);
+        var (file, kdf) = await ReadDeniableOrMigrateAsync(password, cancellationToken);
         var updated = await Task.Run(
-            () => DeniableVaultFormat.RemoveOtherSecret(file, password, DeriveKey), cancellationToken);
+            () => DeniableVaultFormat.RemoveOtherSecret(file, password, kdf), cancellationToken);
 
         await VerifyOpensAsync(updated, password, cancellationToken);
         await WriteAtomicAsync(updated, cancellationToken);
@@ -158,15 +200,8 @@ public sealed class EncryptedFileSeedVault
         var raw = await File.ReadAllBytesAsync(_vaultPath, cancellationToken);
         if (DeniableVaultFormat.IsWellFormed(raw))
         {
-            var opened = await Task.Run(
-                () =>
-                {
-                    var ok = DeniableVaultFormat.TryOpen(raw, password, DeriveKey, out var secret);
-                    return ok ? secret : null;
-                },
-                cancellationToken);
-
-            return opened
+            var opened = await OpenAsync(raw, password, cancellationToken);
+            return opened?.Secret
                 ?? throw new UnauthorizedAccessException("Incorrect password or damaged vault.");
         }
 
@@ -245,8 +280,9 @@ public sealed class EncryptedFileSeedVault
     {
         try
         {
+            // An old vault never had a key file, and upgrading its shape does not add one.
             var file = await Task.Run(
-                () => DeniableVaultFormat.Create(mnemonic, password, DeriveKey), cancellationToken);
+                () => DeniableVaultFormat.Create(mnemonic, password, Kdf(null)), cancellationToken);
 
             var check = await VerifyOpensAsync(file, password, cancellationToken);
             if (!string.Equals(check, mnemonic.Normalize(NormalizationForm.FormKD).Trim(), StringComparison.Ordinal))
@@ -268,21 +304,15 @@ public sealed class EncryptedFileSeedVault
     private async Task<string> VerifyOpensAsync(
         byte[] file, string password, CancellationToken cancellationToken)
     {
-        var secret = await Task.Run(
-            () =>
-            {
-                var ok = DeniableVaultFormat.TryOpen(file, password, DeriveKey, out var value);
-                return ok ? value : null;
-            },
-            cancellationToken);
-
-        return secret ?? throw new InvalidOperationException(
+        var opened = await OpenAsync(file, password, cancellationToken);
+        return opened?.Secret ?? throw new InvalidOperationException(
             "The rewritten vault did not open with the password it was written for — refusing to replace the existing one.");
     }
 
     /// <summary>The deniable bytes for this vault, migrating a legacy file first if that is what is
     /// on disk. The password must open it, or nothing is returned.</summary>
-    private async Task<byte[]> ReadDeniableOrMigrateAsync(string password, CancellationToken cancellationToken)
+    private async Task<(byte[] File, VaultKeyDerivation Kdf)> ReadDeniableOrMigrateAsync(
+        string password, CancellationToken cancellationToken)
     {
         if (!Exists) throw new FileNotFoundException("Local wallet vault does not exist.", _vaultPath);
 
@@ -291,15 +321,9 @@ public sealed class EncryptedFileSeedVault
         {
             // A wrong password here is the user's mistake, not a broken invariant — it has to arrive
             // as "incorrect password", the same answer every other wrong password gets.
-            var opened = await Task.Run(
-                () => DeniableVaultFormat.TryOpen(raw, password, DeriveKey, out var value) ? value : null,
-                cancellationToken);
-            if (opened is null)
-            {
-                throw new UnauthorizedAccessException("Incorrect password or damaged vault.");
-            }
-
-            return raw;
+            var opened = await OpenAsync(raw, password, cancellationToken)
+                ?? throw new UnauthorizedAccessException("Incorrect password or damaged vault.");
+            return (raw, opened.Kdf);
         }
 
         // Legacy: unlocking migrates it, and then the file on disk is the format we need.
@@ -311,7 +335,7 @@ public sealed class EncryptedFileSeedVault
                 "This vault could not be upgraded to the format a duress password needs. Check that its folder is writable.");
         }
 
-        return raw;
+        return (raw, Kdf(null));
     }
 
     private async Task WriteAtomicAsync(byte[] file, CancellationToken cancellationToken)
@@ -324,9 +348,10 @@ public sealed class EncryptedFileSeedVault
         await AtomicFile.WriteAllBytesAsync(_vaultPath, file, cancellationToken);
     }
 
-    /// <summary>The wallet's real KDF, in the synchronous shape the vault format asks for.</summary>
-    private static byte[] DeriveKey(string password, byte[] salt) =>
-        DeriveKeyAsync(password, salt, MemorySizeKb, Iterations, Parallelism).GetAwaiter().GetResult();
+    /// <summary>The wallet's real KDF, in the synchronous shape the vault format asks for; with a key
+    /// file's secret mixed in when there is one.</summary>
+    private static VaultKeyDerivation Kdf(byte[]? keyFileSecret) => (password, salt) =>
+        DeriveKeyAsync(password, salt, MemorySizeKb, Iterations, Parallelism, keyFileSecret).GetAwaiter().GetResult();
 
     public void Delete()
     {
@@ -341,7 +366,8 @@ public sealed class EncryptedFileSeedVault
         byte[] salt,
         int memorySizeKb,
         int iterations,
-        int parallelism)
+        int parallelism,
+        byte[]? keyFileSecret = null)
     {
         var passwordBytes = Encoding.UTF8.GetBytes(password.Normalize(NormalizationForm.FormKC));
         try
@@ -352,6 +378,7 @@ public sealed class EncryptedFileSeedVault
                 DegreeOfParallelism = parallelism,
                 Iterations = iterations,
                 MemorySize = memorySizeKb,
+                KnownSecret = keyFileSecret,
             };
             return await argon2.GetBytesAsync(KeySize);
         }
