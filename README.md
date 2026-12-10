@@ -111,7 +111,7 @@ can receive, send, show its balance and read its history.
 - A balance chart drawn through your own transfers, an exchange-style market chart, Activity with fiat values
   and the whole history the wallet has read, CSV export, encrypted notes on transfers and names for addresses.
 - **Watch-only wallets** from descriptors or `zpub` keys, with no phrase on the machine; payments go out as PSBTs to sign elsewhere.
-- 15 themes, 6 languages, desktop and phone layouts.
+- 7 themes, 6 languages, desktop and phone layouts.
 
 See all of it, screen by screen, in the **[feature tour](docs/FEATURES.md)**.
 
@@ -132,7 +132,7 @@ See all of it, screen by screen, in the **[feature tour](docs/FEATURES.md)**.
 <img src="docs/assets/screenshot-android-home-v410.png" width="28%" alt="Android — home"/>
 <img src="docs/assets/screenshot-android-assets-v410.png" width="28%" alt="Android — assets"/>
 <img src="docs/assets/screenshot-android-quick-v410.png" width="28%" alt="Android — quick actions"/>
-<br/><sub>The same wallet on Android, with its own Tor and Monero service · <a href="docs/FEATURES.md#themes-and-languages">15 themes</a></sub>
+<br/><sub>The same wallet on Android, with its own Tor and Monero service · <a href="docs/FEATURES.md#themes-and-languages">7 themes</a></sub>
 </p>
 
 ## Supported coins

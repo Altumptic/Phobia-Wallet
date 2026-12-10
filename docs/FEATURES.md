@@ -121,18 +121,22 @@ Details: [guides/staking.md](guides/staking.md).
 </tr>
 </table>
 
-The default look is **Phobia's midnight violet**: a near-black page, charcoal cards, one violet accent,
-crystal mountains on the horizon and the large crystal on the balance card. Motion has a switch for each
-piece. **15 themes** share that design in their own colours, every one checked for WCAG AA contrast:
+The default look is **Paper**: a warm light page, white cards and one blue accent, with the crystal in the corner.
+Motion has a switch for each piece. **7 themes** share that design in their own colours (Paper, Snow, Sand, Sage,
+Ink, Graphite, Midnight), every one checked for WCAG AA contrast:
 
 <table>
 <tr>
-<td align="center"><img src="assets/theme-gold-v410.png" alt="Honey gold"/><br/><sub>Honey gold</sub></td>
-<td align="center"><img src="assets/theme-uniswap-v410.png" alt="Uniswap"/><br/><sub>Uniswap · hot pink</sub></td>
+<td align="center"><img src="assets/theme-ink-v410.png" alt="Ink"/><br/><sub>Ink · the dark one</sub></td>
+<td align="center"><img src="assets/theme-midnight-v410.png" alt="Midnight"/><br/><sub>Midnight · deep blue-violet</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="assets/theme-void-v410.png" alt="Void"/><br/><sub>Void · electric OLED</sub></td>
-<td align="center"><img src="assets/theme-navy-v410.png" alt="Navy"/><br/><sub>Navy · the classic blue</sub></td>
+<td align="center"><img src="assets/theme-sand-v410.png" alt="Sand"/><br/><sub>Sand · warm paper</sub></td>
+<td align="center"><img src="assets/theme-sage-v410.png" alt="Sage"/><br/><sub>Sage · soft green</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="assets/theme-snow-v410.png" alt="Snow"/><br/><sub>Snow · clean white</sub></td>
+<td align="center"><img src="assets/theme-graphite-v410.png" alt="Graphite"/><br/><sub>Graphite · neutral grey</sub></td>
 </tr>
 </table>
 
