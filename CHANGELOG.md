@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versioning follo
 
 ## [Unreleased]
 
+## [4.10.0-beta.7] — Beta of 10 December 2026 (a GitHub pre-release) — a new look, a key file as second factor, sync between your devices, Zcash ready for NU7
+
 ### Android: locking and backups
 
 - **The phone app now locks** (PHB-2026-12, High). Auto-lock existed only on the desktop: on Android the

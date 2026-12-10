@@ -26,7 +26,7 @@ No account · no email · no KYC · no tracking · no fee on your transfers.
 ![Tor](https://img.shields.io/badge/Tor-bundled-7D4698?logo=torproject&logoColor=white)
 ![Monero](https://img.shields.io/badge/Monero-full%20wallet-F26822?logo=monero&logoColor=white)
 
-**[⬇ Download the Beta](https://github.com/Altumptic/Phobia-Wallet/releases/tag/v4.10.0-beta.6)** ·
+**[⬇ Download the Beta](https://github.com/Altumptic/Phobia-Wallet/releases/tag/v4.10.0-beta.7)** ·
 [Verify a download](docs/BUILD_VERIFY.md) ·
 [Build from source](#build-from-source) ·
 [Feature tour](docs/FEATURES.md) ·
@@ -48,7 +48,7 @@ No account · no email · no KYC · no tracking · no fee on your transfers.
 > one reinstall ([why](docs/guides/android.md#updating)).
 
 > [!IMPORTANT]
-> **Updating from Beta 6 or older:** the next Beta deletes the records older versions kept in plain text
+> **Updating from Beta 6 or older:** this Beta deletes the records older versions kept in plain text
 > instead of carrying them over, so a duress decoy can never be given the real wallet's history. History and
 > balances are read again from the chains; **the activity log, unfinished swaps and watched addresses start
 > empty.** Note any swap in progress and the addresses you watch before you update.
@@ -179,11 +179,11 @@ will see once it is installed.
 
 | | |
 |---|---|
-| **Windows installer** | [`PhobiaWallet-Setup-Beta.exe`](https://github.com/Altumptic/Phobia-Wallet/releases/download/v4.10.0-beta.6/PhobiaWallet-Setup-Beta.exe) |
-| **Windows portable** | [`PhobiaWallet-Beta-win-x64-portable.exe`](https://github.com/Altumptic/Phobia-Wallet/releases/download/v4.10.0-beta.6/PhobiaWallet-Beta-win-x64-portable.exe) — one file, no install |
-| **Linux** | [`PhobiaWallet-Beta-linux-x64.tar.gz`](https://github.com/Altumptic/Phobia-Wallet/releases/download/v4.10.0-beta.6/PhobiaWallet-Beta-linux-x64.tar.gz) — Tor and Monero included |
-| **Android** | [`PhobiaWallet-Beta-android.apk`](https://github.com/Altumptic/Phobia-Wallet/releases/download/v4.10.0-beta.6/PhobiaWallet-Beta-android.apk) — Android 7.0+, [how to install](docs/guides/android.md) |
-| **Checksums** | [`SHA256SUMS-Beta.txt`](https://github.com/Altumptic/Phobia-Wallet/releases/download/v4.10.0-beta.6/SHA256SUMS-Beta.txt) |
+| **Windows installer** | [`PhobiaWallet-Setup-Beta.exe`](https://github.com/Altumptic/Phobia-Wallet/releases/download/v4.10.0-beta.7/PhobiaWallet-Setup-Beta.exe) |
+| **Windows portable** | [`PhobiaWallet-Beta-win-x64-portable.exe`](https://github.com/Altumptic/Phobia-Wallet/releases/download/v4.10.0-beta.7/PhobiaWallet-Beta-win-x64-portable.exe) — one file, no install |
+| **Linux** | [`PhobiaWallet-Beta-linux-x64.tar.gz`](https://github.com/Altumptic/Phobia-Wallet/releases/download/v4.10.0-beta.7/PhobiaWallet-Beta-linux-x64.tar.gz) — Tor and Monero included |
+| **Android** | [`PhobiaWallet-Beta-android.apk`](https://github.com/Altumptic/Phobia-Wallet/releases/download/v4.10.0-beta.7/PhobiaWallet-Beta-android.apk) — Android 7.0+, [how to install](docs/guides/android.md) |
+| **Checksums** | [`SHA256SUMS-Beta.txt`](https://github.com/Altumptic/Phobia-Wallet/releases/download/v4.10.0-beta.7/SHA256SUMS-Beta.txt) |
 
 **Check before you run anything:**
 
