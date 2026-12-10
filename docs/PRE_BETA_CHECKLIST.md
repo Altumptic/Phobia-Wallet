@@ -1,7 +1,7 @@
 # Public-beta checklist
 
-**Status date:** 2026-11-08 · **Public build:** 4.10.0-beta.6 (“Beta”, 2026-10-15) · **Next Beta:** code in PR [#167](https://github.com/thefear078/Phobia-Wallet/pull/167) and [#169](https://github.com/thefear078/Phobia-Wallet/pull/169)  
-**Repository:** [thefear078/Phobia-Wallet](https://github.com/thefear078/Phobia-Wallet)
+**Status date:** 2026-11-08 · **Public build:** 4.10.0-beta.6 (“Beta”, 2026-10-15) · **Next Beta:** code in PR [#167](https://github.com/Altumptic/Phobia-Wallet/pull/167) and [#169](https://github.com/Altumptic/Phobia-Wallet/pull/169)  
+**Repository:** [Altumptic/Phobia-Wallet](https://github.com/Altumptic/Phobia-Wallet)
 
 This is the gate for telling people to download a beta. Each line says what is true today and what proves it.
 The rows use the IDs of [ROADMAP.md](ROADMAP.md). The standard is [PSB.md](PSB.md).

@@ -209,7 +209,7 @@ flowchart LR
 
 - Policy: [SECURITY.md](../SECURITY.md); process: [SECURITY/COORDINATED_DISCLOSURE.md](../SECURITY/COORDINATED_DISCLOSURE.md).
 - `security.txt`: [.well-known/security.txt](../.well-known/security.txt).
-- Contact: [GitHub private security advisories](https://github.com/thefear078/Phobia-Wallet/security/advisories/new)
+- Contact: [GitHub private security advisories](https://github.com/Altumptic/Phobia-Wallet/security/advisories/new)
   (enabled); acknowledgement within 72 hours; safe harbour for good-faith research.
 
 ## 9. Evidence pack

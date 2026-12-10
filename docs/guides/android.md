@@ -24,14 +24,14 @@ It is a **beta**, installed from the release page (an APK), not from a store.
 
 ## Install
 
-1. On the phone, open the **[Beta release page](https://github.com/thefear078/Phobia-Wallet/releases/tag/v4.10.0-beta.6)**
+1. On the phone, open the **[Beta release page](https://github.com/Altumptic/Phobia-Wallet/releases/tag/v4.10.0-beta.6)**
    and download **`PhobiaWallet-Beta-android.apk`**. Android 7.0 or newer, 64-bit or 32-bit ARM —
    practically every phone from the last eight years.
 2. Check the file before you open it. Its SHA-256 must match the `PhobiaWallet-Beta-android.apk` line
    of `SHA256SUMS-Beta.txt` from the same release. Easiest on a computer:
    ```bash
    sha256sum -c SHA256SUMS-Beta.txt --ignore-missing
-   gh attestation verify PhobiaWallet-Beta-android.apk --repo thefear078/Phobia-Wallet
+   gh attestation verify PhobiaWallet-Beta-android.apk --repo Altumptic/Phobia-Wallet
    ```
    then copy the checked file to the phone. The APK is also signed with the author's key —
    see [Updating](#updating) for its fingerprint.

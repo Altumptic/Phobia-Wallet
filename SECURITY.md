@@ -11,7 +11,7 @@ specific rather than reassuring.
 ## Reporting a vulnerability
 
 **Report privately:**
-**[github.com/thefear078/Phobia-Wallet/security/advisories/new](https://github.com/thefear078/Phobia-Wallet/security/advisories/new)**
+**[github.com/Altumptic/Phobia-Wallet/security/advisories/new](https://github.com/Altumptic/Phobia-Wallet/security/advisories/new)**
 
 Please do **not** open a public issue for anything that could put funds at risk. A public report on a
 wallet is a race between the fix and whoever reads it first.
@@ -140,7 +140,7 @@ CA-issued one replaces it, so Windows still shows an unknown publisher; the thum
 | Signed checksum list `SHA256SUMS-<label>.txt.sig` | the next Beta |
 
 ```bash
-gh attestation verify PhobiaWallet-Setup-Beta.exe --repo thefear078/Phobia-Wallet
+gh attestation verify PhobiaWallet-Setup-Beta.exe --repo Altumptic/Phobia-Wallet
 ```
 
 That checks, against a public transparency log rather than against anything we say, that those exact

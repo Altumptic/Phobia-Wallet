@@ -1,7 +1,7 @@
 # Phobia Wallet — roadmap
 
 **Product version:** 4.10.0-beta.6, shown to people as “Beta” (betas are not numbered in the app, the release titles or these documents).  
-**Next Beta:** the code on branch `claude/roadmap-p2`, in pull requests [#167](https://github.com/thefear078/Phobia-Wallet/pull/167) and [#169](https://github.com/thefear078/Phobia-Wallet/pull/169) (#169 is stacked on #167).  
+**Next Beta:** the code on branch `claude/roadmap-p2`, in pull requests [#167](https://github.com/Altumptic/Phobia-Wallet/pull/167) and [#169](https://github.com/Altumptic/Phobia-Wallet/pull/169) (#169 is stacked on #167).  
 **Status date:** 2026-11-08. Change this line whenever a status in this file changes.  
 **Standard:** Altumptic Product Security Baseline v1.0, class A (custody) — [PSB.md](PSB.md).  
 **Owner:** the maintainer. **Review:** at every release, and once a month (see [STANDARDS.md](STANDARDS.md)).
