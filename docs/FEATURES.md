@@ -121,20 +121,9 @@ Details: [guides/staking.md](guides/staking.md).
 </tr>
 </table>
 
-The default look is **Phobia's midnight violet**: a near-black page, charcoal cards, one violet accent,
-crystal mountains on the horizon and the large crystal on the balance card. Motion has a switch for each
-piece. **15 themes** share that design in their own colours, every one checked for WCAG AA contrast:
-
-<table>
-<tr>
-<td align="center"><img src="assets/theme-gold-v410.png" alt="Honey gold"/><br/><sub>Honey gold</sub></td>
-<td align="center"><img src="assets/theme-uniswap-v410.png" alt="Uniswap"/><br/><sub>Uniswap · hot pink</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="assets/theme-void-v410.png" alt="Void"/><br/><sub>Void · electric OLED</sub></td>
-<td align="center"><img src="assets/theme-navy-v410.png" alt="Navy"/><br/><sub>Navy · the classic blue</sub></td>
-</tr>
-</table>
+The default look is **Paper**: a calm light page in the Altumptic style, one accent colour, and the balance
+on its own card. There are **seven themes**, light and dark, and **five accent colours**; each combination is
+checked for WCAG AA contrast. On a computer the interface size goes from 90 to 125 percent.
 
 Six languages: English, Українська, Русский, 中文, Español, Deutsch — a test fails the build if one is
 missing a string. Adding a language: [localization.md](localization.md); a theme: [theming.md](theming.md).
