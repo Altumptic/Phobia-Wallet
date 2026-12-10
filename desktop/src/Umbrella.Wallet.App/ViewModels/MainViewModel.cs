@@ -57,14 +57,14 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] private bool _isBalanceHidden;
     // Compact portfolio 24h change for the overview ring (real, not a hardcoded 0.00%).
     [ObservableProperty] private string _portfolioChangePercent = "—";
-    [ObservableProperty] private string _portfolioChangeColor = "#8A9099";
+    [ObservableProperty] private string _portfolioChangeColor = Theming.MutedHex;
     // Home dashboard stat tiles (computed in RecalcBalance) — they fill the portfolio with real,
     // at-a-glance numbers rather than leaving it as just the balance + a list.
     [ObservableProperty] private string _portfolioAssetCount = "0";
     [ObservableProperty] private string _portfolioNetworkCount = "0";
     [ObservableProperty] private string _portfolioBestLabel = "—";
     [ObservableProperty] private string _portfolioBestSymbol = "—";
-    [ObservableProperty] private string _portfolioBestColor = "#8A9099";
+    [ObservableProperty] private string _portfolioBestColor = Theming.MutedHex;
     [ObservableProperty] private string _searchQuery = string.Empty;
     [ObservableProperty] private string _chainFilter = "All";
 
@@ -179,7 +179,7 @@ public partial class MainViewModel : ViewModelBase
     // Tor is bundled with the app and run as a child process — nothing to install.
     [ObservableProperty] private bool _torEnabled;
     [ObservableProperty] private string _torStatus = "Direct connection · traffic is NOT anonymised";
-    [ObservableProperty] private string _torStatusColor = "#E7CA83";
+    [ObservableProperty] private string _torStatusColor = Theming.WarnHex;
 
     /// <summary>A compact connection state for the always-visible sidebar chip — the first clause of
     /// the live Tor/proxy status, e.g. "Tor connected" / "Direct connection" (roadmap §7.1).</summary>
@@ -197,7 +197,7 @@ public partial class MainViewModel : ViewModelBase
     // Settings, Tor not actually running, everything going out in the clear.
 
     [ObservableProperty] private string _connectionChipLabel = string.Empty;
-    [ObservableProperty] private string _connectionChipColor = "#8A9099";
+    [ObservableProperty] private string _connectionChipColor = Theming.MutedHex;
     [ObservableProperty] private string _connectionChipTooltip = string.Empty;
 
     /// <summary>Recomputes the chip from the same live signals the send gate reads, so the two can
@@ -225,13 +225,13 @@ public partial class MainViewModel : ViewModelBase
 
         if (TorStarting && state.Route is Umbrella.Wallet.Core.Safety.ConnectionRoute.Blocked or Umbrella.Wallet.Core.Safety.ConnectionRoute.Direct)
         {
-            (ConnectionChipLabel, ConnectionChipColor, ConnectionChipTooltip) = (L["conn.connecting"], "#E7CA83", L["conn.connectingHint"]);
+            (ConnectionChipLabel, ConnectionChipColor, ConnectionChipTooltip) = (L["conn.connecting"], Theming.WarnHex, L["conn.connectingHint"]);
             return;
         }
 
         if (state.Route == Umbrella.Wallet.Core.Safety.ConnectionRoute.Direct && HasIpModeWarning)
         {
-            (ConnectionChipLabel, ConnectionChipColor, ConnectionChipTooltip) = (L["conn.noRoute"], "#E09A9A", IpModeWarning);
+            (ConnectionChipLabel, ConnectionChipColor, ConnectionChipTooltip) = (L["conn.noRoute"], Theming.DangerHex, IpModeWarning);
             return;
         }
 
@@ -240,10 +240,10 @@ public partial class MainViewModel : ViewModelBase
 
         (ConnectionChipLabel, ConnectionChipColor) = state.Route switch
         {
-            Umbrella.Wallet.Core.Safety.ConnectionRoute.Tor => (L["conn.tor"], "#8FCB9B"),
-            Umbrella.Wallet.Core.Safety.ConnectionRoute.CustomProxy => (L["conn.proxy"], warn ? "#E7CA83" : "#8FB8CB"),
-            Umbrella.Wallet.Core.Safety.ConnectionRoute.Blocked => (L["conn.blocked"], "#E09A9A"),
-            _ => (L["conn.direct"], warn ? "#E7CA83" : "#8A9099"),
+            Umbrella.Wallet.Core.Safety.ConnectionRoute.Tor => (L["conn.tor"], Theming.OkHex),
+            Umbrella.Wallet.Core.Safety.ConnectionRoute.CustomProxy => (L["conn.proxy"], warn ? Theming.WarnHex : "#8FB8CB"),
+            Umbrella.Wallet.Core.Safety.ConnectionRoute.Blocked => (L["conn.blocked"], Theming.DangerHex),
+            _ => (L["conn.direct"], warn ? Theming.WarnHex : Theming.MutedHex),
         };
 
         ConnectionChipTooltip = state.Route switch
@@ -654,7 +654,7 @@ public partial class MainViewModel : ViewModelBase
     // ---- Privacy: custom SOCKS proxy, IP family, clipboard auto-clear ----
 
     [ObservableProperty] private string _proxyStatus = string.Empty;
-    [ObservableProperty] private string _proxyStatusColor = "#8B909A";
+    [ObservableProperty] private string _proxyStatusColor = Theming.MutedHex;
 
     /// <summary>Route traffic through a user-supplied SOCKS5 proxy instead of the bundled Tor.</summary>
     public bool CustomProxyEnabled
@@ -725,7 +725,7 @@ public partial class MainViewModel : ViewModelBase
 
     // ---- Verify Tor: prove the wallet's traffic really exits through Tor (read-only check) ----
     [ObservableProperty] private string _torCheckStatus = string.Empty;
-    [ObservableProperty] private string _torCheckColor = "#8B909A";
+    [ObservableProperty] private string _torCheckColor = Theming.MutedHex;
     [ObservableProperty] private bool _torChecking;
 
     /// <summary>Asks check.torproject.org (through the wallet's own shared client, so it takes the exact
@@ -738,7 +738,7 @@ public partial class MainViewModel : ViewModelBase
         if (TorChecking) return;
         TorChecking = true;
         TorCheckStatus = Loc.Instance["priv.torCheckRunning"];
-        TorCheckColor = "#8B909A";
+        TorCheckColor = Theming.MutedHex;
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
@@ -749,12 +749,12 @@ public partial class MainViewModel : ViewModelBase
             if (body.Contains("\"istor\":true"))
             {
                 TorCheckStatus = Loc.Instance["priv.torCheckOk"];
-                TorCheckColor = "#8FCB9B";
+                TorCheckColor = Theming.OkHex;
             }
             else
             {
                 TorCheckStatus = Loc.Instance["priv.torCheckNo"];
-                TorCheckColor = "#E7CA83";
+                TorCheckColor = Theming.WarnHex;
             }
         }
         catch
@@ -763,7 +763,7 @@ public partial class MainViewModel : ViewModelBase
             TorCheckStatus = TorOnly && !TorEnabled
                 ? Loc.Instance["priv.torCheckBlocked"]
                 : Loc.Instance["priv.torCheckFail"];
-            TorCheckColor = TorOnly && !TorEnabled ? "#8FCB9B" : "#E09A9A";
+            TorCheckColor = TorOnly && !TorEnabled ? Theming.OkHex : Theming.DangerHex;
         }
         finally
         {
@@ -797,7 +797,7 @@ public partial class MainViewModel : ViewModelBase
         if (normalized is null)
         {
             ProxyStatus = "Enter a valid SOCKS proxy, e.g. socks5://127.0.0.1:9050";
-            ProxyStatusColor = "#E09A9A";
+            ProxyStatusColor = Theming.DangerHex;
             return;
         }
 
@@ -807,13 +807,13 @@ public partial class MainViewModel : ViewModelBase
             TorEnabled = false;
             _tor.Stop();
             TorStatus = "Off · using your custom proxy instead";
-            TorStatusColor = "#E7CA83";
+            TorStatusColor = Theming.WarnHex;
         }
 
         PublicHttp.SetProxy(normalized);
         RefreshConnectionChip();
         ProxyStatus = $"Routing through {normalized}";
-        ProxyStatusColor = "#8FCB9B";
+        ProxyStatusColor = Theming.OkHex;
         if (IsUnlocked) PushActivity("Security", "Proxy", "on", normalized, "now");
         _ = RefreshMarketAsync();
     }
@@ -1046,8 +1046,6 @@ public partial class MainViewModel : ViewModelBase
     // The in-app logos are Controls/BrandMark, tinted by the theme; only the desktop icon
     // (umbrella.ico) keeps fixed colours.
 
-    /// <summary>The "the fear" maker's mark — the gold ghost (transparent background).</summary>
-    public Bitmap FearMark => LoadAsset("thefear-ghost.png");
 
     private static readonly Dictionary<string, Bitmap> AssetCache = [];
 
@@ -1111,7 +1109,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly DeveloperFeeConfig _devFee = DeveloperFeeConfig.Load();
 
     /// <summary>Version shown in the status bar — read from the assembly so it never drifts from the csproj.</summary>
-    public string AppVersionLabel => $"Phobia Wallet {VersionDisplay} · the fear";
+    public string AppVersionLabel => $"Phobia Wallet {VersionDisplay} · Altumptic";
 
     /// <summary>Just the version, for the sidebar's foot: "Beta" on a beta, "v4.10.0" on a release.</summary>
     public string AppVersionShort => VersionDisplay;
@@ -1258,7 +1256,7 @@ public partial class MainViewModel : ViewModelBase
     // Monero wallet service (bundled monero-wallet-rpc) — real balance and sending.
     [ObservableProperty] private bool _moneroEnabled;
     [ObservableProperty] private string _moneroStatus = "Monero wallet service is off";
-    [ObservableProperty] private string _moneroStatusColor = "#8A9099";
+    [ObservableProperty] private string _moneroStatusColor = Theming.MutedHex;
 
     // Monero keys export (password-gated, like the seed phrase).
     [ObservableProperty] private bool _isMoneroKeysVisible;
@@ -1280,7 +1278,7 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] private string _selectedMarketName = string.Empty;
     [ObservableProperty] private string _selectedMarketPriceLabel = string.Empty;
     [ObservableProperty] private string _selectedMarketChangeLabel = string.Empty;
-    [ObservableProperty] private string _selectedMarketChangeColor = "#8A9099";
+    [ObservableProperty] private string _selectedMarketChangeColor = Theming.MutedHex;
     [ObservableProperty] private bool _hasChart;
     [ObservableProperty] private bool _isChartLoading;
 
@@ -1524,7 +1522,7 @@ public partial class MainViewModel : ViewModelBase
             PublicHttp.SetProxy(startupProxy);
             RefreshConnectionChip();
             ProxyStatus = $"Routing through {startupProxy}";
-            ProxyStatusColor = "#8FCB9B";
+            ProxyStatusColor = Theming.OkHex;
         }
 
         // Tor comes back on by itself when it was on last time, or when the Tor-only kill-switch is armed
@@ -2288,13 +2286,13 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>One-line privacy verdict (e.g. "Strong privacy — …").</summary>
     [ObservableProperty] private string _sendPrivacyHeadline = string.Empty;
     /// <summary>Accent colour for the verdict: green (strong), amber (moderate), red (weak).</summary>
-    [ObservableProperty] private string _sendPrivacyColor = "#8FCB9B";
+    [ObservableProperty] private string _sendPrivacyColor = Theming.OkHex;
     /// <summary>The findings behind the verdict, worst-case first, each explaining what it means.</summary>
     public System.Collections.ObjectModel.ObservableCollection<SendPrivacyFindingVm> SendPrivacyFindings { get; } = new();
 
-    private const string PrivGood = "#8FCB9B";
-    private const string PrivWarn = "#E7CA83";
-    private const string PrivBad = "#E09A9A";
+    private static string PrivGood => Theming.OkHex;
+    private static string PrivWarn => Theming.WarnHex;
+    private static string PrivBad => Theming.DangerHex;
 
     /// <summary>
     /// Runs the local <see cref="Umbrella.Wallet.Core.Safety.SendPrivacyInspector"/> over the addresses
@@ -2413,7 +2411,7 @@ public partial class MainViewModel : ViewModelBase
     // --- Scam control: address-poisoning / own-address check on the destination. Advisory only. ---
     [ObservableProperty] private string _sendSafetyTitle = string.Empty;
     [ObservableProperty] private string _sendSafetyText = string.Empty;
-    [ObservableProperty] private string _sendSafetyColor = "#E7CA83";
+    [ObservableProperty] private string _sendSafetyColor = Theming.WarnHex;
     [ObservableProperty] private bool _sendSafetyShown;
     // The positive counterpart: a green line when the destination is a trusted one (a saved contact or
     // one you have paid before), so a known address reads as safe and the warnings stand out by contrast.
@@ -2476,13 +2474,13 @@ public partial class MainViewModel : ViewModelBase
             case Umbrella.Wallet.Core.Safety.AddressSafetyLevel.Lookalike:
                 SendSafetyTitle = Loc.Instance["send.safetyPoisonTitle"];
                 SendSafetyText = string.Format(Loc.Instance["send.safetyPoisonBody"], Shorten(result.SimilarTo ?? ""));
-                SendSafetyColor = "#E09A9A"; // red — the serious one
+                SendSafetyColor = Theming.DangerHex; // red — the serious one
                 SendSafetyShown = true;
                 break;
             case Umbrella.Wallet.Core.Safety.AddressSafetyLevel.OwnAddress:
                 SendSafetyTitle = Loc.Instance["send.safetyOwnTitle"];
                 SendSafetyText = Loc.Instance["send.safetyOwnBody"];
-                SendSafetyColor = "#E7CA83"; // amber — a caution, not an alarm
+                SendSafetyColor = Theming.WarnHex; // amber — a caution, not an alarm
                 SendSafetyShown = true;
                 break;
             case Umbrella.Wallet.Core.Safety.AddressSafetyLevel.NewRecipient:
@@ -2755,10 +2753,10 @@ public partial class MainViewModel : ViewModelBase
 
     public string PasswordMeterColor => Password.Length switch
     {
-        0 => "#8B909A",
-        var n when n < MinPasswordLength => "#E09A9A",
-        var n when n < 16 => "#E7CA83",
-        _ => "#8FCB9B",
+        0 => Theming.MutedHex,
+        var n when n < MinPasswordLength => Theming.DangerHex,
+        var n when n < 16 => Theming.WarnHex,
+        _ => Theming.OkHex,
     };
     partial void OnIsBalanceHiddenChanged(bool value)
     {
@@ -3009,12 +3007,9 @@ public partial class MainViewModel : ViewModelBase
         // whatever mistakes somebody standing over the user forced. The check runs on every unlock and
         // costs the same whether one is set or not.
         var timings = UnlockTimings.Start();
+        LoadRememberedKeyFile();
         var typed = Password;
-        if (await Task.Run(() => Panic.Matches(typed)))
-        {
-            PanicWipe();
-            return;
-        }
+        var panicCheck = Task.Run(() => Panic.Matches(typed));
 
         // Somebody who finds this window open can otherwise type guesses as fast as they can type.
         // After three free mistakes the wait doubles, so the tenth guess costs minutes. It is not a
@@ -3024,18 +3019,31 @@ public partial class MainViewModel : ViewModelBase
             _uiSettings.FailedUnlocks, _uiSettings.LastFailedUnlockUtc, DateTimeOffset.UtcNow);
         if (wait > TimeSpan.Zero)
         {
-            Fail(string.Format(Loc.Instance["unlock.throttled"], UnlockThrottle.Describe(wait)));
+            if (await panicCheck) PanicWipe();
+            else Fail(string.Format(Loc.Instance["unlock.throttled"], UnlockThrottle.Describe(wait)));
             return;
         }
 
-        timings.Mark("panic-check");
         await RunBusyAsync(async () =>
         {
             timings.Mark("busy");
+            // The vault is opened while the panic password is being checked: each is a deliberately slow
+            // key derivation, and one after the other they were most of the wait. The panic answer is
+            // still read first, and a match wipes before anything is opened on screen.
+            var opening = _vault.UnlockAsync(typed);
+            if (await panicCheck)
+            {
+                try { await opening; }
+                catch { /* the panic password does not open the vault */ }
+                PanicWipe();
+                return;
+            }
+
+            timings.Mark("panic-check");
             string mnemonic;
             try
             {
-                mnemonic = await _vault.UnlockAsync(Password);
+                mnemonic = await opening;
                 timings.Mark("vault-opened");
             }
             catch
@@ -3046,6 +3054,8 @@ public partial class MainViewModel : ViewModelBase
                 _uiSettings.FailedUnlocks++;
                 _uiSettings.LastFailedUnlockUtc = DateTimeOffset.UtcNow;
                 _uiSettings.Save();
+                if (KeyFileEnabled && !Umbrella.Wallet.Infrastructure.KeyFileFactor.IsLoaded)
+                    throw new ArgumentException(Loc.Instance["kf.missing"]);   // shown as it is, not as "wrong password"
                 throw;
             }
 
@@ -3152,14 +3162,14 @@ public partial class MainViewModel : ViewModelBase
         {
             _monero.Stop();
             MoneroStatus = "Monero wallet service is off";
-            MoneroStatusColor = "#8A9099";
+            MoneroStatusColor = Theming.MutedHex;
             return;
         }
 
         if (!MoneroRpcService.IsBundlePresent)
         {
             MoneroStatus = "Bundled monero-wallet-rpc is missing from this build.";
-            MoneroStatusColor = "#E09A9A";
+            MoneroStatusColor = Theming.DangerHex;
             MoneroEnabled = false;
             return;
         }
@@ -3167,12 +3177,12 @@ public partial class MainViewModel : ViewModelBase
         if (_unlockedMnemonic is null)
         {
             MoneroStatus = "Unlock the vault first.";
-            MoneroStatusColor = "#E09A9A";
+            MoneroStatusColor = Theming.DangerHex;
             MoneroEnabled = false;
             return;
         }
 
-        MoneroStatusColor = "#8B909A";
+        MoneroStatusColor = Theming.MutedHex;
         var progress = new Progress<string>(m => MoneroStatus = m);
         var wallet = _deriver.DeriveMoneroWallet(_unlockedMnemonic);
 
@@ -3196,13 +3206,13 @@ public partial class MainViewModel : ViewModelBase
         if (!ok)
         {
             MoneroStatus = message;
-            MoneroStatusColor = "#E09A9A";
+            MoneroStatusColor = Theming.DangerHex;
             MoneroEnabled = false;
             return;
         }
 
         MoneroStatus = message;
-        MoneroStatusColor = "#8FCB9B";
+        MoneroStatusColor = Theming.OkHex;
         await RefreshMoneroAsync();
     }
 
@@ -3237,7 +3247,7 @@ public partial class MainViewModel : ViewModelBase
         MoneroStatus = balance.Synced
             ? $"Synced · {balance.Unlocked:0.############} XMR spendable"
             : $"Scanning… {balance.PercentSynced}% ({balance.ScannedHeight:N0}/{balance.ChainHeight:N0})";
-        MoneroStatusColor = balance.Synced ? "#8FCB9B" : "#E7CA83";
+        MoneroStatusColor = balance.Synced ? Theming.OkHex : Theming.WarnHex;
 
         // The shared price list, not a request for Monero alone: that one request said "this machine runs a
         // Monero wallet" to the price source, every few seconds while it synced.
@@ -3316,7 +3326,7 @@ public partial class MainViewModel : ViewModelBase
             TorStatus = fallback is null
                 ? Loc.Instance["torstat.direct"]
                 : string.Format(Loc.Instance["torstat.proxy"], fallback);
-            TorStatusColor = "#E7CA83";
+            TorStatusColor = Theming.WarnHex;
             if (IsUnlocked) PushActivity("Security", "Tor", "off", "direct connection", "now");
             OnPropertyChanged(nameof(TorOnlyStatus)); // Tor-only + Tor off = clearnet now blocked
             _ = RefreshMarketAsync();
@@ -3333,12 +3343,12 @@ public partial class MainViewModel : ViewModelBase
         if (!EmbeddedTorService.IsBundlePresent)
         {
             TorStatus = Loc.Instance["torstat.missing"];
-            TorStatusColor = "#E09A9A";
+            TorStatusColor = Theming.DangerHex;
             TorEnabled = false;
             return;
         }
 
-        TorStatusColor = "#8B909A";
+        TorStatusColor = Theming.MutedHex;
         TorStatus = Loc.Instance["torstat.starting"];
         TorStarting = true;
         RefreshConnectionChip();
@@ -3357,7 +3367,7 @@ public partial class MainViewModel : ViewModelBase
         if (!ok)
         {
             TorStatus = string.Format(Loc.Instance["torstat.failed"], resultMessage);
-            TorStatusColor = "#E09A9A";
+            TorStatusColor = Theming.DangerHex;
             TorEnabled = false;
             PublicHttp.SetProxy(null);
             RefreshConnectionChip();
@@ -3371,7 +3381,7 @@ public partial class MainViewModel : ViewModelBase
         PublicHttp.SetProxy(_tor.ProxyUri);
         RefreshConnectionChip();
         TorStatus = Loc.Instance["torstat.ready"];
-        TorStatusColor = "#8FCB9B";
+        TorStatusColor = Theming.OkHex;
         if (IsUnlocked) PushActivity("Security", "Tor", "on", "IP hidden from explorers", "now");
         OnPropertyChanged(nameof(TorOnlyStatus));
         _ = RefreshMarketAsync();
@@ -3549,6 +3559,8 @@ public partial class MainViewModel : ViewModelBase
         WatchAddresses.Clear();
         _otherWalletBalances.Clear();
         SetSessionPassword(null);
+        Umbrella.Wallet.Infrastructure.KeyFileFactor.Use(null);   // the second factor leaves with the password
+        OnKeyFileChanged();
         IsResettingPassword = false;
 
         IsUnlocked = false;
@@ -3824,7 +3836,9 @@ public partial class MainViewModel : ViewModelBase
         if (_lockEpoch != epoch) return false;
 
         _registry.SetActive(id);
+        var keyFile = Umbrella.Wallet.Infrastructure.KeyFileFactor.Current();
         LockVault();
+        Umbrella.Wallet.Infrastructure.KeyFileFactor.Use(keyFile);   // switching wallets is not locking the app
         _vault = targetVault;
         HasVault = _vault.Exists;
         RefreshWalletList();
@@ -3858,8 +3872,10 @@ public partial class MainViewModel : ViewModelBase
         var entry = _registry.Add(label);
         _pendingNewWalletId = entry.Id;
         _registry.SetActive(entry.Id);
+        var keyFile = Umbrella.Wallet.Infrastructure.KeyFileFactor.Current();
         LockVault();                       // clears the seed + session password of the current wallet…
         SetSessionPassword(pw);            // …but keep the app password so the new wallet reuses it
+        Umbrella.Wallet.Infrastructure.KeyFileFactor.Use(keyFile);   // …and the key file with it
         IsAddingWallet = true;
         _vault = BuildActiveVault();       // points at the new (not-yet-created) vault → HasVault=false
         HasVault = false;
@@ -4083,7 +4099,9 @@ public partial class MainViewModel : ViewModelBase
 
         await RunBusyAsync(async () =>
         {
+            LoadRememberedKeyFile();   // with the stick in, the restored wallet keeps its second factor
             await _vault.CreateAsync(normalized, Password); // overwrite the active vault
+            ForgetKeyFileIfUnused();
             SetSessionPassword(Password);
             IsResettingPassword = false;
             SetUnlocked(normalized);
@@ -5327,6 +5345,10 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Raised by the view to pick an image file (avatar/banner/background) to open.</summary>
     public Func<Task<string?>>? PickImageAsync { get; set; }
 
+    /// <summary>Called after a picked save file has been written. Where the system gave a document
+    /// rather than a path (Android), this is what puts the bytes into it.</summary>
+    public Func<string, Task>? FinishSaveAsync { get; set; }
+
     // --- Profile customisation: the user's own avatar, banner and sidebar background. Each is a
     // file they pick; we copy it into the data folder so it survives and never has to be bundled. ---
     [ObservableProperty] private Bitmap? _avatarImage;
@@ -5490,6 +5512,11 @@ public partial class MainViewModel : ViewModelBase
         if (string.IsNullOrWhiteSpace(path)) return;
 
         var (ok, message) = await VaultBackup.ExportAsync(path);
+        if (ok && FinishSaveAsync is not null)
+        {
+            try { await FinishSaveAsync(path); }
+            catch (Exception ex) { (ok, message) = (false, ex.Message); }   // never "saved" when it was not
+        }
         if (ok) BackupStatus = message; else BackupError = message;
     }
 
@@ -6515,7 +6542,7 @@ public partial class MainViewModel : ViewModelBase
         PortfolioChangePercent = !priced
             ? "—"
             : $"{(avg >= 0 ? "▲" : "▼")} {Math.Abs(avg).ToString("0.00", Fx.Culture)}%";
-        PortfolioChangeColor = !priced ? "#8A9099" : avg >= 0 ? "#7DCF8F" : "#E08A8A";
+        PortfolioChangeColor = !priced ? Theming.MutedHex : avg >= 0 ? Theming.OkHex : Theming.DangerHex;
         OnPropertyChanged(nameof(BalanceDisplayMain));
         OnPropertyChanged(nameof(BalanceDisplayCents));
 
@@ -6537,20 +6564,20 @@ public partial class MainViewModel : ViewModelBase
         {
             PortfolioBestSymbol = best.Symbol;
             PortfolioBestLabel = $"{(best.Change24h >= 0 ? "▲" : "▼")} {Math.Abs(best.Change24h):0.00}%";
-            PortfolioBestColor = best.Change24h >= 0 ? "#7DCF8F" : "#E08A8A";
+            PortfolioBestColor = best.Change24h >= 0 ? Theming.OkHex : Theming.DangerHex;
         }
         else
         {
             PortfolioBestSymbol = "—";
             PortfolioBestLabel = "—";
-            PortfolioBestColor = "#8A9099";
+            PortfolioBestColor = Theming.MutedHex;
         }
 
         RebuildBreakdown(total);
     }
 
     private static readonly string[] SliceColors =
-        ["#E7CA83", "#7DCF8F", "#5AC8B4", "#8A5FD6", "#D14A55", "#E0863C", "#5A9BD6", "#B76EC8"];
+        [Theming.WarnHex, Theming.OkHex, "#5AC8B4", "#8A5FD6", "#D14A55", "#E0863C", "#5A9BD6", "#B76EC8"];
 
     /// <summary>
     /// Rebuilds the "what is my money made of" breakdown: the top assets by USD value, each with its

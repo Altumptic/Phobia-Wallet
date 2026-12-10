@@ -45,12 +45,12 @@ public partial class MainViewModel
     {
         get
         {
-            if (string.IsNullOrWhiteSpace(AddrCheckInput)) return "#8B909A";
+            if (string.IsNullOrWhiteSpace(AddrCheckInput)) return Theming.MutedHex;
             return AddrCheck.Validity switch
             {
-                AddressValidity.Valid => "#8FCB9B",
-                AddressValidity.Invalid => "#E09A9A",
-                _ => "#E7CA83",
+                AddressValidity.Valid => Theming.OkHex,
+                AddressValidity.Invalid => Theming.DangerHex,
+                _ => Theming.WarnHex,
             };
         }
     }

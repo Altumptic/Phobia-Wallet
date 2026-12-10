@@ -28,7 +28,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
 
 TOR_VERSION="15.0.25"
-MONERO_VERSION="v0.18.5.4"
+MONERO_VERSION="v0.18.5.5"
 
 missing() {
     if [ "${REQUIRE_HELPERS}" = "1" ]; then
@@ -47,10 +47,10 @@ for abi in ${ABIS}; do
     case "${abi}" in
         arm64-v8a)
             tor_arch="aarch64"; tor_sha="a1a67ec77ce0a7c4fca446fd9f915fbb0302c3107c2d56ab213196187cfd894a"
-            monero_arch="armv8"; monero_sha="b1ba5efaf8d078fce26ae66a45252e4eb67a7de3068ea093c5ba6c8f7e7cb59c" ;;
+            monero_arch="armv8"; monero_sha="1fec684a4ac2aa8e14801daf53b3cd7b00689ef74e50a128417e2dd3b18b1fe9" ;;
         armeabi-v7a)
             tor_arch="armv7"; tor_sha="4fcdb5540f7ea2f529b9063115d66dd7dfa61e5602bfaab96a78e8046bb4b8d5"
-            monero_arch="armv7"; monero_sha="58d39c1e241bde624a01d9d2402784314a769bf47f555708aa52ae52fbcfc7f8" ;;
+            monero_arch="armv7"; monero_sha="88f589a5486c034513505cca10e5b26e6d0adda2d2d0f644d6668d1f0f54b59f" ;;
         x86_64)
             tor_arch="x86_64"; tor_sha="11dbac44e2ee29df2cd6e3a5f38164d2630b2c85342f6a041b9cb57d7012d071"
             monero_arch=""; monero_sha="" ;;

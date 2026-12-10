@@ -42,7 +42,7 @@ public partial class MainViewModel
     [ObservableProperty] private string _customMoneroNode = string.Empty;
 
     [ObservableProperty] private string _moneroNodeStatus = string.Empty;
-    [ObservableProperty] private string _moneroNodeStatusColor = "#8B909A";
+    [ObservableProperty] private string _moneroNodeStatusColor = Theming.MutedHex;
 
     /// <summary>The node address the daemon will be told to use: what the user saved, or the default.</summary>
     public string ActiveMoneroNode =>
@@ -83,7 +83,7 @@ public partial class MainViewModel
         if (!MoneroNode.TryParse(CustomMoneroNode, out var node))
         {
             MoneroNodeStatus = Loc.Instance["xmr.node.badAddress"];
-            MoneroNodeStatusColor = "#E09A9A";
+            MoneroNodeStatusColor = Theming.DangerHex;
             return;
         }
 
@@ -111,7 +111,7 @@ public partial class MainViewModel
         if (_monero.IsRunning)
         {
             MoneroNodeStatus = Loc.Instance["xmr.node.restartNeeded"];
-            MoneroNodeStatusColor = "#E7CA83";
+            MoneroNodeStatusColor = Theming.WarnHex;
         }
     }
 
@@ -124,10 +124,10 @@ public partial class MainViewModel
         (MoneroNodeStatus, MoneroNodeStatusColor) = block switch
         {
             MoneroNodeBlock.OnionNeedsTor =>
-                (Loc.Instance["xmr.node.onionNeedsTor"], "#E09A9A"),
+                (Loc.Instance["xmr.node.onionNeedsTor"], Theming.DangerHex),
             MoneroNodeBlock.ClearnetBlockedByKillSwitch =>
-                (Loc.Instance["xmr.node.blocked"], "#E09A9A"),
-            _ => ($"{Loc.Instance["xmr.node.active"]} {node.Address}", "#8FCB9B"),
+                (Loc.Instance["xmr.node.blocked"], Theming.DangerHex),
+            _ => ($"{Loc.Instance["xmr.node.active"]} {node.Address}", Theming.OkHex),
         };
     }
 }

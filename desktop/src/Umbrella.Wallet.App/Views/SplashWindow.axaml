@@ -12,22 +12,66 @@
         TransparencyLevelHint="Transparent"
         Background="Transparent">
 
-  <!-- Small animated intro window. Transparent window + a rounded Border give real rounded corners
-       (the sharp square edges came from a solid window). The Phobia crystal scales + fades in over a
-       breathing glow and the crystal mountains, then App.axaml.cs reveals the main window and closes
-       this one. -->
-  <Border CornerRadius="28" Background="{DynamicResource UmBg}" BorderBrush="{DynamicResource UmTileEdge}" BorderThickness="1"
-          BoxShadow="0 26 70 -22 #B3000000" ClipToBounds="True">
+  <!-- The intro: Phobia's logo settles into place, its name rises under it, and Altumptic signs the
+       bottom. Under half a second (brand motion: short, eased out, no bounce), then the wallet. -->
+  <Window.Styles>
+    <Style Selector="Panel.logo">
+      <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+      <Style.Animations>
+        <Animation Duration="0:0:0.3" Easing="CubicEaseOut" FillMode="Both">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="ScaleTransform.ScaleX" Value="0.6"/><Setter Property="ScaleTransform.ScaleY" Value="0.6"/><Setter Property="TranslateTransform.Y" Value="18"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="ScaleTransform.ScaleX" Value="1"/><Setter Property="ScaleTransform.ScaleY" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="TextBlock.rise">
+      <Style.Animations>
+        <Animation Duration="0:0:0.22" Delay="0:0:0.1" Easing="CubicEaseOut" FillMode="Both">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="14"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="StackPanel.maker">
+      <Style.Animations>
+        <Animation Duration="0:0:0.18" Delay="0:0:0.16" Easing="CubicEaseOut" FillMode="Both">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <!-- A thin rule that draws out across the bottom edge for as long as the wallet is loading. -->
+    <Style Selector="Border.progress">
+      <Style.Animations>
+        <Animation Duration="0:0:0.4" Easing="CubicEaseOut" FillMode="Both">
+          <KeyFrame Cue="0%"><Setter Property="Width" Value="0"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Width" Value="480"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </Window.Styles>
+
+  <Border CornerRadius="24" Background="{DynamicResource UmBg}" BorderBrush="{DynamicResource UmBorder3}" BorderThickness="1"
+          BoxShadow="0 26 70 -26 #80000000" ClipToBounds="True">
     <Panel>
-      <controls:CrystalRidge Height="120" VerticalAlignment="Bottom"/>
-      <Ellipse Width="560" Height="560" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="splashGlow"/>
-      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18">
-        <controls:CrystalGem Width="150" Height="150" HorizontalAlignment="Center" Classes="splashLogo"/>
-        <TextBlock Text="PHOBIA WALLET" FontSize="23" FontWeight="SemiBold" LetterSpacing="6"
-                   HorizontalAlignment="Center" Foreground="{DynamicResource UmText}" Classes="splashTitle"/>
-        <TextBlock Text="{Binding [splash.tagline], Source={x:Static app:Loc.Instance}}" FontSize="13" HorizontalAlignment="Center"
-                   Foreground="{DynamicResource UmTextDim}" Classes="splashSub"/>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-14,0,0">
+        <Panel Classes="logo" Width="128" Height="128" HorizontalAlignment="Center">
+          <controls:BrandMark Kind="Mark" Width="128" Height="128"/>
+        </Panel>
+        <TextBlock Classes="rise" Text="Phobia" FontFamily="{StaticResource UmSerif}" FontSize="46" FontWeight="Medium"
+                   Foreground="{DynamicResource UmText}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+        <TextBlock Classes="rise" Text="{Binding [splash.tagline], Source={x:Static app:Loc.Instance}}" FontSize="13"
+                   Foreground="{DynamicResource UmTextDim}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
       </StackPanel>
+
+      <StackPanel Classes="maker" Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center"
+                  VerticalAlignment="Bottom" Margin="0,0,0,22">
+        <controls:AltumpticMark Width="18" Height="18" VerticalAlignment="Center"/>
+        <TextBlock Text="Altumptic" FontFamily="{StaticResource UmMakerFont}" FontSize="13" FontWeight="Bold"
+                   Foreground="{DynamicResource UmText}" VerticalAlignment="Center"/>
+      </StackPanel>
+
+      <Border Classes="progress" Height="3" Background="{DynamicResource UmAccentBright}" HorizontalAlignment="Left" VerticalAlignment="Bottom"/>
     </Panel>
   </Border>
 </Window>

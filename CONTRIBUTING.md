@@ -8,8 +8,8 @@ translations, documentation and small fixes. Please follow the [Code of Conduct]
 
 | Label | Means |
 |---|---|
-| [`good first issue`](https://github.com/thefear078/Phobia-Wallet/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) | Small, well described, no wallet internals needed — a good way in |
-| [`help wanted`](https://github.com/thefear078/Phobia-Wallet/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) | Larger work the maintainer would welcome help with |
+| [`good first issue`](https://github.com/Altumptic/Phobia-Wallet/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) | Small, well described, no wallet internals needed — a good way in |
+| [`help wanted`](https://github.com/Altumptic/Phobia-Wallet/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) | Larger work the maintainer would welcome help with |
 | `area: coins` · `area: ui` · `area: privacy` · `area: security` · `area: android` · `area: docs` · `translations` | Where the change lands |
 
 Not sure where to start? Translations ([docs/localization.md](docs/localization.md)), a theme
@@ -22,7 +22,7 @@ You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (the
 [`global.json`](global.json)). Nothing else for the desktop app.
 
 ```bash
-git clone https://github.com/thefear078/Phobia-Wallet.git
+git clone https://github.com/Altumptic/Phobia-Wallet.git
 cd Phobia-Wallet
 dotnet build desktop/Umbrella.Wallet.sln -c Release
 dotnet run --project desktop/src/Umbrella.Wallet.App
@@ -64,8 +64,8 @@ every NuGet package by hash, so a dependency change shows up in review.
 
 ## Reporting
 
-- **Bugs** — [GitHub Issues](https://github.com/thefear078/Phobia-Wallet/issues/new/choose), with version, OS and steps.
-- **Security** — privately, through a [GitHub Security Advisory](https://github.com/thefear078/Phobia-Wallet/security/advisories/new). Never in a public issue. See [SECURITY.md](SECURITY.md).
+- **Bugs** — [GitHub Issues](https://github.com/Altumptic/Phobia-Wallet/issues/new/choose), with version, OS and steps.
+- **Security** — privately, through a [GitHub Security Advisory](https://github.com/Altumptic/Phobia-Wallet/security/advisories/new). Never in a public issue. See [SECURITY.md](SECURITY.md).
 - **A new coin** — the "Add a new coin" issue template; the path is in [docs/adding-a-chain.md](docs/adding-a-chain.md).
 - **Never** paste a seed phrase, private key or vault file anywhere — nobody here will ever ask for one.
 

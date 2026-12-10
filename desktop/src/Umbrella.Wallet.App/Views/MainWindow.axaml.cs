@@ -189,9 +189,10 @@ public partial class MainWindow : Window
             _observed.PropertyChanged += OnViewModelPropertyChanged;
             _observed.SettingsFocusRequested += FocusSettingsCard;
             Classes.Set("nostickers", !_observed.StickersEnabled);
+            ApplyUiScale();
             UpdateCaptureProtection();
             ApplyMobileMode();
-            WirePickers(_observed);
+            PlatformFiles.Wire(_observed, () => this);
         }
     }
 
@@ -238,63 +239,18 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Supplies the view-model with file dialogs (backup + profile images). Wired here, when
-    /// the DataContext is actually set, because the window is built with an object initializer.</summary>
-    private void WirePickers(MainViewModel vm)
+    private void ApplyUiScale()
     {
-        vm.PickFileAsync = async (suggested, save, kind) =>
-        {
-            var storage = StorageProvider;
-            var isCsv = string.Equals(kind, "csv", StringComparison.OrdinalIgnoreCase);
-            var isPsbt = string.Equals(kind, "psbt", StringComparison.OrdinalIgnoreCase);
-            var (ext, typeName) = isCsv
-                ? ("csv", "CSV spreadsheet")
-                : isPsbt
-                    ? ("psbt", "Partially signed Bitcoin transaction")
-                    : ("json", "Phobia backup");
-
-            if (save)
-            {
-                var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
-                {
-                    Title = isCsv ? "Export transaction history" : isPsbt ? "Save PSBT" : "Save Phobia backup",
-                    SuggestedFileName = suggested,
-                    DefaultExtension = ext,
-                    FileTypeChoices = [new FilePickerFileType(typeName) { Patterns = [$"*.{ext}"] }],
-                });
-                return file?.TryGetLocalPath();
-            }
-
-            var opened = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = isPsbt ? "Open a PSBT" : "Restore Phobia backup",
-                AllowMultiple = false,
-                FileTypeFilter = [new FilePickerFileType(typeName) { Patterns = [$"*.{ext}"] }],
-            });
-            return opened.Count > 0 ? opened[0].TryGetLocalPath() : null;
-        };
-
-        // Profile images (avatar / banner / sidebar background): the user picks their own file.
-        vm.PickImageAsync = async () =>
-        {
-            var opened = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = "Choose an image",
-                AllowMultiple = false,
-                FileTypeFilter =
-                [
-                    new FilePickerFileType("Images")
-                    {
-                        Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif"],
-                    },
-                ],
-            });
-            return opened.Count > 0 ? opened[0].TryGetLocalPath() : null;
-        };
+        if (_observed is null || this.FindControl<LayoutTransformControl>("ScaleHost") is not { } host) return;
+        host.LayoutTransform = Math.Abs(_observed.UiScale - 1) < 0.001
+            ? null
+            : new Avalonia.Media.ScaleTransform(_observed.UiScale, _observed.UiScale);
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(MainViewModel.UiScale)) ApplyUiScale();
+
         // Every section shares one scroll view. Without this a page opened wherever the previous page
         // had been scrolled to — Security opened halfway down, below its own summary.
         if (e.PropertyName is nameof(MainViewModel.ActiveSection))

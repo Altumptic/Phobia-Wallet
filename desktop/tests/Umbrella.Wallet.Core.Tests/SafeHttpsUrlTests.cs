@@ -10,7 +10,7 @@ public sealed class SafeHttpsUrlTests
 {
     [Theory]
     [InlineData("https://mempool.space/tx/abc", "https://mempool.space/tx/abc")]
-    [InlineData("  https://github.com/thefear078/Phobia-Wallet  ", "https://github.com/thefear078/Phobia-Wallet")]
+    [InlineData("  https://github.com/Altumptic/Phobia-Wallet  ", "https://github.com/Altumptic/Phobia-Wallet")]
     public void A_plain_https_address_is_opened(string input, string expected) =>
         Assert.Equal(expected, MainViewModel.SafeHttpsUrl(input)?.AbsoluteUri);
 

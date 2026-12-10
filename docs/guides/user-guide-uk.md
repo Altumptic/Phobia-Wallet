@@ -34,7 +34,7 @@ Beta**. Новини, релізи й допомога — лише в офіц�
 
 ## 2. Завантаження й перевірка
 
-Файли Beta — на [сторінці релізу](https://github.com/thefear078/Phobia-Wallet/releases/tag/v4.10.0-beta.6):
+Файли Beta — на [сторінці релізу](https://github.com/Altumptic/Phobia-Wallet/releases/tag/v4.10.0-beta.6):
 
 | Система | Файл |
 |---|---|
@@ -58,7 +58,7 @@ Get-FileHash .\PhobiaWallet-Setup-Beta.exe -Algorithm SHA256
 sha256sum -c SHA256SUMS-Beta.txt --ignore-missing
 ```
 
-Кожен файл має ще й атестацію збірки GitHub: `gh attestation verify <файл> --repo thefear078/Phobia-Wallet`.
+Кожен файл має ще й атестацію збірки GitHub: `gh attestation verify <файл> --repo Altumptic/Phobia-Wallet`.
 
 ## 3. Встановлення
 

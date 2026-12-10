@@ -18,7 +18,7 @@ public sealed record CounterpartyRowVm(
 
     /// <summary>Amber for anything handed your actual addresses — the exposure Tor does not fix — and
     /// muted for the rest, so the list has a shape rather than sixty identical rows.</summary>
-    public string Accent => SeesAddresses ? "#E7CA83" : "#8A9099";
+    public string Accent => SeesAddresses ? Theming.WarnHex : Theming.MutedHex;
 }
 
 /// <summary>

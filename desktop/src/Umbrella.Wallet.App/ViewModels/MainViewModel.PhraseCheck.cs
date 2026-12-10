@@ -25,7 +25,7 @@ public partial class MainViewModel
     partial void OnPhraseCheckResultChanged(string value) => OnPropertyChanged(nameof(HasPhraseCheckResult));
 
     /// <summary>Green for "restores this wallet", amber for anything else.</summary>
-    public string PhraseCheckColor => PhraseCheckOk ? "UmPos" : "#E7CA83";
+    public string PhraseCheckColor => PhraseCheckOk ? "UmPos" : Theming.WarnHex;
 
     partial void OnPhraseCheckOkChanged(bool value) => OnPropertyChanged(nameof(PhraseCheckColor));
 

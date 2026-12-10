@@ -120,7 +120,7 @@ public partial class MainViewModel
 
     // --- Change over the selected window (first→last close), shown in the header --
     [ObservableProperty] private string _chartChangeLabel = string.Empty;
-    [ObservableProperty] private string _chartChangeColor = "#8A9099";
+    [ObservableProperty] private string _chartChangeColor = Theming.MutedHex;
 
     /// <summary>Soft vertical gradient under the price line — the change colour fading to nothing,
     /// like Kraken/TradingView. Rebuilt each time a chart is drawn so it tracks the up/down colour.</summary>

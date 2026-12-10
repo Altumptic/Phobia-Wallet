@@ -31,9 +31,9 @@
     <!-- Coins whose history this build does not read (roadmap P1.10). Without this an
          empty feed reads as "nothing happened" when it means "nobody asked" — the same
          shape of lie as a zero balance from an unreachable explorer. -->
-    <Border IsVisible="{Binding HasHistoryGaps}" Background="#33E7CA83" BorderBrush="#7A6230"
+    <Border IsVisible="{Binding HasHistoryGaps}" Background="#33E7CA83" BorderBrush="{DynamicResource UmWarnEdge}"
             BorderThickness="1" CornerRadius="10" Padding="12,9">
-      <TextBlock Text="{Binding HistoryGapNote}" Foreground="#E7CA83" FontSize="11.5"
+      <TextBlock Text="{Binding HistoryGapNote}" Foreground="{DynamicResource UmWarn}" FontSize="11.5"
                  LineHeight="17" TextWrapping="Wrap" HorizontalAlignment="Left" MaxWidth="720"/>
     </Border>
 

@@ -58,6 +58,7 @@ public static class DataWiper
         DeleteDir(Path.Combine(root, "watched"));               // the addresses each wallet watches
         DeleteFile(Path.Combine(root, "watch-addresses.json")); // ... as one plain list, before
         DeleteDir(Path.Combine(root, "found"));                 // addresses each wallet holds at other apps' paths
+        DeleteDir(Path.Combine(root, "picked"));                // copies of files chosen in the phone's file dialog
         DeleteDir(Path.Combine(root, "activity"));              // each wallet's activity / transaction log
         DeleteFile(Path.Combine(root, "activity.json"));        // ... as one plain file, before
         DeleteDir(Path.Combine(root, "history"));               // each wallet's on-chain history as read so far

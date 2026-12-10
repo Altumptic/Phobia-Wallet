@@ -19,7 +19,7 @@ name. It does **not** replace the [LICENSE](LICENSE).
 - Refer to Phobia Wallet by name in articles, reviews, and security research **with clear
   attribution** and without implying endorsement.
 - Build **compatible** tools or research harnesses under a **different** name and branding.
-- Link to the official repository and releases: https://github.com/thefear078/Phobia-Wallet
+- Link to the official repository and releases: https://github.com/Altumptic/Phobia-Wallet
 
 ## You may not (without prior written permission)
 
@@ -31,7 +31,7 @@ name. It does **not** replace the [LICENSE](LICENSE).
 
 ## How to tell an official build
 
-Only files attached to a release at https://github.com/thefear078/Phobia-Wallet/releases are official,
+Only files attached to a release at https://github.com/Altumptic/Phobia-Wallet/releases are official,
 and from the release after 2026-10-07 each one is signed by the author:
 
 | Platform | Fingerprint |

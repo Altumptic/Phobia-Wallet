@@ -239,6 +239,12 @@ public sealed class ThorchainSwapClient
         if (root.TryGetProperty("error", out var err) && !string.IsNullOrWhiteSpace(err.GetString()))
             return (null, Humanise(err.GetString()));
 
+        // Newer nodes answer a refusal as {"code": 3, "message": "...: trading is halted, ..."}. Read as
+        // a quote it was only "Malformed quote", which told the user nothing.
+        if (!root.TryGetProperty("memo", out _) && root.TryGetProperty("message", out var message) &&
+            message.ValueKind == JsonValueKind.String)
+            return (null, Humanise(Refusal(message.GetString())));
+
         if (!root.TryGetProperty("inbound_address", out var inbound) ||
             !root.TryGetProperty("memo", out var memo) ||
             !root.TryGetProperty("expected_amount_out", out var outAmt))
@@ -289,6 +295,22 @@ public sealed class ThorchainSwapClient
         var raw = e.ValueKind == JsonValueKind.String ? e.GetString() : e.GetRawText();
         return decimal.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var v)
             ? v / 100_000_000m : 0m;
+    }
+
+    /// <summary>The reason inside a node's wrapped message ("failed to simulate swap: failed to
+    /// simulate handler: trading is halted, can't process swap: invalid request" → "trading is halted,
+    /// can't process swap").</summary>
+    private static string Refusal(string? message)
+    {
+        var parts = (message ?? string.Empty)
+            .Split(": ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(p => !p.StartsWith("failed to ", StringComparison.OrdinalIgnoreCase) &&
+                        !p.Equals("invalid request", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        var reason = parts.Count > 0 ? string.Join(": ", parts) : message ?? string.Empty;
+        return reason.Contains("halted", StringComparison.OrdinalIgnoreCase)
+            ? "the network has paused trading for this pair — try again later or pick another route (" + reason + ")"
+            : reason;
     }
 
     private static string Humanise(string? error) =>

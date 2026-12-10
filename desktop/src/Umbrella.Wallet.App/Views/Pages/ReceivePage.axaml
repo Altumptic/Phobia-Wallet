@@ -17,7 +17,13 @@
       </StackPanel>
       <TextBlock Foreground="{DynamicResource UmTextDim}" TextWrapping="Wrap" FontSize="12.5"
                  Text="{Binding [sec.receiveDesc], Source={x:Static app:Loc.Instance}}"/>
+      <controls:RouteLine MaxWidth="620" HorizontalAlignment="Left"/>
       <ItemsControl ItemsSource="{Binding Accounts}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).HomeColumns}" ColumnSpacing="10"/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:WalletAccountViewModel">
             <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"

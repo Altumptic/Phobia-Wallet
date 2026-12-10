@@ -1,7 +1,7 @@
 # Phobia Wallet — roadmap
 
-**Product version:** 4.10.0-beta.6, shown to people as “Beta” (betas are not numbered in the app, the release titles or these documents).  
-**Next Beta:** the code on branch `claude/roadmap-p2`, in pull requests [#167](https://github.com/thefear078/Phobia-Wallet/pull/167) and [#169](https://github.com/thefear078/Phobia-Wallet/pull/169) (#169 is stacked on #167).  
+**Product version:** 4.10.0-beta.7, shown to people as “Beta” (betas are not numbered in the app, the release titles or these documents).  
+**Next Beta:** the code on branch `claude/roadmap-p2`, in pull requests [#167](https://github.com/Altumptic/Phobia-Wallet/pull/167) and [#169](https://github.com/Altumptic/Phobia-Wallet/pull/169) (#169 is stacked on #167).  
 **Status date:** 2026-11-08. Change this line whenever a status in this file changes.  
 **Standard:** Altumptic Product Security Baseline v1.0, class A (custody) — [PSB.md](PSB.md).  
 **Owner:** the maintainer. **Review:** at every release, and once a month (see [STANDARDS.md](STANDARDS.md)).
@@ -18,7 +18,7 @@ In order. Each item says why it is here and what finishes it.
 
 | ID | Item | Why now | Next step | Status |
 |---|---|---|---|---|
-| **N.0** | **Zcash NU7 is active.** Block 3,543,405 has passed (the chain was at 3,552,733 on 2026-11-08). NU7 refuses v4 transactions, so **ZEC sends from Beta 6 fail.** | Users cannot send ZEC from the public build. | Merge #167, then #169. Tag the next Beta. | ⏳ code ready in #169 (v5, ZIP-244); no release yet |
+| **N.0** | **Zcash NU7 is active.** Block 3,543,405 has passed (the chain was at 3,552,733 on 2026-11-08). NU7 refuses v4 transactions, so **ZEC sends from Beta 6 fail.** | Users cannot send ZEC from the public build. | Merge #167, then #169. Tag the next Beta. | ✅ fixed in 4.10.0-beta.7 (v5, ZIP-244) |
 | **N.1** | Merge pull requests #167 and #169 | Both carry this branch's work. | The maintainer merges (automated merges are blocked for this project). | ⏳ both open; #169 CI 11/11 green |
 | **N.2** | First real run of the `sign-checksums` release job | Tested only locally, against Beta 6's list. | Watch the job on the next tag. Then run `scripts/verify-published-release.sh` on the published files. | ⏳ |
 | **N.3** | Unlock is slow and the window stalls after the password | Measured 2026-12-02 (headless harness, Release, public test phrase, live network). **A freeze was found and fixed on #169:** reading a sealed record blocked the UI thread on its own async read, so unlocking could hang for good (`SealedFileUiThreadTests`); Beta 6 did not have it. The history start (UTXO scripts, kept rows) moved off the UI thread: view-model work after the key 135 → ~35 ms headless. With the window: open in 1.5–3.1 s; the longest UI stretch 0.9 s warm, 2.5 s cold, which is page layout, not wallet code. `UnlockPerformanceTests` holds the view-model part under 2 s. | Next: make the portfolio page cheaper to lay out (virtualised lists), then re-measure on a typical desktop. | 🟡 freeze fixed; layout open |

@@ -20,7 +20,7 @@ safely.
 ## 1. Download
 
 The current build is the **Beta**, a GitHub *pre-release*: get it from its
-**[release page](https://github.com/thefear078/Phobia-Wallet/releases/tag/v4.10.0-beta.6)**. (GitHub's "Latest" label points at the last full release, 4.9.0, until a
+**[release page](https://github.com/Altumptic/Phobia-Wallet/releases/tag/v4.10.0-beta.6)**. (GitHub's "Latest" label points at the last full release, 4.9.0, until a
 full 4.10.0 is out.)
 
 | Platform | File |
@@ -47,7 +47,7 @@ Get-FileHash .\PhobiaWallet-Setup-Beta.exe -Algorithm SHA256
 # Linux / macOS
 sha256sum -c SHA256SUMS-Beta.txt --ignore-missing
 # and who built it — every file carries a GitHub build attestation
-gh attestation verify PhobiaWallet-Beta-linux-x64.tar.gz --repo thefear078/Phobia-Wallet
+gh attestation verify PhobiaWallet-Beta-linux-x64.tar.gz --repo Altumptic/Phobia-Wallet
 ```
 
 Details: [SECURITY.md — Verifying what you run](../SECURITY.md#verifying-what-you-run).

@@ -36,6 +36,8 @@ public class MainActivity : AvaloniaMainActivity<Umbrella.Wallet.App.App>
         MobileShell.SecretOnScreenChanged += ProtectScreen;
         base.OnCreate(savedInstanceState);
         ProtectScreen(MobileShell.IsSecretOnScreen);
+        Umbrella.Wallet.App.Theming.Applied += PaintSystemBars;
+        PaintSystemBars();
 #if PHOBIA_SELFTEST
         _ = SelfTestAsync();
 #endif
@@ -134,13 +136,42 @@ public class MainActivity : AvaloniaMainActivity<Umbrella.Wallet.App.App>
     protected override void OnResume()
     {
         base.OnResume();
-        var view = (Avalonia.Application.Current?.ApplicationLifetime as ISingleViewApplicationLifetime)?.MainView;
-        (view?.DataContext as MainViewModel)?.OnWindowActivated();
+        var wallet = Wallet;
+        wallet?.OnAppForegrounded();   // locks first, if it was away longer than the auto-lock time
+        wallet?.OnWindowActivated();
+        PaintSystemBars();
     }
+
+    /// <summary>Put away or the screen went off: the wallet locks now if the user chose that, and
+    /// remembers when it left.</summary>
+    protected override void OnStop()
+    {
+        Wallet?.OnAppBackgrounded();
+        base.OnStop();
+    }
+
+    private static MainViewModel? Wallet =>
+        (Avalonia.Application.Current?.ApplicationLifetime as ISingleViewApplicationLifetime)?.MainView?.DataContext
+            as MainViewModel;
+
+    /// <summary>The status and navigation bars in the chosen theme's page colour, with icons that read on it.</summary>
+    private void PaintSystemBars() => RunOnUiThread(() =>
+    {
+        if (Window is not { } window || Umbrella.Wallet.App.Theming.PaletteOf(Umbrella.Wallet.App.Theming.Current) is not { } palette) return;
+        var page = Android.Graphics.Color.ParseColor(palette["UmBg"]);
+        window.SetStatusBarColor(page);
+        window.SetNavigationBarColor(page);
+        var light = Umbrella.Wallet.App.Theming.IsLightTheme(Umbrella.Wallet.App.Theming.Current);
+        var bars = AndroidX.Core.View.WindowCompat.GetInsetsController(window, window.DecorView);
+        if (bars is null) return;
+        bars.AppearanceLightStatusBars = light;
+        bars.AppearanceLightNavigationBars = light;
+    });
 
     protected override void OnDestroy()
     {
         MobileShell.SecretOnScreenChanged -= ProtectScreen;
+        Umbrella.Wallet.App.Theming.Applied -= PaintSystemBars;
         base.OnDestroy();
     }
 

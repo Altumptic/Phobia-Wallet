@@ -2,3 +2,4 @@
 desktop/tests/Umbrella.Wallet.Core.Tests/TestData/release/* -text
 keys/*.cer -text
 keys/*.sig -text
+core/fixtures/*.bin binary

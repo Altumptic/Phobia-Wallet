@@ -50,7 +50,7 @@ public partial class MainViewModel
 
     [ObservableProperty] private string _customEndpoint = string.Empty;
     [ObservableProperty] private string _endpointStatus = string.Empty;
-    [ObservableProperty] private string _endpointStatusColor = "#8B909A";
+    [ObservableProperty] private string _endpointStatusColor = Theming.MutedHex;
 
     /// <summary>True when the selected chain is pointed somewhere other than the shipped default.</summary>
     public bool SelectedEndpointIsCustom => Endpoints.ChainEndpoints.IsCustomised(SelectedEndpointChain);
@@ -110,7 +110,7 @@ public partial class MainViewModel
         if (rejection != Endpoints.EndpointRejection.None)
         {
             EndpointStatus = Loc.Instance[RejectionKey(rejection)];
-            EndpointStatusColor = "#E09A9A";
+            EndpointStatusColor = Theming.DangerHex;
             return;
         }
 
@@ -135,7 +135,7 @@ public partial class MainViewModel
         catch (ArgumentException)
         {
             EndpointStatus = Loc.Instance["endpoint.badUrl"];
-            EndpointStatusColor = "#E09A9A";
+            EndpointStatusColor = Theming.DangerHex;
             return;
         }
 
@@ -165,8 +165,8 @@ public partial class MainViewModel
         var active = Endpoints.ChainEndpoints.OverrideFor(symbol);
 
         (EndpointStatus, EndpointStatusColor) = active is null
-            ? ($"{Loc.Instance["endpoint.using"]} {DefaultHostFor(symbol)} · {Loc.Instance["endpoint.default"]}", "#8A9099")
-            : ($"{Loc.Instance["endpoint.using"]} {HostOf(active)}", "#8FCB9B");
+            ? ($"{Loc.Instance["endpoint.using"]} {DefaultHostFor(symbol)} · {Loc.Instance["endpoint.default"]}", Theming.MutedHex)
+            : ($"{Loc.Instance["endpoint.using"]} {HostOf(active)}", Theming.OkHex);
     }
 
     private static string DefaultHostFor(string symbol) =>

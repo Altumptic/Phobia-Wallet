@@ -82,7 +82,8 @@ public sealed class SplTokenLiveTests(ITestOutputHelper output)
         Assert.True(quote!.CreatesAccount);
         Assert.Equal(1UL, quote.Units);
         Assert.Equal(6, quote.Decimals);
-        Assert.InRange(quote.RentLamports, 1_000_000UL, 3_000_000UL);
+        // Read from the network, never assumed: Solana lowered rent in late 2026 (≈2.04M → ≈0.75M).
+        Assert.InRange(quote.RentLamports, 300_000UL, 3_000_000UL);
 
         // A token account is not a wallet, and a program address is refused before anything is read.
         var (_, tokenAccountError) = await new SplTokenSender().PrepareAsync(Holder, Usdc, "USDC", "5WKb9eZnbevTR5Qc12s3E5mZ6WazbUiTGMrHsUwfiySW", 1m);

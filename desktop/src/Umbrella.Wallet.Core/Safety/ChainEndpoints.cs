@@ -249,6 +249,41 @@ public static class ChainEndpoints
     }
 
     /// <summary>Every override, as "SYMBOL=url" pairs, for persisting to settings.</summary>
+    /// <summary>
+    /// Replaces every choice with a set of servers written as one line, "BTC=https://…;ETH=https://…"
+    /// (new lines work too) — what <see cref="Serialise"/> writes, so a set can be handed to another
+    /// device, or published by whoever runs the servers. All or nothing: if any entry is refused,
+    /// nothing changes and the refused entries are returned. A set never gets a weaker check than a
+    /// single server typed by hand.
+    /// </summary>
+    public static bool TryApplySet(string? text, out int applied, out IReadOnlyList<string> refused)
+    {
+        applied = 0;
+        var wanted = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var bad = new List<string>();
+        foreach (var entry in (text ?? string.Empty).Split([';', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var eq = entry.IndexOf('=');
+            var symbol = eq > 0 ? entry[..eq].Trim().ToUpperInvariant() : string.Empty;
+            if (symbol.Length == 0 || !Configurable.Contains(symbol, StringComparer.OrdinalIgnoreCase) ||
+                Validate(entry[(eq + 1)..], out var url) != EndpointRejection.None)
+            {
+                bad.Add(entry);
+                continue;
+            }
+
+            wanted[symbol] = url;
+        }
+
+        refused = bad;
+        if (bad.Count > 0 || wanted.Count == 0) return false;
+
+        Overrides.Clear();
+        foreach (var (symbol, url) in wanted) Overrides[symbol] = url;
+        applied = wanted.Count;
+        return true;
+    }
+
     public static string Serialise() =>
         string.Join(";", Overrides
             .OrderBy(kv => kv.Key, StringComparer.Ordinal)

@@ -9,7 +9,7 @@
              x:Class="Umbrella.Wallet.App.Views.Pages.AssetPage"
              x:DataType="vm:MainViewModel"
              x:CompileBindings="True">
-  <StackPanel Classes="page" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+  <StackPanel Classes="page" Spacing="14" MaxWidth="760">
     <Button Classes="ghost" Padding="12,5" MinHeight="0" HorizontalAlignment="Left"
             Content="{Binding [asset.back], Source={x:Static app:Loc.Instance}}"
             Command="{Binding SelectSectionCommand}" CommandParameter="Portfolio"/>

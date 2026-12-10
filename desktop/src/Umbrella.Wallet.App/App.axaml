@@ -59,6 +59,31 @@
             </Button>
         </DataTemplate>
 
+        <!-- Altumptic's type: Outfit for the interface, Newsreader for headings, Syne for the maker's
+             name. None of them has Cyrillic or Chinese, so those fall through to the system face. -->
+        <FontFamily x:Key="UmSans">avares://Umbrella.Wallet.App/Assets/fonts#Outfit, Segoe UI Variable, Segoe UI, AvaloniaSans</FontFamily>
+        <FontFamily x:Key="UmSerif">avares://Umbrella.Wallet.App/Assets/fonts#Newsreader, Georgia, Segoe UI, AvaloniaSans</FontFamily>
+        <FontFamily x:Key="UmMakerFont">avares://Umbrella.Wallet.App/Assets/fonts#Syne, Segoe UI, AvaloniaSans</FontFamily>
+        <SolidColorBrush x:Key="UmWarn" Color="#7A5200"/>
+        <SolidColorBrush x:Key="UmWarnEdge" Color="#D3AE55"/>
+        <SolidColorBrush x:Key="UmWarnBg" Color="#F7EBCB"/>
+        <SolidColorBrush x:Key="UmDanger" Color="#A12622"/>
+        <SolidColorBrush x:Key="UmDangerEdge" Color="#D9948F"/>
+        <SolidColorBrush x:Key="UmDangerBg" Color="#F7DEDB"/>
+        <SolidColorBrush x:Key="UmOk" Color="#1D7347"/>
+        <x:Double x:Key="UmScenery">0</x:Double>
+        <x:Boolean x:Key="UmIsHouse">True</x:Boolean>
+        <x:Boolean x:Key="UmIsScenic">False</x:Boolean>
+        <x:Double x:Key="UmHouseArt">0.09</x:Double>
+        <BoxShadows x:Key="UmCardShadow">0 12 32 -20 #331A1712</BoxShadows>
+        <LinearGradientBrush x:Key="UmBalanceFill" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#2457C5"/>
+            <GradientStop Offset="1" Color="#1C479F"/>
+        </LinearGradientBrush>
+        <BoxShadows x:Key="UmBalanceShadow">0 18 38 -22 #B02457C5</BoxShadows>
+        <BoxShadows x:Key="UmPanelShadow">0 6 16 -12 #30281E12</BoxShadows>
+        <BoxShadows x:Key="UmHeroCardShadow">0 12 32 -22 #48281E12</BoxShadows>
+
         <LinearGradientBrush x:Key="UmSignature" StartPoint="0%,0%" EndPoint="100%,100%">
             <GradientStop Offset="0" Color="#24C6FF"/>
             <GradientStop Offset="0.5" Color="#3478FF"/>
@@ -83,15 +108,15 @@
             <GradientStop Offset="0.45" Color="#5AA9FF"/>
             <GradientStop Offset="1" Color="#316EE5"/>
         </LinearGradientBrush>
-        <Color x:Key="UmGlow">#5B3FE8</Color>
+        <Color x:Key="UmGlow">#2457C5</Color>
         <Color x:Key="UmCrystalTint">#00000000</Color>
-        <SolidColorBrush x:Key="UmTileEdge" Color="#665B3FE8"/>
-        <SolidColorBrush x:Key="UmPrimaryFill" Color="#5B3FE8"/>
-        <SolidColorBrush x:Key="UmPrimaryFillHover" Color="#6A50F0"/>
-        <BoxShadows x:Key="UmPrimaryGlow">0 8 24 -10 #905B3FE8</BoxShadows>
+        <SolidColorBrush x:Key="UmTileEdge" Color="#CDC8BC"/>
+        <SolidColorBrush x:Key="UmPrimaryFill" Color="#2457C5"/>
+        <SolidColorBrush x:Key="UmPrimaryFillHover" Color="#1C479F"/>
+        <BoxShadows x:Key="UmPrimaryGlow">0 0 0 0 #00000000</BoxShadows>
         <SolidColorBrush x:Key="UmCardEdge" Color="#22222E"/>
         <SolidColorBrush x:Key="UmAccent2" Color="#4E7BFF"/>
-        <BoxShadows x:Key="UmTileGlow">0 0 22 0 #305B3FE8</BoxShadows>
+        <BoxShadows x:Key="UmTileGlow">0 0 0 0 #00000000</BoxShadows>
         <!-- Hero balance surface: a muted navy→blue→violet sweep that stays readable under white text. -->
         <LinearGradientBrush x:Key="UmHeroGradient" StartPoint="0%,0%" EndPoint="100%,100%">
             <GradientStop Offset="0" Color="#183A66"/>
@@ -108,8 +133,8 @@
         <Style Selector="Window">
             <Setter Property="Background" Value="{DynamicResource UmBg}" />
             <Setter Property="Foreground" Value="{DynamicResource UmText}" />
-            <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI, AvaloniaSans" />
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontFamily" Value="{StaticResource UmSans}" />
+            <Setter Property="FontSize" Value="13.5" />
         </Style>
 
         <!-- Brand accent, reusable from markup -->
@@ -127,11 +152,9 @@
             <Setter Property="Foreground" Value="{DynamicResource UmTextMuted}" />
         </Style>
 
-        <!-- Headings. Once a book serif; Phobia sets them in the same clean sans as everything else,
-             just heavier — bold, quiet, nothing decorative. (The class keeps its old name so every
-             heading in the views follows without being touched.) -->
+        <!-- Headings, in the editorial serif. -->
         <Style Selector="TextBlock.serif">
-            <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI, AvaloniaSans" />
+            <Setter Property="FontFamily" Value="{StaticResource UmSerif}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
 
@@ -142,8 +165,8 @@
         <!-- Base button: glassy, rounded, springy hover/press, clear disabled state.
              RenderTransformOrigin keeps the press-scale centred instead of pulling to a corner. -->
         <Style Selector="Button">
-            <Setter Property="CornerRadius" Value="15" />
-            <Setter Property="Padding" Value="16,11" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="16,10" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="BorderThickness" Value="1" />
@@ -158,10 +181,10 @@
             </Setter>
         </Style>
         <Style Selector="Button:pointerover">
-            <Setter Property="RenderTransform" Value="scale(1.015)" />
+            <Setter Property="RenderTransform" Value="none" />
         </Style>
         <Style Selector="Button:pressed">
-            <Setter Property="RenderTransform" Value="scale(0.965)" />
+            <Setter Property="RenderTransform" Value="scale(0.985)" />
         </Style>
         <Style Selector="Button:disabled">
             <Setter Property="Opacity" Value="0.4" />
@@ -289,13 +312,12 @@
 
         <!-- A note a user can close for good: a soft card with an "i" mark and a quiet ✕. -->
         <Style Selector="Border.note">
-            <Setter Property="Background" Value="{DynamicResource UmCardAlt}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource UmBorder2}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="14" />
-            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
         </Style>
         <Style Selector="Border.noteMark">
+            <Setter Property="IsVisible" Value="False" />
             <Setter Property="Width" Value="26" />
             <Setter Property="Height" Value="26" />
             <Setter Property="CornerRadius" Value="13" />
@@ -372,6 +394,94 @@
             <Setter Property="BorderBrush" Value="{DynamicResource UmAccent}" />
         </Style>
 
+        <!-- The balance: the accent surface at the top of the home screen. Everything on it is white. -->
+        <Style Selector="Border.balance">
+            <Setter Property="Background" Value="{DynamicResource UmBalanceFill}"/>
+            <Setter Property="BoxShadow" Value="{DynamicResource UmBalanceShadow}"/>
+            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="Padding" Value="28,24"/>
+        </Style>
+        <Style Selector="Border.balance TextBlock">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance TextBlock.soft">
+            <Setter Property="Opacity" Value="0.84"/>
+        </Style>
+        <!-- The day's change sits on a plain chip, so its green or red stays readable. -->
+        <Style Selector="Border.balance Border.change">
+            <Setter Property="Background" Value="{DynamicResource UmCard}"/>
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill">
+            <Setter Property="Background" Value="#24FFFFFF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#40FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="Padding" Value="22,11"/>
+            <Setter Property="MinWidth" Value="124"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill /template/ ContentPresenter">
+            <Setter Property="Background" Value="#24FFFFFF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#40FFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3DFFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill.main">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="Foreground" Value="#15161A"/>
+            <Setter Property="BorderBrush" Value="#FFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill.main /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="Foreground" Value="#15161A"/>
+            <Setter Property="BorderBrush" Value="#FFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance Button.onFill.main:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E6FFFFFF"/>
+        </Style>
+        <Style Selector="Border.balance Button.small">
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="11,4"/>
+            <Setter Property="FontSize" Value="11.5"/>
+        </Style>
+
+        <!-- The home page's actions: pills. Sending and receiving filled with ink, the rest outlined. -->
+        <Style Selector="Button.quiet">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource UmText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource UmBorder3}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="Padding" Value="22,11"/>
+            <Setter Property="MinWidth" Value="132"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+        </Style>
+        <Style Selector="Button.quiet:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource UmHover}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UmText}"/>
+        </Style>
+        <Style Selector="Button.quiet.main">
+            <Setter Property="Background" Value="{DynamicResource UmPrimaryFill}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UmAccentText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource UmPrimaryFill}"/>
+        </Style>
+        <Style Selector="Button.quiet.main:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource UmPrimaryFillHover}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UmAccentText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource UmPrimaryFillHover}"/>
+        </Style>
+
         <!-- Primary: solid, bold — the single strongest call to action on a screen. -->
         <!-- Primary now carries the theme's accent (auto-contrast label), so each theme restyles the
              main call-to-action, not just the neutrals — orange on The fear, cyan on Blue, and so on. -->
@@ -406,34 +516,38 @@
             <Setter Property="BoxShadow" Value="0 0 0 0 #00000000" />
         </Style>
 
-        <!-- Ghost: quiet secondary action. Frosted-glass fill (translucent white over the
-             indigo base) instead of a flat block, so cards read as layered rather than painted. -->
+        <!-- Ghost: the quiet secondary action — an outline on the page. -->
         <Style Selector="Button.ghost">
             <Setter Property="Foreground" Value="{DynamicResource UmText}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource UmBorder3}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource UmBorder2}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="20,12" />
-            <Setter Property="MinHeight" Value="46" />
-            <!-- Frosted glass: brighter at the top edge for a sheen. -->
-            <Setter Property="Background">
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                    <GradientStop Offset="0" Color="#2EFFFFFF" />
-                    <GradientStop Offset="1" Color="#0AFFFFFF" />
-                </LinearGradientBrush>
-            </Setter>
-        </Style>
-        <Style Selector="Button.ghost /template/ ContentPresenter">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <BrushTransition Property="Background" Duration="0:0:0.12" />
-                </Transitions>
-            </Setter>
+            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontWeight" Value="Medium" />
         </Style>
         <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource UmCardAlt}" />
+            <Setter Property="Background" Value="{DynamicResource UmHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource UmBorder3}" />
+            <Setter Property="Foreground" Value="{DynamicResource UmText}" />
         </Style>
         <Style Selector="Button.ghost:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource UmCardAlt}" />
+        </Style>
+
+        <!-- Link: a lesser choice, written as text. -->
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Foreground" Value="{DynamicResource UmTextDim}" />
+        </Style>
+        <Style Selector="Button.link:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource UmText}" />
         </Style>
 
         <!-- Keyboard highlight (command palette): the row ↑/↓ has landed on. Reads as "pressed
@@ -447,9 +561,9 @@
 
         <!-- Danger: destructive actions (delete vault). -->
         <Style Selector="Button.danger">
-            <Setter Property="Background" Value="#241416" />
-            <Setter Property="Foreground" Value="#F0A8A8" />
-            <Setter Property="BorderBrush" Value="#5E2A2E" />
+            <Setter Property="Background" Value="{DynamicResource UmDangerBg}" />
+            <Setter Property="Foreground" Value="{DynamicResource UmDanger}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource UmDangerEdge}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
         <Style Selector="Button.danger /template/ ContentPresenter">
@@ -460,7 +574,7 @@
             </Setter>
         </Style>
         <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#3A1A1E" />
+            <Setter Property="Background" Value="{DynamicResource UmDangerBg}" />
         </Style>
 
         <!-- Quick action tile: used on the Portfolio row. Glassy, like the ghost buttons. -->
@@ -468,13 +582,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource UmBorder3}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="18" />
-            <!-- Glass key: a bright top-edge sheen so tiles feel raised. -->
-            <Setter Property="Background">
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                    <GradientStop Offset="0" Color="#33FFFFFF" />
-                    <GradientStop Offset="1" Color="#0BFFFFFF" />
-                </LinearGradientBrush>
-            </Setter>
+            <Setter Property="Background" Value="{DynamicResource UmCard}" />
             <Setter Property="Foreground" Value="{DynamicResource UmTextSoft}" />
             <Setter Property="Height" Value="68" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -760,7 +868,7 @@
             <Setter Property="Background" Value="{DynamicResource UmInput}" />
             <Setter Property="BorderBrush" Value="{DynamicResource UmBorder2}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="15" />
+            <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="15,12" />
             <Setter Property="Foreground" Value="{DynamicResource UmText}" />
             <Setter Property="FontWeight" Value="Medium" />
@@ -797,11 +905,11 @@
         </Style>
         <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource UmHover}" />
-            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="{DynamicResource UmText}" />
         </Style>
         <Style Selector="ComboBoxItem:selected /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource UmAccentSel}" />
-            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="{DynamicResource UmText}" />
         </Style>
 
         <!-- Inputs: subtle by default, bright focus ring so typing feels responsive. -->
@@ -809,7 +917,7 @@
             <Setter Property="Background" Value="{DynamicResource UmInput}" />
             <Setter Property="BorderBrush" Value="{DynamicResource UmBorder2}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="15" />
+            <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="15,12" />
             <Setter Property="MinHeight" Value="48" />
             <Setter Property="Foreground" Value="{DynamicResource UmText}" />
@@ -886,11 +994,11 @@
         <Style Selector="Border.card">
             <Setter Property="BorderBrush" Value="{DynamicResource UmCardEdge}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="26" />
+            <Setter Property="CornerRadius" Value="16" />
             <Setter Property="Padding" Value="24" />
             <!-- Matte-glass: a bright hairline at the top edge + a soft, deep drop shadow so the card
                  floats above the navy ground like frosted glass. -->
-            <Setter Property="BoxShadow" Value="inset 0 1 0 0 #12FFFFFF, 0 20 48 -16 #66000914" />
+            <Setter Property="BoxShadow" Value="{DynamicResource UmCardShadow}" />
             <Setter Property="Background">
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                     <GradientStop Offset="0" Color="{DynamicResource UmCardTop}" />
@@ -905,7 +1013,7 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="BorderBrush" Value="{DynamicResource UmAccentDim}" />
             <Setter Property="Background" Value="{DynamicResource UmHeroGradient}" />
-            <Setter Property="BoxShadow" Value="inset 0 1 0 0 #1FFFFFFF, 0 24 60 -20 #7300060F" />
+            <Setter Property="BoxShadow" Value="{DynamicResource UmHeroCardShadow}" />
         </Style>
 
         <Style Selector="Border.hairline">
@@ -915,17 +1023,17 @@
             <Setter Property="Background" Value="{DynamicResource UmBgAlt}" />
             <!-- Lift the panel off the page so the layout reads as stacked cards, not flat text.
                  Kept soft with a negative spread so it stays subtle on small pill containers too. -->
-            <Setter Property="BoxShadow" Value="0 8 22 -8 #4A000000" />
+            <Setter Property="BoxShadow" Value="{DynamicResource UmPanelShadow}" />
         </Style>
 
         <!-- Section fade+rise on switch. Applied to the top-level panel of each workspace
              section, so navigating feels like a page turn rather than a hard cut. -->
         <Style Selector=":is(Panel).page, :is(StackPanel).page, :is(Grid).page">
             <Style.Animations>
-                <Animation Duration="0:0:0.26" Easing="CubicEaseOut" FillMode="Forward">
+                <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
                     <KeyFrame Cue="0%">
                         <Setter Property="Opacity" Value="0"/>
-                        <Setter Property="TranslateTransform.Y" Value="14"/>
+                        <Setter Property="TranslateTransform.Y" Value="6"/>
                     </KeyFrame>
                     <KeyFrame Cue="100%">
                         <Setter Property="Opacity" Value="1"/>
@@ -938,7 +1046,7 @@
         <!-- Cards ease in, so lists don't snap into place. -->
         <Style Selector="Border.card">
             <Style.Animations>
-                <Animation Duration="0:0:0.3" Easing="CubicEaseOut" FillMode="Forward">
+                <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
                     <KeyFrame Cue="0%">
                         <Setter Property="Opacity" Value="0"/>
                         <Setter Property="ScaleTransform.ScaleY" Value="0.985"/>

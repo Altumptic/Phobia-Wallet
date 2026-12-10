@@ -31,7 +31,7 @@ public partial class MainViewModel
     [ObservableProperty] private double _windowWidth = 1240;
 
     /// <summary>Assets and recent transactions side by side once there is room, stacked otherwise.</summary>
-    public int HomeColumns => WindowWidth >= 1380 && !MobileMode ? 2 : 1;
+    public int HomeColumns => WindowWidth >= 1240 && !MobileMode ? 2 : 1;
 
     partial void OnWindowWidthChanged(double value) => OnPropertyChanged(nameof(HomeColumns));
 
@@ -483,7 +483,7 @@ public partial class MainViewModel
 
     /// <summary>The four themes offered on the home screen — Phobia's own blue first; every other one is
     /// in Settings.</summary>
-    private static readonly string[] SwatchThemes = ["phobia", "umbrella", "navy", "black"];
+    private static readonly string[] SwatchThemes = ["altumptic", "snow", "altumptic-dark", "midnight"];
 
     public IReadOnlyList<ThemeSwatch> ThemeSwatches => SwatchThemes
         .Where(Theming.IsKnown)

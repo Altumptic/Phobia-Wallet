@@ -14,8 +14,8 @@
 param(
     [string]$Destination = (Join-Path $PSScriptRoot '..\src\Umbrella.Wallet.App\monero'),
     # Pinned version + SHA-256 of monero-win-x64-v<Version>.zip, from https://www.getmonero.org/downloads/hashes.txt
-    [string]$Version = '0.18.5.4',
-    [string]$ExpectedSha256 = '1ccac3b476ba75bf6dfdfa848f6520a79b64cdf3457a160eaa0dad82d5a2a042',
+    [string]$Version = '0.18.5.5',
+    [string]$ExpectedSha256 = '344c6569da2b899f0ba61b649e1539b0344f521cc8aa3d3fca43116659b2c986',
     # binaryFate's key, which clearsigns the Monero project's hashes.txt. The pinned hash is only
     # worth as much as the file it came from; the signature is what ties it to the project rather
     # than to whoever answered the request.

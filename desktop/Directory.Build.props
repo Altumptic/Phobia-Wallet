@@ -1,17 +1,17 @@
 <Project>
   <!--
-    The publisher, as the LICENSE and TRADEMARK_POLICY state it: the brand is "the fear", thefear078 is
-    the account behind it. These land in the .exe's own version resource, so Windows' file properties,
+    The brand is Altumptic; the copyright holder, as the LICENSE and TRADEMARK_POLICY state it, is
+    "the fear" (thefear078). These land in the .exe's own version resource, so Windows' file properties,
     the installer's publisher field and the in-app About screen all name the same author from one
     source. A build that keeps the name while changing the money path is the thing users are asked to
     watch for; the name has to be somewhere they can check it.
   -->
   <PropertyGroup>
-    <Company>the fear</Company>
+    <Company>Altumptic</Company>
     <Authors>the fear (thefear078)</Authors>
     <Copyright>Copyright © 2026 the fear (thefear078). All rights reserved.</Copyright>
     <Product>Phobia Wallet</Product>
-    <Description>Phobia Wallet — non-custodial desktop crypto wallet by the fear. Open source under the MIT licence.</Description>
+    <Description>Phobia Wallet — non-custodial desktop crypto wallet by Altumptic. Open source under the MIT licence.</Description>
   </PropertyGroup>
 
   <!--

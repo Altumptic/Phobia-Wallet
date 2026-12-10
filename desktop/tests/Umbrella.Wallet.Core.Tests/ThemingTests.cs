@@ -147,59 +147,66 @@ public sealed class ThemingTests
     }
 
     [Fact]
-    public void The_default_is_Phobia_violet_and_the_gold_is_still_offered()
+    public void The_default_is_the_Altumptic_paper()
     {
-        // The wallet became Phobia and its look violet; the gold that was the default is still there for
-        // everyone who picks it (under its old id, so a saved choice keeps working).
-        Assert.Equal("phobia", Theming.DefaultTheme);
+        Assert.Equal("altumptic", Theming.DefaultTheme);
         Assert.Equal(Theming.DefaultTheme, Theming.Themes[0].Id);
-        var blue = Color.Parse(Theming.PaletteOf("phobia")!["UmAccentBright"]);
-        Assert.True(blue.B > 0xC0 && blue.B > blue.R + 0x80, $"the default accent is not violet-blue: {blue}");
-        var gold = Color.Parse(Theming.PaletteOf("umbrella")!["UmAccentBright"]);
-        Assert.True(gold.R > 0xE0 && gold.G > 0xB0 && gold.B < 0x70, $"the gold theme is not gold: {gold}");
-        Assert.True(Theming.IsKnown("navy"));
+        Assert.True(Theming.IsLightTheme("altumptic"));
+        Assert.False(Theming.IsLightTheme("altumptic-dark"));
+        var accent = Color.Parse(Theming.PaletteOf("altumptic")!["UmAccentBright"]);
+        Assert.True(accent.B > accent.G && accent.G > accent.R, $"the accent is not the logo's blue: {accent}");
+        Assert.Contains(Theming.Themes, x => Theming.IsLightTheme(x.Id));
+        Assert.Contains(Theming.Themes, x => !Theming.IsLightTheme(x.Id));
     }
 
     [Fact]
-    public void A_settings_file_on_the_old_gold_default_moves_to_blue_once()
+    public void Every_theme_uses_the_one_accent()
     {
-        var old = new UiSettings { Theme = "umbrella", BrandVersion = 0, StickersEnabled = true };
-        Assert.True(UiSettings.MoveToPhobia(old));
-        Assert.Equal("phobia", old.Theme);
-        Assert.False(old.StickersEnabled);   // Phobia's look is clean: stickers become an opt-in
-
-        // Picked gold and stickers again afterwards: kept.
-        old.Theme = "umbrella";
-        old.StickersEnabled = true;
-        Assert.False(UiSettings.MoveToPhobia(old));
-        Assert.Equal("umbrella", old.Theme);
-        Assert.True(old.StickersEnabled);
-
-        // Someone on the first Phobia build who then picked gold keeps it; only stickers go.
-        var beta = new UiSettings { Theme = "umbrella", BrandVersion = 1, StickersEnabled = true };
-        Assert.True(UiSettings.MoveToPhobia(beta));
-        Assert.Equal("umbrella", beta.Theme);
-        Assert.False(beta.StickersEnabled);
-
-        // Someone who had chosen another theme keeps it.
-        var nord = new UiSettings { Theme = "nord", BrandVersion = 0 };
-        Assert.True(UiSettings.MoveToPhobia(nord));
-        Assert.Equal("nord", nord.Theme);
-
-        // The beta switches the floating crystals off once, and leaves stickers chosen since version 2.
-        var v2 = new UiSettings { Theme = "uniswap", BrandVersion = 2, StickersEnabled = true, FloatingCrystals = true };
-        Assert.True(UiSettings.MoveToPhobia(v2));
-        Assert.False(v2.FloatingCrystals);
-        Assert.True(v2.StickersEnabled);
-        Assert.Equal("uniswap", v2.Theme);
+        // The brand and the app must not compete: one blue on light pages, its lighter form on dark ones.
+        foreach (var group in Theming.Themes.GroupBy(x => Theming.IsLightTheme(x.Id)))
+            Assert.Single(group.Select(x => Theming.PaletteOf(x.Id)!["UmAccentBright"]).Distinct());
     }
 
     [Fact]
-    public void Gradient_themes_name_real_themes()
+    public void Text_reads_on_the_page_and_on_cards_in_every_theme()
     {
-        // "gradient" used to be checked for here and matched nothing, so that branch was dead code.
-        var gradients = Theming.Themes.Where(t => Theming.IsGradientTheme(t.Id)).ToList();
-        Assert.NotEmpty(gradients);
+        foreach (var theme in Theming.Themes)
+        {
+            var palette = Theming.PaletteOf(theme.Id)!;
+            foreach (var text in new[] { "UmText", "UmTextSoft", "UmTextDim", "UmTextMuted", "UmPos", "UmAccentBright" })
+            foreach (var surface in new[] { "UmBg", "UmCard" })
+            {
+                var ratio = Contrast(Color.Parse(palette[text]), Color.Parse(palette[surface]));
+                Assert.True(ratio >= 4.5, $"{theme.Id}: {text} on {surface} is {ratio:0.0}:1, under 4.5:1");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("phobia", 3)]
+    [InlineData("ice", 3)]
+    [InlineData("umbrella", 0)]
+    [InlineData("nord", 2)]
+    public void A_retired_theme_moves_to_the_default(string retired, int version)
+    {
+        Assert.False(Theming.IsKnown(retired));
+        var settings = new UiSettings { Theme = retired, BrandVersion = version };
+        Assert.True(UiSettings.MoveToPhobia(settings));
+        Assert.Equal(Theming.DefaultTheme, settings.Theme);
+    }
+
+    [Fact]
+    public void A_current_theme_is_kept_and_old_decorations_are_switched_off_once()
+    {
+        var settings = new UiSettings { Theme = "midnight", BrandVersion = 0, StickersEnabled = true, FloatingCrystals = true };
+        Assert.True(UiSettings.MoveToPhobia(settings));
+        Assert.Equal("midnight", settings.Theme);
+        Assert.False(settings.StickersEnabled);
+        Assert.False(settings.FloatingCrystals);
+
+        settings.StickersEnabled = true;   // chosen again afterwards: kept
+        Assert.False(UiSettings.MoveToPhobia(settings));
+        Assert.True(settings.StickersEnabled);
     }
 
     [Fact]

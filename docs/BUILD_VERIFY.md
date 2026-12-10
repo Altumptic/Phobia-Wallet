@@ -81,7 +81,7 @@ the check that covers every file at once, the Linux tarball included, and it is 
 updater makes before it downloads anything:
 
 ```bash
-curl -LO https://raw.githubusercontent.com/thefear078/Phobia-Wallet/main/keys/phobia-release-signing.pem
+curl -LO https://raw.githubusercontent.com/Altumptic/Phobia-Wallet/main/keys/phobia-release-signing.pem
 openssl dgst -sha256 -verify phobia-release-signing.pem -signature SHA256SUMS-Beta.txt.sig SHA256SUMS-Beta.txt
 sha256sum -c SHA256SUMS-Beta.txt --ignore-missing
 ```
@@ -97,15 +97,19 @@ specific commit — checked against the log, not against anything this project s
 file is one of its subjects, the attestation is also a Sigstore signature over the checksum list, and it
 covers releases from 4.8.0 on.
 
+The repository moved to `Altumptic/Phobia-Wallet` in December 2026. An attestation records the repository's
+name at the time of the build, so for **Beta 6 and older** use `--repo thefear078/Phobia-Wallet` in the
+commands below; releases built after the move use the new name.
+
 ```bash
-gh attestation verify PhobiaWallet-Setup-Beta.exe --repo thefear078/Phobia-Wallet
+gh attestation verify PhobiaWallet-Setup-Beta.exe --repo Altumptic/Phobia-Wallet
 ```
 
 Since 4.10.0-beta.6 the signed attestation itself is on the release page too, as
 `provenance-<label>.sigstore.json`, so it can be checked without asking GitHub for it:
 
 ```bash
-gh attestation verify PhobiaWallet-Setup-Beta.exe --repo thefear078/Phobia-Wallet --bundle provenance-Beta.sigstore.json
+gh attestation verify PhobiaWallet-Setup-Beta.exe --repo Altumptic/Phobia-Wallet --bundle provenance-Beta.sigstore.json
 ```
 
 Each release also carries `PhobiaWallet-<label>-sbom.spdx.json`: every package that release builds from,
@@ -117,9 +121,9 @@ attestation.
 You need the .NET SDK pinned in [`global.json`](../global.json) (8.0.423, latest patch allowed).
 
 ```bash
-git clone https://github.com/thefear078/Phobia-Wallet.git
+git clone https://github.com/Altumptic/Phobia-Wallet.git
 cd Phobia-Wallet
-git checkout v4.10.0-beta.6          # the tag on the release page — never a moving branch
+git checkout v4.10.0-beta.7          # the tag on the release page — never a moving branch
 dotnet test desktop/Umbrella.Wallet.sln -c Release --filter "Category!=Live"
 ```
 

@@ -38,11 +38,21 @@ public partial class App : Application
             // the app exits when the main window is later closed.
             desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
 
+            // With animations off there is no intro at all: the wallet is the first thing on screen.
+            if (!UiSettings.Load().AnimationsEnabled)
+            {
+                desktop.MainWindow = new MainWindow { DataContext = new MainViewModel(new WalletRegistry()) };
+                desktop.MainWindow.Show();
+                Warmup.Start();
+                base.OnFrameworkInitializationCompleted();
+                return;
+            }
+
             var splash = new SplashWindow();
             splash.Show();
 
-            // Let the intro animate for a beat, then build the main window (its view-model init runs
-            // here) and — after the animation finishes — reveal it and close the splash.
+            // Let the mark draw itself, then build the main window (its view-model init runs here, on the
+            // UI thread, so it waits until the lines are drawn rather than stuttering them) and reveal it.
             DispatcherTimer.RunOnce(() =>
             {
                 var main = new MainWindow
@@ -56,8 +66,8 @@ public partial class App : Application
                     main.Show();
                     main.Activate();
                     splash.Close();
-                }, TimeSpan.FromMilliseconds(250));
-            }, TimeSpan.FromMilliseconds(350));
+                }, TimeSpan.FromMilliseconds(40));
+            }, TimeSpan.FromMilliseconds(360));
 
             // While the lock screen waits for the password: compile the vault's key derivation and the
             // address derivation once, off the UI thread, so the first unlock runs warm.

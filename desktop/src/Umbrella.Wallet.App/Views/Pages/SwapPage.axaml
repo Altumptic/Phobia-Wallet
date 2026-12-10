@@ -9,13 +9,13 @@
              x:Class="Umbrella.Wallet.App.Views.Pages.SwapPage"
              x:DataType="vm:MainViewModel"
              x:CompileBindings="True">
-  <StackPanel Classes="page" Spacing="14" MaxWidth="620" HorizontalAlignment="Left">
+  <StackPanel Classes="page" Spacing="14" MaxWidth="620">
     <StackPanel Orientation="Horizontal" Spacing="10">
       <TextBlock Classes="serif" FontSize="26" VerticalAlignment="Center" Text="{Binding [nav.swap], Source={x:Static app:Loc.Instance}}"/>
       <lottie:Lottie Path="avares://Umbrella.Wallet.App/Assets/stickers/fear-08.json" Width="42" Height="42" RepeatCount="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).LottieRepeat}" VerticalAlignment="Center"/>
     </StackPanel>
     <!-- Roadmap H.5: a watch-only wallet has no keys, so nothing on this page can sign for it. -->
-    <Border IsVisible="{Binding IsWatchWallet}" Background="{DynamicResource UmCardAlt}" BorderBrush="#4A5E86"
+    <Border IsVisible="{Binding IsWatchWallet}" Background="{DynamicResource UmCardAlt}" BorderBrush="{DynamicResource UmBorder2}"
             BorderThickness="1" CornerRadius="8" Padding="12,10">
       <TextBlock Foreground="{DynamicResource UmTextSoft}" FontSize="12" TextWrapping="Wrap"
                  Text="{Binding [watch.banner], Source={x:Static app:Loc.Instance}}"/>
@@ -139,8 +139,8 @@
         </Grid>
 
         <Border IsVisible="{Binding SwapError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                Background="#2A1618" BorderBrush="#7A3034" BorderThickness="1" CornerRadius="6" Padding="12,9">
-          <SelectableTextBlock Text="{Binding SwapError}" Foreground="#E09A9A" TextWrapping="Wrap" FontSize="12"/>
+                Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}" BorderThickness="1" CornerRadius="6" Padding="12,9">
+          <SelectableTextBlock Text="{Binding SwapError}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>
         </Border>
         <Button Classes="primary" Content="{Binding [swap.getQuote], Source={x:Static app:Loc.Instance}}"
                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -149,9 +149,9 @@
     </Border>
 
     <!-- Step 2 · review & confirm -->
-    <Border Classes="card" BorderBrush="#7A6230" IsVisible="{Binding HasSwapQuote}">
+    <Border Classes="card" BorderBrush="{DynamicResource UmWarnEdge}" IsVisible="{Binding HasSwapQuote}">
       <StackPanel Spacing="10">
-        <TextBlock Classes="eyebrow" Foreground="#E7CA83" Text="{Binding [swap.step2], Source={x:Static app:Loc.Instance}}"/>
+        <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmWarn}" Text="{Binding [swap.step2], Source={x:Static app:Loc.Instance}}"/>
 
         <!-- You get — the headline figure, matching Send's prominent amount. -->
         <StackPanel Spacing="2">
@@ -167,11 +167,11 @@
             <TextBlock Text="{Binding SwapRouteText}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource UmTextSoft}"/>
           </StackPanel>
         </Border>
-        <Border CornerRadius="8" Padding="10,8" Background="#2A2418" BorderBrush="#7A6230" BorderThickness="1"
+        <Border CornerRadius="8" Padding="10,8" Background="{DynamicResource UmWarnBg}" BorderBrush="{DynamicResource UmWarnEdge}" BorderThickness="1"
                 IsVisible="{Binding SwapRouteCustodial}">
           <StackPanel Spacing="2">
-            <TextBlock Classes="eyebrow" Foreground="#E7CA83" Text="{Binding [swap.route], Source={x:Static app:Loc.Instance}}"/>
-            <TextBlock Text="{Binding SwapRouteText}" TextWrapping="Wrap" FontSize="12" Foreground="#E7CA83"/>
+            <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmWarn}" Text="{Binding [swap.route], Source={x:Static app:Loc.Instance}}"/>
+            <TextBlock Text="{Binding SwapRouteText}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource UmWarn}"/>
           </StackPanel>
         </Border>
 
@@ -204,10 +204,10 @@
 
         <TextBlock FontSize="11.5" Foreground="{DynamicResource UmTextMuted}" Text="{Binding SwapExpiryText}"/>
         <Border IsVisible="{Binding SwapWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                Background="#2A2418" BorderBrush="#7A6230" BorderThickness="1" CornerRadius="6" Padding="12,9">
-          <TextBlock Text="{Binding SwapWarning}" Foreground="#E7CA83" TextWrapping="Wrap" FontSize="11.5"/>
+                Background="{DynamicResource UmWarnBg}" BorderBrush="{DynamicResource UmWarnEdge}" BorderThickness="1" CornerRadius="6" Padding="12,9">
+          <TextBlock Text="{Binding SwapWarning}" Foreground="{DynamicResource UmWarn}" TextWrapping="Wrap" FontSize="11.5"/>
         </Border>
-        <TextBlock Foreground="#BBAF91" FontSize="12" TextWrapping="Wrap"
+        <TextBlock Foreground="{DynamicResource UmWarn}" FontSize="12" TextWrapping="Wrap"
                    Text="{Binding [swap.confirmNote], Source={x:Static app:Loc.Instance}}"/>
         <StackPanel Orientation="Horizontal" Spacing="10">
           <Button Classes="primary" Content="{Binding SwapConfirmLabel}" IsEnabled="{Binding !SwapBusy}" Command="{Binding ConfirmSwapCommand}"/>

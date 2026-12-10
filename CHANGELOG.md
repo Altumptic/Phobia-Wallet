@@ -6,6 +6,70 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versioning follo
 
 ## [Unreleased]
 
+## [4.10.0-beta.7] — Beta of 10 December 2026 (a GitHub pre-release) — a new look, a key file as second factor, sync between your devices, Zcash ready for NU7
+
+### Android: locking and backups
+
+- **The phone app now locks** (PHB-2026-12, High). Auto-lock existed only on the desktop: on Android the
+  wallet stayed open indefinitely. It now locks after the idle time, when you come back after being away
+  that long, and as soon as you leave if you chose that. Until you update, lock it yourself.
+- **Saving and restoring a backup, exporting the history and PSBT files work on the phone.** The buttons
+  did nothing there. **If you thought you saved a backup file from the Android Beta, you did not:** make
+  one after updating, and keep your recovery phrase written down.
+
+### A new look
+
+- Phobia in the Altumptic style: seven calm themes (the older ones are gone) and a new app icon.
+- One colour throughout, the blue of the logo. Every coin icon redrawn in one flat style.
+- The computer and the phone each have their own layout: two columns on a wide window; larger fields and
+  full-width buttons on a phone.
+- Send and Receive say how your request travels (Tor, proxy or directly) and what that lets others see.
+
+### Two factors: a key file (encryption change)
+
+- **Settings → Security → Two-factor** creates a small key file; keep it on a USB stick. Unlocking then
+  needs the password **and** the file. The file's 32 random bytes go into the vault's key derivation
+  (Argon2id's secret value), so a copied vault does not open with the password alone, even offline.
+- **If you lose the file, only your 24 words restore the wallet.** Write them down first.
+- Off by default. Vaults without a key file are unchanged and open as before; the file format is the same.
+- A backup made while it is on needs the key file too. Switching it on or off removes a decoy wallet from
+  the vault; set it up again afterwards. Older versions of the wallet cannot open a vault protected this way.
+
+### Sync between your devices
+
+- **Settings → Backup → Sync** saves contacts, transaction notes, servers and look into one file, and opens
+  it on your other device. No server and no account: the file is encrypted so that only the same wallet can
+  read it, and it contains no keys. Opening it adds what is missing and overwrites no contact or note.
+
+### Faster unlock
+
+- Unlocking is about a fifth faster (about 1.5 s on the test computer, from 1.85 s): the vault is opened
+  while the panic password is checked, not after it. The encryption settings are unchanged.
+
+### A warmer look
+
+- The balance, its chart and the actions sit on one card in your accent colour, on the computer and the phone.
+- Cards have soft depth; forms are centred in a wide window; Receive shows two columns when there is room.
+
+### Your own servers, your own look
+
+- **Test a server before you rely on it.** Settings → Privacy shows whether it answers, how fast, and
+  the latest block it knows. The test goes through the same Tor or proxy as everything else.
+- **Change several servers at once** with one pasted line, and copy yours to use on another device. If any
+  entry is not acceptable (unencrypted, with a password in it, unknown chain), nothing changes.
+- An accent colour of your choice, and on a computer an interface size from 90 to 125 percent.
+- The wallet opens sooner: a much shorter intro, and none at all with animations off.
+- On the phone, the open wallet is hidden from screenshots and the recent-apps preview (you can switch
+  this off).
+
+### Fixed
+
+- NEAR history was empty: the history server changed the shape of its answer.
+- A swap refused by THORChain said "Malformed quote". It now gives the reason, for example that trading
+  for the pair is paused.
+- Cosmos history: the archive server stopped answering searches. The wallet now asks the other servers,
+  which keep only recent transactions, so **older ATOM history may be missing**.
+
 ### Zcash: ready for NU7
 
 - **Zcash sends are now v5 transactions.** Zcash's upgrade NU7 activates at block 3,543,405, and from that

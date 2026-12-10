@@ -225,6 +225,19 @@ public sealed class AccountHistoryClient
     /// raw text as decimals; only an amount too large for a decimal in yocto (~79,000 NEAR and up) goes
     /// through a double, which rounds it far below anything a history row shows.</para>
     /// </summary>
+    /// <summary>A yoctoNEAR figure (number or text, possibly in exponent form) as NEAR; 0 if absent.</summary>
+    private static decimal NearAmount(JsonElement value)
+    {
+        var raw = value.GetRawText().Trim('"');
+        if (decimal.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var yocto) && yocto > 0)
+            return yocto / YoctoPerNear;
+        // Past ~79,000 NEAR the yocto figure no longer fits a decimal: scale it as a double instead
+        // of dropping the row — a rounded figure in history beats a transfer that is not there.
+        return double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var big) && big > 0
+            ? (decimal)(big / 1e24)
+            : 0;
+    }
+
     public static List<ChainTx> ParseNear(string json, string me)
     {
         var list = new List<ChainTx>();
@@ -244,17 +257,19 @@ public sealed class AccountHistoryClient
 
             if (!tx.TryGetProperty("actions", out var actions) || actions.ValueKind != JsonValueKind.Array) continue;
             decimal near = 0;
+            var transfers = false;
             foreach (var action in actions.EnumerateArray())
             {
-                if (Str(action, "action") != "TRANSFER" || !action.TryGetProperty("deposit", out var deposit)) continue;
-                var raw = deposit.GetRawText().Trim('"');
-                if (decimal.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var yocto) && yocto > 0)
-                    near += yocto / YoctoPerNear;
-                // Past ~79,000 NEAR the yocto figure no longer fits a decimal: scale it as a double instead
-                // of dropping the row — a rounded figure in history beats a transfer that is not there.
-                else if (double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var big) && big > 0)
-                    near += (decimal)(big / 1e24);
+                if (Str(action, "action") != "TRANSFER") continue;
+                transfers = true;
+                if (action.TryGetProperty("deposit", out var deposit)) near += NearAmount(deposit);
             }
+
+            // Since late 2026 the server leaves each action's deposit empty and gives only the sum of
+            // the transaction. Without this every row was dropped and the history looked empty.
+            if (near == 0 && transfers && tx.TryGetProperty("actions_agg", out var sum) &&
+                sum.ValueKind == JsonValueKind.Object && sum.TryGetProperty("deposit", out var total))
+                near = NearAmount(total);
 
             if (near <= 0) continue;
 
@@ -286,16 +301,28 @@ public sealed class AccountHistoryClient
     /// <summary>
     /// Recent ATOM movements of an address, newest first: what it sent and what it received. From the
     /// server the user chose for Cosmos if there is one (their choice of who learns the address), else
-    /// the archive node.
+    /// the archive node, and behind it the ordinary servers the balance is read from. Those keep only
+    /// recent transactions; the archive switched its search off (HTTP 403, December 2026), and without a
+    /// fallback an address with transfers showed none at all.
     /// </summary>
     public async Task<IReadOnlyList<ChainTx>> GetCosmosAsync(string address, int limit = HistoryPage.Cosmos, CancellationToken ct = default)
     {
         try
         {
-            var root = (ChainEndpoints.OverrideFor("ATOM") ?? CosmosArchive).TrimEnd('/');
-            var sent = await SearchCosmosAsync(root, $"message.sender='{address}'", limit, ct);
-            await Task.Delay(CosmosArchiveSpacing, ct);
-            var received = await SearchCosmosAsync(root, $"transfer.recipient='{address}'", limit, ct);
+            IReadOnlyList<string> roots = ChainEndpoints.OverrideFor("ATOM") is { } chosen
+                ? [chosen]
+                : [CosmosArchive, .. ChainEndpoints.Known["ATOM"].Select(o => o.BaseUrl)];
+
+            string? sent = null, received = null;
+            foreach (var candidate in roots)
+            {
+                var root = candidate.TrimEnd('/');
+                sent = await SearchCosmosAsync(root, $"message.sender='{address}'", limit, ct);
+                if (sent is null) continue;   // refuses to search: ask the next one
+                await Task.Delay(CosmosArchiveSpacing, ct);
+                received = await SearchCosmosAsync(root, $"transfer.recipient='{address}'", limit, ct);
+                break;
+            }
 
             var rows = new List<ChainTx>();
             if (sent is not null) rows.AddRange(ParseCosmos(sent, address));

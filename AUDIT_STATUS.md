@@ -50,7 +50,7 @@ The scope to send to reviewers is [docs/AUDIT_SCOPE.md](docs/AUDIT_SCOPE.md): wh
 
 ## Contact
 
-Security reports: [GitHub Security Advisories](https://github.com/thefear078/Phobia-Wallet/security/advisories/new)  
+Security reports: [GitHub Security Advisories](https://github.com/Altumptic/Phobia-Wallet/security/advisories/new)  
 Author: [CONTACT.md](CONTACT.md)
 
 ---

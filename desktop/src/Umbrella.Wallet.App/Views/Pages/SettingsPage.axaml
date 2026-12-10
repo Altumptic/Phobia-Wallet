@@ -9,7 +9,7 @@
              x:Class="Umbrella.Wallet.App.Views.Pages.SettingsPage"
              x:DataType="vm:MainViewModel"
              x:CompileBindings="True">
-  <StackPanel Classes="page" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+  <StackPanel Classes="page" Spacing="14" MaxWidth="760">
     <StackPanel Orientation="Horizontal" Spacing="10">
       <TextBlock Classes="serif" FontSize="26" VerticalAlignment="Center" Text="{Binding [settings.title], Source={x:Static app:Loc.Instance}}"/>
       <lottie:Lottie Path="avares://Umbrella.Wallet.App/Assets/stickers/fear-11.json" Width="42" Height="42" RepeatCount="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).LottieRepeat}" VerticalAlignment="Center"/>
@@ -173,9 +173,9 @@
         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <TextBlock Text="{Binding [settings.walletColor], Source={x:Static app:Loc.Instance}}"
                      VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource UmTextDim}"/>
-          <Button Width="24" Height="24" Padding="0" Background="#E08A8A" Command="{Binding SetWalletColorCommand}" CommandParameter="#E08A8A"/>
-          <Button Width="24" Height="24" Padding="0" Background="#E7CA83" Command="{Binding SetWalletColorCommand}" CommandParameter="#E7CA83"/>
-          <Button Width="24" Height="24" Padding="0" Background="#8FCB9B" Command="{Binding SetWalletColorCommand}" CommandParameter="#8FCB9B"/>
+          <Button Width="24" Height="24" Padding="0" Background="{DynamicResource UmDanger}" Command="{Binding SetWalletColorCommand}" CommandParameter="#E08A8A"/>
+          <Button Width="24" Height="24" Padding="0" Background="{DynamicResource UmWarn}" Command="{Binding SetWalletColorCommand}" CommandParameter="#E7CA83"/>
+          <Button Width="24" Height="24" Padding="0" Background="{DynamicResource UmOk}" Command="{Binding SetWalletColorCommand}" CommandParameter="#8FCB9B"/>
           <Button Width="24" Height="24" Padding="0" Background="#6EA8FE" Command="{Binding SetWalletColorCommand}" CommandParameter="#6EA8FE"/>
           <Button Width="24" Height="24" Padding="0" Background="#B99CF0" Command="{Binding SetWalletColorCommand}" CommandParameter="#B99CF0"/>
           <Button Width="24" Height="24" Padding="0" Background="#5AC8B4" Command="{Binding SetWalletColorCommand}" CommandParameter="#5AC8B4"/>
@@ -328,6 +328,33 @@
       </StackPanel>
     </Border>
 
+    <!-- Make it yours: the accent colour, and on a computer the size of everything. -->
+    <Border Classes="card" IsVisible="{Binding IsTabAppearance}">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="eyebrow" Text="{Binding [accent.title], Source={x:Static app:Loc.Instance}}"/>
+        <ComboBox ItemsSource="{Binding AccentOptions}" SelectedValue="{Binding AccentId, Mode=TwoWay}"
+                  SelectedValueBinding="{Binding Id}" Width="260" HorizontalAlignment="Left">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="app:Theming+ThemeOption">
+              <TextBlock Text="{Binding Name}"/>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <StackPanel Spacing="10" IsVisible="{Binding !IsPhone}" Margin="0,8,0,0">
+          <TextBlock Classes="eyebrow" Text="{Binding [scale.title], Source={x:Static app:Loc.Instance}}"/>
+          <ComboBox ItemsSource="{Binding UiScaleOptions}" SelectedValue="{Binding UiScaleChoice, Mode=TwoWay}"
+                    Width="260" HorizontalAlignment="Left"/>
+        </StackPanel>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding IsPhone}" Margin="0,8,0,0">
+          <StackPanel Spacing="3">
+            <TextBlock Text="{Binding [phone.protect], Source={x:Static app:Loc.Instance}}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding [phone.protectHint], Source={x:Static app:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource UmTextDim}" TextWrapping="Wrap"/>
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding ProtectPhoneScreen, Mode=TwoWay}" OnContent="" OffContent=""/>
+        </Grid>
+      </StackPanel>
+    </Border>
+
     <Border Classes="card" IsVisible="{Binding IsTabAppearance}">
       <StackPanel Spacing="10">
         <TextBlock Classes="eyebrow" Text="{Binding [settings.nav], Source={x:Static app:Loc.Instance}}"/>
@@ -337,7 +364,13 @@
              during initialisation and overwrote the saved choice. -->
         <ComboBox ItemsSource="{Binding SidebarPositions}"
                   SelectedValue="{Binding SidebarPosition, Mode=TwoWay}"
-                  Width="260" HorizontalAlignment="Left"/>
+                  Width="260" HorizontalAlignment="Left">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Text="{Binding Converter={x:Static app:SidebarPositionName.Instance}}"/>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
 
       </StackPanel>
     </Border>
@@ -381,7 +414,8 @@
           <ToggleSwitch Grid.Column="1" IsChecked="{Binding StickersEnabled, Mode=TwoWay}" OnContent="" OffContent=""/>
         </Grid>
         <!-- Individual toggles (only meaningful while the master toggle is on). -->
-        <StackPanel IsVisible="{Binding AnimationsEnabled}" Spacing="6" Margin="0,4,0,0">
+        <!-- The crystal effects belonged to the retired themes; the house style has none. -->
+        <StackPanel IsVisible="False" Spacing="6" Margin="0,4,0,0">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="{Binding [settings.floating], Source={x:Static app:Loc.Instance}}" VerticalAlignment="Center" FontSize="13"/>
             <ToggleSwitch Grid.Column="1" IsChecked="{Binding FloatingCrystals, Mode=TwoWay}" OnContent="" OffContent=""/>
@@ -477,6 +511,27 @@
       </StackPanel>
     </Border>
 
+    <!-- Two factors: the password, and a file kept somewhere else. -->
+    <Border Classes="card" IsVisible="{Binding IsTabSecurity}">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="eyebrow" Text="{Binding [kf.title], Source={x:Static app:Loc.Instance}}"/>
+        <TextBlock Foreground="{DynamicResource UmTextDim}" FontSize="12" TextWrapping="Wrap"
+                   Text="{Binding [kf.about], Source={x:Static app:Loc.Instance}}"/>
+        <TextBlock FontWeight="SemiBold" FontSize="13" Text="{Binding KeyFileStateLabel}"/>
+        <TextBlock Foreground="{DynamicResource UmWarn}" FontSize="12" TextWrapping="Wrap"
+                   Text="{Binding [kf.warn], Source={x:Static app:Loc.Instance}}"/>
+        <TextBox Text="{Binding KeyFilePassword}" PasswordChar="●" MaxWidth="360" HorizontalAlignment="Left" MinWidth="260"
+                 Watermark="{Binding [unlock.pw], Source={x:Static app:Loc.Instance}}"/>
+        <WrapPanel>
+          <Button Classes="primary" IsVisible="{Binding !KeyFileEnabled}" IsEnabled="{Binding !IsBusy}" Margin="0,0,8,6"
+                  Content="{Binding [kf.enable], Source={x:Static app:Loc.Instance}}" Command="{Binding EnableKeyFileCommand}"/>
+          <Button Classes="ghost" IsVisible="{Binding KeyFileEnabled}" IsEnabled="{Binding !IsBusy}" Margin="0,0,8,6"
+                  Content="{Binding [kf.disable], Source={x:Static app:Loc.Instance}}" Command="{Binding DisableKeyFileCommand}"/>
+        </WrapPanel>
+        <TextBlock Text="{Binding KeyFileMessage}" Foreground="{Binding KeyFileMessageColor}" FontSize="12" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
     <Border Classes="card" IsVisible="{Binding IsTabSecurity}">
       <StackPanel Spacing="10">
         <TextBlock Classes="eyebrow" Text="{Binding [settings.encryption], Source={x:Static app:Loc.Instance}}"/>
@@ -552,7 +607,7 @@
 
         <Border Background="{DynamicResource UmCardAlt}" CornerRadius="8" Padding="12,10">
           <StackPanel Spacing="4">
-            <TextBlock Classes="eyebrow" Foreground="#E7CA83"
+            <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmWarn}"
                        Text="{Binding [verify.costTitle], Source={x:Static app:Loc.Instance}}"/>
             <TextBlock Foreground="{DynamicResource UmTextDim}" FontSize="11.5" LineHeight="17" TextWrapping="Wrap"
                        Text="{Binding [verify.cost], Source={x:Static app:Loc.Instance}}"/>
@@ -597,8 +652,8 @@
                 Command="{Binding HideXpubsCommand}"/>
 
         <Border IsVisible="{Binding XpubError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                Background="#2A1618" BorderBrush="#7A3034" BorderThickness="1" CornerRadius="8" Padding="12,9">
-          <TextBlock Text="{Binding XpubError}" Foreground="#E09A9A" TextWrapping="Wrap" FontSize="12"/>
+                Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}" BorderThickness="1" CornerRadius="8" Padding="12,9">
+          <TextBlock Text="{Binding XpubError}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>
         </Border>
       </StackPanel>
     </Border>
@@ -629,23 +684,23 @@
           <TextBlock FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding PsbtSummary}"/>
         </StackPanel>
 
-        <Border IsVisible="{Binding HasPsbtWarnings}" Background="#22000000" BorderBrush="#7A6230"
+        <Border IsVisible="{Binding HasPsbtWarnings}" Background="#22000000" BorderBrush="{DynamicResource UmWarnEdge}"
                 BorderThickness="1" CornerRadius="8" Padding="12,9">
           <ItemsControl ItemsSource="{Binding PsbtWarnings}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="x:String">
-                <TextBlock Foreground="#D8C79A" FontSize="11.5" TextWrapping="Wrap" Text="{Binding}"/>
+                <TextBlock Foreground="{DynamicResource UmWarn}" FontSize="11.5" TextWrapping="Wrap" Text="{Binding}"/>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </Border>
 
-        <Border IsVisible="{Binding HasPsbtProblems}" Background="#2A1618" BorderBrush="#7A3034"
+        <Border IsVisible="{Binding HasPsbtProblems}" Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}"
                 BorderThickness="1" CornerRadius="8" Padding="12,9">
           <ItemsControl ItemsSource="{Binding PsbtProblems}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="x:String">
-                <TextBlock Foreground="#E09A9A" FontSize="11.5" TextWrapping="Wrap" Text="{Binding}"/>
+                <TextBlock Foreground="{DynamicResource UmDanger}" FontSize="11.5" TextWrapping="Wrap" Text="{Binding}"/>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -669,8 +724,8 @@
         </StackPanel>
 
         <Border IsVisible="{Binding PsbtError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                Background="#2A1618" BorderBrush="#7A3034" BorderThickness="1" CornerRadius="8" Padding="12,9">
-          <TextBlock Text="{Binding PsbtError}" Foreground="#E09A9A" TextWrapping="Wrap" FontSize="12"/>
+                Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}" BorderThickness="1" CornerRadius="8" Padding="12,9">
+          <TextBlock Text="{Binding PsbtError}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>
         </Border>
       </StackPanel>
     </Border>
@@ -678,9 +733,9 @@
     <!-- Duress password (roadmap P1.1). The wallet can never tell you whether one is
          set — that is the whole point of the storage format — so this offers to set one
          and to remove one, and reports neither state. -->
-    <Border Classes="card" IsVisible="{Binding IsTabSecurity}" BorderBrush="#7A6230">
+    <Border Classes="card" IsVisible="{Binding IsTabSecurity}" BorderBrush="{DynamicResource UmWarnEdge}">
       <StackPanel Spacing="10">
-        <TextBlock Classes="eyebrow" Foreground="#E7CA83"
+        <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmWarn}"
                    Text="{Binding [duress.title], Source={x:Static app:Loc.Instance}}"/>
         <TextBlock Foreground="{DynamicResource UmTextSoft}" FontSize="12" LineHeight="18" TextWrapping="Wrap"
                    Text="{Binding [duress.hint], Source={x:Static app:Loc.Instance}}"/>
@@ -713,9 +768,9 @@
         <!-- The decoy is a real wallet: its phrase is shown once, because a wallet whose
              phrase nobody has is a wallet that cannot be restored. -->
         <StackPanel IsVisible="{Binding HasDuressPhrase}" Spacing="6">
-          <TextBlock Classes="eyebrow" Foreground="#E7CA83"
+          <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmWarn}"
                      Text="{Binding [duress.phraseTitle], Source={x:Static app:Loc.Instance}}"/>
-          <Border Background="{DynamicResource UmBg}" BorderBrush="#7A6230" BorderThickness="1"
+          <Border Background="{DynamicResource UmBg}" BorderBrush="{DynamicResource UmWarnEdge}" BorderThickness="1"
                   CornerRadius="10" Padding="14">
             <TextBlock Classes="mono" FontSize="13" LineHeight="24" TextWrapping="Wrap"
                        Text="{Binding DuressRevealedPhrase}"/>
@@ -730,17 +785,17 @@
         <TextBlock IsVisible="{Binding DuressStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                    Text="{Binding DuressStatus}" Foreground="{DynamicResource UmPos}" FontSize="12" TextWrapping="Wrap"/>
         <Border IsVisible="{Binding DuressError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                Background="#2A1618" BorderBrush="#7A3034" BorderThickness="1" CornerRadius="8" Padding="12,9">
-          <TextBlock Text="{Binding DuressError}" Foreground="#E09A9A" TextWrapping="Wrap" FontSize="12"/>
+                Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}" BorderThickness="1" CornerRadius="8" Padding="12,9">
+          <TextBlock Text="{Binding DuressError}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>
         </Border>
       </StackPanel>
     </Border>
 
     <!-- Panic password (roadmap P1.3). Typed on the unlock screen, it erases this device's
          wallets. Like the duress password, the screen never says whether one is set. -->
-    <Border Classes="card" IsVisible="{Binding IsTabSecurity}" BorderBrush="#7A3034">
+    <Border Classes="card" IsVisible="{Binding IsTabSecurity}" BorderBrush="{DynamicResource UmDangerEdge}">
       <StackPanel Spacing="10">
-        <TextBlock Classes="eyebrow" Foreground="#E09A9A"
+        <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmDanger}"
                    Text="{Binding [panic.title], Source={x:Static app:Loc.Instance}}"/>
         <TextBlock Foreground="{DynamicResource UmTextSoft}" FontSize="12" LineHeight="18" TextWrapping="Wrap"
                    Text="{Binding [panic.hint], Source={x:Static app:Loc.Instance}}"/>
@@ -773,8 +828,8 @@
         <TextBlock IsVisible="{Binding PanicStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                    Text="{Binding PanicStatus}" Foreground="{DynamicResource UmPos}" FontSize="12" TextWrapping="Wrap"/>
         <Border IsVisible="{Binding PanicError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                Background="#2A1618" BorderBrush="#7A3034" BorderThickness="1" CornerRadius="8" Padding="12,9">
-          <TextBlock Text="{Binding PanicError}" Foreground="#E09A9A" TextWrapping="Wrap" FontSize="12"/>
+                Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}" BorderThickness="1" CornerRadius="8" Padding="12,9">
+          <TextBlock Text="{Binding PanicError}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>
         </Border>
       </StackPanel>
     </Border>
@@ -831,7 +886,7 @@
                      Text="{Binding [settings.priv2], Source={x:Static app:Loc.Instance}}"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <Ellipse Width="7" Height="7" Fill="#E7CA83" VerticalAlignment="Center"/>
+          <Ellipse Width="7" Height="7" Fill="{DynamicResource UmWarn}" VerticalAlignment="Center"/>
           <TextBlock FontSize="12" Foreground="{DynamicResource UmTextSoft}" TextWrapping="Wrap" HorizontalAlignment="Left" MaxWidth="600"
                      Text="{Binding [settings.priv3], Source={x:Static app:Loc.Instance}}"/>
         </StackPanel>
@@ -961,13 +1016,13 @@
                 BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,4,0,0">
           <StackPanel Spacing="8">
             <StackPanel Spacing="2">
-              <TextBlock Classes="eyebrow" Foreground="#E7CA83"
+              <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmWarn}"
                          Text="{Binding [xmr.node.sees], Source={x:Static app:Loc.Instance}}"/>
               <TextBlock FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource UmTextSoft}"
                          Text="{Binding [xmr.node.seesBody], Source={x:Static app:Loc.Instance}}"/>
             </StackPanel>
             <StackPanel Spacing="2">
-              <TextBlock Classes="eyebrow" Foreground="#8FCB9B"
+              <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmOk}"
                          Text="{Binding [xmr.node.cannot], Source={x:Static app:Loc.Instance}}"/>
               <TextBlock FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource UmTextSoft}"
                          Text="{Binding [xmr.node.cannotBody], Source={x:Static app:Loc.Instance}}"/>
@@ -1035,6 +1090,29 @@
                   Content="{Binding [endpoint.reset], Source={x:Static app:Loc.Instance}}"
                   Command="{Binding ResetEndpointCommand}"/>
         </Grid>
+
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <Button Classes="ghost" Content="{Binding [srv.test], Source={x:Static app:Loc.Instance}}"
+                  Command="{Binding TestEndpointCommand}" IsEnabled="{Binding !IsTestingEndpoint}"/>
+          <TextBlock Grid.Column="1" Text="{Binding EndpointTestResult}" Foreground="{Binding EndpointTestColor}"
+                     FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- Several servers at once: your own, a friend's, or a set somebody publishes. -->
+        <StackPanel Spacing="8" Margin="0,10,0,0">
+          <TextBlock Classes="eyebrow" Text="{Binding [srv.setTitle], Source={x:Static app:Loc.Instance}}"/>
+          <TextBlock Text="{Binding [srv.setHint], Source={x:Static app:Loc.Instance}}" FontSize="12"
+                     Foreground="{DynamicResource UmTextDim}" TextWrapping="Wrap"/>
+          <TextBox Classes="mono" Text="{Binding ServerSetText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64"
+                   Watermark="{Binding ServerSetExample}"/>
+          <WrapPanel>
+            <Button Classes="ghost" Margin="0,0,8,6" Content="{Binding [srv.setApply], Source={x:Static app:Loc.Instance}}"
+                    Command="{Binding ApplyServerSetCommand}"/>
+            <Button Classes="ghost" Margin="0,0,8,6" Content="{Binding [srv.setCopy], Source={x:Static app:Loc.Instance}}"
+                    Command="{Binding CopyServerSetCommand}"/>
+          </WrapPanel>
+          <TextBlock Text="{Binding ServerSetStatus}" Foreground="{Binding ServerSetColor}" FontSize="12" TextWrapping="Wrap"/>
+        </StackPanel>
       </StackPanel>
     </Border>
 
@@ -1049,11 +1127,11 @@
         <TextBlock Foreground="{DynamicResource UmTextDim}" FontSize="12" TextWrapping="Wrap"
                    Text="{Binding [who.hint], Source={x:Static app:Loc.Instance}}"/>
 
-        <Border Background="#22000000" BorderBrush="#7A6230" BorderThickness="1"
+        <Border Background="#22000000" BorderBrush="{DynamicResource UmWarnEdge}" BorderThickness="1"
                 CornerRadius="8" Padding="12,9">
           <Grid ColumnDefinitions="Auto,*">
             <TextBlock Text="🧅" VerticalAlignment="Top" Margin="0,0,8,0"/>
-            <TextBlock Grid.Column="1" FontSize="11.5" TextWrapping="Wrap" Foreground="#D8C79A"
+            <TextBlock Grid.Column="1" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource UmWarn}"
                        Text="{Binding [who.addressNote], Source={x:Static app:Loc.Instance}}"/>
           </Grid>
         </Border>
@@ -1120,7 +1198,7 @@
         <ComboBox ItemsSource="{Binding IpModeOptions}" SelectedItem="{Binding IpModeChoice}"
                   HorizontalAlignment="Stretch"/>
         <TextBlock IsVisible="{Binding HasIpModeWarning}" Text="{Binding IpModeWarning}" FontSize="12"
-                   Foreground="#E09A9A" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                   Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" Margin="0,4,0,0"/>
 
         <Border Background="#22FFFFFF" Height="1" Margin="0,10,0,4"/>
 
@@ -1163,7 +1241,7 @@
               </TextBox.KeyBindings>
             </TextBox>
             <TextBlock IsVisible="{Binding HasSendPasswordOffError}" Text="{Binding SendPasswordOffError}"
-                       Foreground="#E09A9A" FontSize="12" TextWrapping="Wrap"/>
+                       Foreground="{DynamicResource UmDanger}" FontSize="12" TextWrapping="Wrap"/>
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Classes="danger" Content="{Binding [sec.sendPwOffConfirm], Source={x:Static app:Loc.Instance}}"
                       Command="{Binding ConfirmSendPasswordOffCommand}"/>
@@ -1192,7 +1270,7 @@
         <TextBlock Foreground="{DynamicResource UmTextDim}" FontSize="12" TextWrapping="Wrap"
                    Text="{Binding [explorerKey.hint], Source={x:Static app:Loc.Instance}}"/>
         <Border Background="{DynamicResource UmCardAlt}" CornerRadius="8" Padding="12,10">
-          <TextBlock Foreground="#E7CA83" FontSize="11.5" LineHeight="17" TextWrapping="Wrap"
+          <TextBlock Foreground="{DynamicResource UmWarn}" FontSize="11.5" LineHeight="17" TextWrapping="Wrap"
                      Text="{Binding [explorerKey.cost], Source={x:Static app:Loc.Instance}}"/>
         </Border>
         <TextBlock IsVisible="{Binding HasExplorerKey}" Foreground="{DynamicResource UmPos}" FontSize="12"
@@ -1208,8 +1286,8 @@
         <TextBlock IsVisible="{Binding ExplorerKeyStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                    Text="{Binding ExplorerKeyStatus}" Foreground="{DynamicResource UmPos}" FontSize="12" TextWrapping="Wrap"/>
         <Border IsVisible="{Binding ExplorerKeyError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                Background="#2A1618" BorderBrush="#7A3034" BorderThickness="1" CornerRadius="8" Padding="12,9">
-          <TextBlock Text="{Binding ExplorerKeyError}" Foreground="#E09A9A" TextWrapping="Wrap" FontSize="12"/>
+                Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}" BorderThickness="1" CornerRadius="8" Padding="12,9">
+          <TextBlock Text="{Binding ExplorerKeyError}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>
         </Border>
       </StackPanel>
     </Border>
@@ -1235,11 +1313,10 @@
       <StackPanel Spacing="12">
         <TextBlock Classes="eyebrow" Text="{Binding [about.title], Source={x:Static app:Loc.Instance}}"/>
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-          <Image Source="{Binding FearMark}" Width="44" Height="44" VerticalAlignment="Center"/>
+          <controls:AltumpticMark Width="44" Height="44" VerticalAlignment="Center"/>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
             <TextBlock Text="{Binding AboutProductLine}" FontWeight="SemiBold" FontSize="15"/>
-            <TextBlock Text="{Binding AboutPublisherLine}" Foreground="{DynamicResource UmGold}"
-                       FontSize="13" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding AboutPublisherLine}" FontSize="13" FontWeight="SemiBold"/>
             <TextBlock Text="{Binding CopyrightLine}" Foreground="{DynamicResource UmTextMuted}" FontSize="11"/>
           </StackPanel>
         </Grid>
@@ -1294,16 +1371,32 @@
       </StackPanel>
     </Border>
 
+    <!-- Another device of yours: what the 24 words do not bring along. -->
+    <Border Classes="card" IsVisible="{Binding IsTabBackup}">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="eyebrow" Text="{Binding [sync.title], Source={x:Static app:Loc.Instance}}"/>
+        <TextBlock Foreground="{DynamicResource UmTextDim}" FontSize="12" TextWrapping="Wrap"
+                   Text="{Binding [sync.about], Source={x:Static app:Loc.Instance}}"/>
+        <WrapPanel>
+          <Button Classes="primary" Margin="0,0,8,6" Content="{Binding [sync.export], Source={x:Static app:Loc.Instance}}"
+                  Command="{Binding ExportSyncCommand}"/>
+          <Button Classes="ghost" Margin="0,0,8,6" Content="{Binding [sync.import], Source={x:Static app:Loc.Instance}}"
+                  Command="{Binding ImportSyncCommand}"/>
+        </WrapPanel>
+        <TextBlock Text="{Binding SyncMessage}" Foreground="{Binding SyncMessageColor}" FontSize="12" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
     <!-- Backup file: a copy of the still-encrypted vault, never the plain seed. -->
     <Border Classes="card" IsVisible="{Binding IsTabBackup}" BorderBrush="{DynamicResource UmAccent}">
       <StackPanel Spacing="10">
         <TextBlock Classes="eyebrow" Text="{Binding [settings.backupFile], Source={x:Static app:Loc.Instance}}"/>
         <TextBlock Foreground="{DynamicResource UmTextDim}" FontSize="12" TextWrapping="Wrap"
                    Text="{Binding [settings.backupHint], Source={x:Static app:Loc.Instance}}"/>
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <Button Classes="primary" Content="{Binding [settings.saveBackup], Source={x:Static app:Loc.Instance}}" Command="{Binding ExportBackupCommand}"/>
-          <Button Classes="ghost" Content="{Binding [settings.restoreBackup], Source={x:Static app:Loc.Instance}}" Command="{Binding RestoreBackupCommand}"/>
-        </StackPanel>
+        <WrapPanel>
+          <Button Classes="primary" Margin="0,0,10,6" Content="{Binding [settings.saveBackup], Source={x:Static app:Loc.Instance}}" Command="{Binding ExportBackupCommand}"/>
+          <Button Classes="ghost" Margin="0,0,0,6" Content="{Binding [settings.restoreBackup], Source={x:Static app:Loc.Instance}}" Command="{Binding RestoreBackupCommand}"/>
+        </WrapPanel>
 
         <!-- Verify a backup actually decrypts with its password — without revealing the seed. -->
         <TextBlock Classes="eyebrow" Margin="0,6,0,0"
@@ -1319,8 +1412,8 @@
         <TextBlock IsVisible="{Binding BackupStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                    Text="{Binding BackupStatus}" Foreground="{DynamicResource UmPos}" FontSize="12" TextWrapping="Wrap"/>
         <Border IsVisible="{Binding BackupError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                Background="#2A1618" BorderBrush="#7A3034" BorderThickness="1" CornerRadius="8" Padding="12,9">
-          <TextBlock Text="{Binding BackupError}" Foreground="#E09A9A" TextWrapping="Wrap" FontSize="12"/>
+                Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}" BorderThickness="1" CornerRadius="8" Padding="12,9">
+          <TextBlock Text="{Binding BackupError}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>
         </Border>
         <TextBlock Foreground="{DynamicResource UmTextMuted}" FontSize="11" TextWrapping="Wrap"
                    Text="{Binding [settings.restoreNote], Source={x:Static app:Loc.Instance}}"/>
@@ -1348,11 +1441,11 @@
           <!-- Tap the phrase box to copy it (same as the create screen). -->
           <Button Command="{Binding CopySettingsPhraseCommand}" Cursor="Hand"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16"
-                  Background="{DynamicResource UmBg}" BorderBrush="#7A6230" BorderThickness="1" CornerRadius="10">
+                  Background="{DynamicResource UmBg}" BorderBrush="{DynamicResource UmWarnEdge}" BorderThickness="1" CornerRadius="10">
             <Button.Styles>
               <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="Background" Value="{DynamicResource UmBg}"/>
-                <Setter Property="BorderBrush" Value="#9A7E3E"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource UmWarnEdge}"/>
               </Style>
             </Button.Styles>
             <TextBlock Classes="mono" FontSize="14" LineHeight="26" TextWrapping="Wrap"
@@ -1389,13 +1482,13 @@
                 IsEnabled="{Binding !IsBusy}" Command="{Binding RevealMoneroKeysCommand}"/>
 
         <Border IsVisible="{Binding IsMoneroKeysVisible}" Background="{DynamicResource UmBg}"
-                BorderBrush="#7A6230" BorderThickness="1" CornerRadius="10" Padding="16">
+                BorderBrush="{DynamicResource UmWarnEdge}" BorderThickness="1" CornerRadius="10" Padding="16">
           <StackPanel Spacing="10">
-            <TextBlock Classes="eyebrow" Foreground="#E7CA83" Text="{Binding [settings.primaryAddress], Source={x:Static app:Loc.Instance}}"/>
+            <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmWarn}" Text="{Binding [settings.primaryAddress], Source={x:Static app:Loc.Instance}}"/>
             <TextBlock Classes="mono" FontSize="11.5" TextWrapping="Wrap" Text="{Binding MoneroAddress}"/>
-            <TextBlock Classes="eyebrow" Foreground="#E7CA83" Text="{Binding [settings.spendKey], Source={x:Static app:Loc.Instance}}"/>
+            <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmWarn}" Text="{Binding [settings.spendKey], Source={x:Static app:Loc.Instance}}"/>
             <TextBlock Classes="mono" FontSize="11.5" TextWrapping="Wrap" Text="{Binding MoneroSpendKey}"/>
-            <TextBlock Classes="eyebrow" Foreground="#E7CA83" Text="{Binding [settings.viewKey], Source={x:Static app:Loc.Instance}}"/>
+            <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmWarn}" Text="{Binding [settings.viewKey], Source={x:Static app:Loc.Instance}}"/>
             <TextBlock Classes="mono" FontSize="11.5" TextWrapping="Wrap" Text="{Binding MoneroViewKey}"/>
             <Button Classes="ghost" Content="{Binding [settings.hideKeys], Source={x:Static app:Loc.Instance}}" HorizontalAlignment="Left"
                     Command="{Binding HideMoneroKeysCommand}"/>
@@ -1405,9 +1498,9 @@
     </Border>
 
     <!-- Reversible-ish maintenance (keeps the vault + funds) before the irreversible wipe. -->
-    <Border Classes="card" BorderBrush="#7A6230" IsVisible="{Binding IsTabDanger}">
+    <Border Classes="card" BorderBrush="{DynamicResource UmWarnEdge}" IsVisible="{Binding IsTabDanger}">
       <StackPanel Spacing="12">
-        <TextBlock Classes="eyebrow" Foreground="#E7CA83" Text="{Binding [settings.maintenance], Source={x:Static app:Loc.Instance}}"/>
+        <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmWarn}" Text="{Binding [settings.maintenance], Source={x:Static app:Loc.Instance}}"/>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <StackPanel VerticalAlignment="Center" Spacing="2">
             <TextBlock Text="{Binding [settings.clearHistory], Source={x:Static app:Loc.Instance}}" FontWeight="SemiBold"/>
@@ -1428,21 +1521,21 @@
       </StackPanel>
     </Border>
 
-    <Border Classes="card" BorderBrush="#7A3034" IsVisible="{Binding IsTabDanger}">
+    <Border Classes="card" BorderBrush="{DynamicResource UmDangerEdge}" IsVisible="{Binding IsTabDanger}">
       <StackPanel Spacing="10">
-        <TextBlock Classes="eyebrow" Foreground="#E09A9A" Text="{Binding [settings.dangerZone], Source={x:Static app:Loc.Instance}}"/>
+        <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmDanger}" Text="{Binding [settings.dangerZone], Source={x:Static app:Loc.Instance}}"/>
         <TextBlock Foreground="{DynamicResource UmTextDim}" FontSize="12" TextWrapping="Wrap"
                    Text="{Binding [settings.dangerHint], Source={x:Static app:Loc.Instance}}"/>
-        <Border Background="#2A1618" BorderBrush="#7A3034" BorderThickness="1" CornerRadius="8" Padding="14,11">
+        <Border Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}" BorderThickness="1" CornerRadius="8" Padding="14,11">
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="7">
-            <Ellipse Grid.Row="0" Width="7" Height="7" Fill="#E09A9A" VerticalAlignment="Top" Margin="0,5,9,0"/>
-            <TextBlock Grid.Row="0" Grid.Column="1" FontSize="12" Foreground="#E7C4C4" TextWrapping="Wrap"
+            <Ellipse Grid.Row="0" Width="7" Height="7" Fill="{DynamicResource UmDanger}" VerticalAlignment="Top" Margin="0,5,9,0"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" FontSize="12" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap"
                        Text="{Binding [settings.danger1], Source={x:Static app:Loc.Instance}}"/>
-            <Ellipse Grid.Row="1" Width="7" Height="7" Fill="#E09A9A" VerticalAlignment="Top" Margin="0,5,9,0"/>
-            <TextBlock Grid.Row="1" Grid.Column="1" FontSize="12" Foreground="#E7C4C4" TextWrapping="Wrap"
+            <Ellipse Grid.Row="1" Width="7" Height="7" Fill="{DynamicResource UmDanger}" VerticalAlignment="Top" Margin="0,5,9,0"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" FontSize="12" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap"
                        Text="{Binding [settings.danger2], Source={x:Static app:Loc.Instance}}"/>
-            <Ellipse Grid.Row="2" Width="7" Height="7" Fill="#E09A9A" VerticalAlignment="Top" Margin="0,5,9,0"/>
-            <TextBlock Grid.Row="2" Grid.Column="1" FontSize="12" Foreground="#E7C4C4" TextWrapping="Wrap"
+            <Ellipse Grid.Row="2" Width="7" Height="7" Fill="{DynamicResource UmDanger}" VerticalAlignment="Top" Margin="0,5,9,0"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" FontSize="12" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap"
                        Text="{Binding [settings.danger3], Source={x:Static app:Loc.Instance}}"/>
           </Grid>
         </Border>
@@ -1453,9 +1546,9 @@
           <Button Classes="danger" Content="{Binding [settings.deleteVault], Source={x:Static app:Loc.Instance}}" Command="{Binding DeleteVaultCommand}"/>
           <Button Classes="ghost" Content="{Binding [settings.lockNow], Source={x:Static app:Loc.Instance}}" Command="{Binding LockCommand}"/>
         </StackPanel>
-        <Border IsVisible="{Binding HasFormError}" Background="#2A1618" BorderBrush="#7A3034"
+        <Border IsVisible="{Binding HasFormError}" Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}"
                 BorderThickness="1" CornerRadius="6" Padding="12,9">
-          <TextBlock Text="{Binding FormError}" Foreground="#E09A9A" TextWrapping="Wrap" FontSize="12"/>
+          <TextBlock Text="{Binding FormError}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>
         </Border>
       </StackPanel>
     </Border>

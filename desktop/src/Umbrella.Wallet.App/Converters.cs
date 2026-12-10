@@ -31,7 +31,7 @@ public sealed class ToastBorderConverter : IValueConverter
 }
 
 /// <summary>
-/// Turns a change-colour hex string (e.g. "#8FCB9B") into a faint translucent fill, so a % change can
+/// Turns a change-colour hex string (e.g. Theming.OkHex) into a faint translucent fill, so a % change can
 /// sit in a tinted pill badge — green wash when up, red wash when down — the way the reference apps
 /// show it. One converter serves every change indicator, since they all expose the colour as a string.
 /// </summary>
@@ -162,7 +162,7 @@ public sealed class CoinLogoConverter : IValueConverter
 }
 
 /// <summary>
-/// A brush from a theme resource key ("UmAccentBright") or a literal colour ("#E58A8A"); with the
+/// A brush from a theme resource key ("UmAccentBright") or a literal colour (Theming.DangerHex); with the
 /// parameter "wash", the same colour faint, for an icon's disc. Lets data pick a THEMED colour.
 /// </summary>
 public sealed class ThemeBrushConverter : IValueConverter
@@ -220,5 +220,17 @@ public sealed class ChartLinePointConverter : IValueConverter
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>Where the navigation sits, in the user's language. The stored value stays "Left", "Top"…</summary>
+public sealed class SidebarPositionName : Avalonia.Data.Converters.IValueConverter
+{
+    public static readonly SidebarPositionName Instance = new();
+
+    public object? Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) =>
+        value is string position ? Loc.Instance["nav.pos." + position] : value;
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) =>
         throw new NotSupportedException();
 }

@@ -15,6 +15,37 @@
        screen of its own, a bottom bar with the crystal in the middle, and sheets that rise from below. -->
 
   <UserControl.Styles>
+    <!-- Phone sizes for the pages shared with the desktop: wider targets, full-width actions, less
+         padding, text a finger and an arm's length can use. -->
+    <Style Selector="Border.card">
+      <Setter Property="Padding" Value="16"/>
+      <Setter Property="CornerRadius" Value="18"/>
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="MinHeight" Value="52"/>
+    </Style>
+    <Style Selector="Button.ghost">
+      <Setter Property="MinHeight" Value="48"/>
+    </Style>
+    <Style Selector="Button.chip">
+      <Setter Property="MinHeight" Value="38"/>
+      <Setter Property="Padding" Value="14,8"/>
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="MinHeight" Value="44"/>
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="MinHeight" Value="52"/>
+      <Setter Property="FontSize" Value="15"/>
+    </Style>
+    <Style Selector="TextBox.bare">
+      <Setter Property="MinHeight" Value="0"/>
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="MinHeight" Value="52"/>
+    </Style>
     <!-- A card: blue-tinted surface, hairline edge, large radius. -->
     <Style Selector="Border.mcard">
       <Setter Property="CornerRadius" Value="22"/>
@@ -27,6 +58,7 @@
         </LinearGradientBrush>
       </Setter>
       <Setter Property="Padding" Value="16"/>
+      <Setter Property="BoxShadow" Value="{DynamicResource UmPanelShadow}"/>
     </Style>
 
     <!-- Square icon buttons in the header. -->
@@ -225,54 +257,39 @@
               </Button>
             </Grid>
 
-            <!-- Total balance, with the crystal standing in its own light. -->
-            <Border Classes="mcard" Padding="0" ClipToBounds="True" Height="236">
+            <!-- Total balance. -->
+            <Border Classes="balance" Padding="0" ClipToBounds="True" MinHeight="150">
               <Panel>
-                <Ellipse Width="240" Height="240" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-58,0">
-                  <Ellipse.Fill>
-                    <RadialGradientBrush>
-                      <GradientStop Color="{DynamicResource UmGlowSoft}" Offset="0"/>
-                      <GradientStop Color="{DynamicResource UmGlowClear}" Offset="1"/>
-                    </RadialGradientBrush>
-                  </Ellipse.Fill>
-                </Ellipse>
-                <!-- Ripples under the crystal. -->
-                <Ellipse Width="120" Height="26" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,30"
-                         Stroke="{DynamicResource UmAccentBright}" StrokeThickness="1.2" Opacity="0.45"/>
-                <Ellipse Width="160" Height="36" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-6,24"
-                         Stroke="{DynamicResource UmAccentBright}" StrokeThickness="1" Opacity="0.22"/>
-                <Ellipse Width="80" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,34,36"
-                         Fill="{DynamicResource UmAccentBright}" Opacity="0.25"/>
-                <controls:CrystalGem Width="132" Height="168" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,8,0"/>
-
                 <StackPanel Margin="18,20,18,16" Spacing="6" HorizontalAlignment="Left">
                   <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="{Binding [common.total], Source={x:Static app:Loc.Instance}}" FontSize="12.5"
-                               LetterSpacing="1.2" Foreground="{DynamicResource UmTextDim}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding [common.total], Source={x:Static app:Loc.Instance}}" FontSize="12.5" Classes="soft"
+                               LetterSpacing="1.2" VerticalAlignment="Center"/>
                     <Button Classes="mlink" Padding="2" Command="{Binding ToggleBalanceHiddenCommand}" VerticalAlignment="Center"
                             AutomationProperties.Name="{Binding HideBalanceLabel}">
                       <Path Data="M2 12 C4.5 7 8 5 12 5 C16 5 19.5 7 22 12 C19.5 17 16 19 12 19 C8 19 4.5 17 2 12 Z M12 9.5 C13.4 9.5 14.5 10.6 14.5 12 C14.5 13.4 13.4 14.5 12 14.5 C10.6 14.5 9.5 13.4 9.5 12 C9.5 10.6 10.6 9.5 12 9.5 Z"
-                            Stroke="{DynamicResource UmTextDim}" StrokeThickness="1.6" Width="17" Height="17" Stretch="Uniform"/>
+                            Stroke="#FFFFFF" StrokeThickness="1.6" Width="17" Height="17" Stretch="Uniform"/>
                     </Button>
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                     <TextBlock Text="{Binding CurrencySymbol}" FontSize="34" FontWeight="Medium" VerticalAlignment="Bottom" Margin="0,0,4,6"/>
                     <TextBlock Text="{Binding BalanceDisplayMain}" FontSize="58" FontWeight="SemiBold" VerticalAlignment="Bottom" LineHeight="62"/>
-                    <TextBlock Text="{Binding BalanceDisplayCents}" FontSize="30" Foreground="{DynamicResource UmTextDim}"
+                    <TextBlock Text="{Binding BalanceDisplayCents}" FontSize="30" Classes="soft"
                                VerticalAlignment="Bottom" Margin="1,0,0,7"/>
                   </StackPanel>
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBlock Text="{Binding PortfolioChangePercent}" Foreground="{Binding PortfolioChangeColor}" FontSize="15"/>
-                    <TextBlock Text="{Binding Change24hDelta}" Foreground="{Binding PortfolioChangeColor}" FontSize="15"/>
-                  </StackPanel>
+                  <Border Classes="change">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                      <TextBlock Text="{Binding PortfolioChangePercent}" Foreground="{Binding PortfolioChangeColor}" FontSize="14" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Change24hDelta}" Foreground="{Binding PortfolioChangeColor}" FontSize="14"/>
+                    </StackPanel>
+                  </Border>
                   <Button Margin="0,8,0,0" Padding="12,8" CornerRadius="999" HorizontalAlignment="Left"
-                          Background="{DynamicResource UmBgAlt}" BorderBrush="{DynamicResource UmBorder2}" BorderThickness="1"
+                          Background="#24FFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1"
                           IsVisible="{Binding HasUnreadActivity}" Command="{Binding QuickActionCommand}" CommandParameter="Activity">
                     <StackPanel Orientation="Horizontal" Spacing="9">
-                      <Path Data="M12 3 L19 6 V11 C19 15.5 16 18.8 12 20.5 C8 18.8 5 15.5 5 11 V6 Z" Fill="{DynamicResource UmAccentBright}"
+                      <Path Data="M12 3 L19 6 V11 C19 15.5 16 18.8 12 20.5 C8 18.8 5 15.5 5 11 V6 Z" Fill="#FFFFFF"
                             Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"/>
                       <TextBlock Text="{Binding UnreadActivityLabel}" FontSize="13" VerticalAlignment="Center"/>
-                      <Path Data="M9 6 L15 12 L9 18" Stroke="{DynamicResource UmAccentBright}" StrokeThickness="1.8"
+                      <Path Data="M9 6 L15 12 L9 18" Stroke="#FFFFFF" StrokeThickness="1.8"
                             StrokeLineCap="Round" StrokeJoin="Round" Width="10" Height="10" Stretch="Uniform" VerticalAlignment="Center"/>
                     </StackPanel>
                   </Button>
@@ -281,7 +298,8 @@
             </Border>
 
             <!-- Portfolio: what the coins held now were worth across the window, under the finger. -->
-            <Border Classes="mcard">
+            <!-- The chart takes its room once there is something to draw. -->
+            <Border Classes="mcard" IsVisible="{Binding HasPortfolioSeries}">
               <Grid RowDefinitions="Auto,Auto,Auto">
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Text="{Binding [mobile.portfolio], Source={x:Static app:Loc.Instance}}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>

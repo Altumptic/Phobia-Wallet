@@ -119,6 +119,22 @@ public sealed class UiSettings
     /// <summary>Lock the vault immediately whenever the window is minimized, so a shoulder-surfer or
     /// screen-share never catches an unlocked wallet left in the background.</summary>
     public bool LockOnMinimize { get; set; } = false;
+
+    /// <summary>Whether unlocking also takes a key file. Only what the screens ask for: the vault itself
+    /// cannot be opened without the file either way.</summary>
+    public bool KeyFileRequired { get; set; }
+
+    /// <summary>Where the key file was last found, so a plugged-in USB stick is enough. Computer only.</summary>
+    public string KeyFilePath { get; set; } = string.Empty;
+
+    /// <summary>The accent colour (<see cref="Theming.AccentIds"/>).</summary>
+    public string Accent { get; set; } = Theming.DefaultAccent;
+
+    /// <summary>Size of the desktop interface, 90 to 125 percent.</summary>
+    public int UiScalePercent { get; set; } = 100;
+
+    /// <summary>Phone: keep the open wallet out of screenshots and the recent-apps preview.</summary>
+    public bool ProtectPhoneScreen { get; set; } = true;
     /// <summary>Start every unlock with balances hidden (••••), so amounts aren't shown until you
     /// choose to reveal them — good for use in public.</summary>
     public bool HideBalancesDefault { get; set; } = false;
@@ -187,8 +203,7 @@ public sealed class UiSettings
                 {
                     Language = DefaultLanguage(),
                     BrandVersion = CurrentBrandVersion,
-                    // The phone app is designed in Ice; the desktop keeps Phobia's violet.
-                    Theme = OperatingSystem.IsAndroid() ? "ice" : Theming.DefaultTheme,
+                    Theme = Theming.DefaultTheme,
                 };
             var settings = JsonSerializer.Deserialize<UiSettings>(File.ReadAllText(Path)) ?? new UiSettings();
             var changed = MoveToPhobia(settings);
@@ -223,13 +238,16 @@ public sealed class UiSettings
         // The floating crystals read as stray pixels on the page, not as decoration (version 3): off
         // once for everybody, still one switch away in Settings → Appearance.
         if (settings.BrandVersion < 3) settings.FloatingCrystals = false;
+        // Version 4: the older colour themes were retired for the Altumptic set. A saved theme that no
+        // longer exists falls back to the default when the settings are read.
+        if (!Theming.IsKnown(settings.Theme)) settings.Theme = Theming.DefaultTheme;
         settings.BrandVersion = CurrentBrandVersion;
         return true;
     }
 
-    /// <summary>1 = the first Phobia build (blue); 2 = Phobia's violet, clean look; 3 = the beta
-    /// (floating crystals off).</summary>
-    public const int CurrentBrandVersion = 3;
+    /// <summary>1 = the first Phobia build; 2 = its clean look; 3 = floating crystals off; 4 = the
+    /// Altumptic themes.</summary>
+    public const int CurrentBrandVersion = 4;
 
     /// <summary>The OS UI language if Phobia ships a translation for it, otherwise English.</summary>
     // A fresh install always starts in English; the user can switch language in Settings, and that
@@ -256,6 +274,7 @@ public sealed class UiSettings
     public static UiSettings LoadAndApply()
     {
         var settings = Load();
+        Theming.SetAccent(settings.Accent);
         if (Theming.IsKnown(settings.Theme)) Theming.Apply(settings.Theme);
         else Theming.ApplyDefaults();
         Loc.Instance.CurrentCode = settings.Language;

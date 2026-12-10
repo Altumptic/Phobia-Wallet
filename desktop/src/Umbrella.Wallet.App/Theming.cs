@@ -7,40 +7,30 @@ using Avalonia.Media;
 namespace Umbrella.Wallet.App;
 
 /// <summary>
-/// Runtime colour themes.
+/// Runtime colour themes, all in one house style (Altumptic): flat surfaces, hairline edges, near-black
+/// or ivory type and a single accent. A theme changes the paper and the ink, never the accent or the design.
 ///
-/// Every themed surface binds a DynamicResource key, so swapping the palette repaints the whole
-/// window without a restart. The QR code's white plate is deliberately NOT themed — a QR needs
-/// dark-on-light contrast to scan, and tinting it would quietly break receiving.
+/// Every themed surface binds a DynamicResource key, so swapping the palette repaints the whole window
+/// without a restart. The QR code's white plate is deliberately NOT themed — a QR needs dark-on-light
+/// contrast to scan.
 /// </summary>
 public static class Theming
 {
     public sealed record ThemeOption(string Id, string Name);
 
-    /// <summary>
-    /// Every theme is meant to be its OWN place, not the same app with the accent swapped. Each one
-    /// therefore sets its own base hue (warm charcoal, abyssal indigo, phosphor black…) and its own
-    /// "positive" green rather than sharing one generic mint — brand themes use the real up-colour
-    /// their exchange uses, so a Binance user sees Binance's green.
-    /// </summary>
     public static IReadOnlyList<ThemeOption> Themes { get; } =
     [
-        new("phobia", "Phobia · midnight violet"),
-        new("umbrella", "Honey gold · light on black"),
-        new("navy", "Navy · the classic blue"),
-        new("ice", "Ice · Phobia blue"),
-        new("purple", "The fear · monochrome noir"),
-        new("signal", "Ember · crimson editorial"),
-        new("black", "Void · electric OLED"),
-        new("sunset", "Sunset · dusk gradient"),
-        new("nord", "Nord · arctic frost"),
-        new("dracula", "Dracula · midnight dev"),
-        new("ethereum", "Ethereum · periwinkle"),
-        new("solana", "Solana · neon gradient"),
-        new("uniswap", "Uniswap · hot pink"),
-        new("binance", "Binance · gold"),
-        new("telegram", "Telegram · sky"),
+        new("altumptic", "Paper"),
+        new("snow", "Snow"),
+        new("sand", "Sand"),
+        new("sage", "Sage"),
+        new("altumptic-dark", "Ink"),
+        new("graphite", "Graphite"),
+        new("midnight", "Midnight"),
     ];
+
+    /// <summary>The theme a fresh install opens in. A saved theme that no longer exists falls back to it.</summary>
+    public const string DefaultTheme = "altumptic";
 
     /// <summary>Order matters only for readability; every theme must define every key.</summary>
     private static readonly string[] Keys =
@@ -52,252 +42,135 @@ public static class Theming
         "UmInverse", "UmInverseHover", "UmInverseText",
     ];
 
+    // ---- The one accent -------------------------------------------------------------------------------
+    //
+    // One accent at a time, and nothing else competes with it: themes change the paper and the ink, and
+    // the maker's mark is drawn in ink. The default is the blue of the wallet's own logo; the user may
+    // pick another. Order: accent, accent (bright), hover, selected fill, faint fill.
+    private static readonly string[] AccentOnLight = ["#2457C5", "#2457C5", "#1C479F", "#DCE6FA", "#E4ECFB"];
+    private static readonly string[] AccentOnDark = ["#8DB2F5", "#8DB2F5", "#A9C5F8", "#22324F", "#1B2638"];
+
+    public const string DefaultAccent = "blue";
+
+    private static readonly Dictionary<string, (string[] Light, string[] Dark)> Accents = new()
+    {
+        [DefaultAccent] = (AccentOnLight, AccentOnDark),
+        ["teal"] = (["#0E636C", "#0E636C", "#0A4D54", "#D0E8EB", "#DDEFF1"], ["#6FCFD9", "#6FCFD9", "#93DCE4", "#143A3F", "#112D31"]),
+        ["violet"] = (["#5B45C9", "#5B45C9", "#47359F", "#E4DFF8", "#EBE7FA"], ["#B3A4FF", "#B3A4FF", "#C8BEFF", "#2E275C", "#231E47"]),
+        ["rose"] = (["#9E2A55", "#9E2A55", "#7E2144", "#F5DCE5", "#F8E6EC"], ["#F29BB8", "#F29BB8", "#F6B6CB", "#4A1F30", "#381826"]),
+        ["graphite"] = (["#33363E", "#33363E", "#1F2127", "#DFE0E4", "#E8E9EC"], ["#D6D9DF", "#D6D9DF", "#EEF0F3", "#383B43", "#2A2D33"]),
+    };
+
+    public static IReadOnlyList<string> AccentIds { get; } = [DefaultAccent, "teal", "violet", "rose", "graphite"];
+
+    public static string CurrentAccent { get; private set; } = DefaultAccent;
+
+    /// <summary>The five colours of an accent, for the light or the dark themes.</summary>
+    public static IReadOnlyList<string> AccentColours(string accent, bool light) =>
+        Accents.TryGetValue(accent, out var set) ? (light ? set.Light : set.Dark) : (light ? AccentOnLight : AccentOnDark);
+
+    /// <summary>The two ends of the balance card for an accent: the accent deepening on a light theme, its
+    /// dark fill on a dark one. Both are dark enough for white text.</summary>
+    public static (string From, string To) HeroColours(string accent, bool light)
+    {
+        var set = AccentColours(accent, light);
+        return light ? (set[0], set[2]) : (set[3], set[4]);
+    }
+
+    /// <summary>Switches the accent and repaints. An unknown name means the default.</summary>
+    public static void SetAccent(string? accent)
+    {
+        CurrentAccent = accent is not null && Accents.ContainsKey(accent) ? accent : DefaultAccent;
+        Apply(Current);
+    }
+
+    // Every text colour is at least 4.5:1 on both the page and a card (checked by ThemingTests).
+    // bg        bgAlt      card       input      cardAlt    hover      bd         bd2        bd3        accent     accentBr   accentHv   accentSel  accentDim  text       textSoft   textDim    textMut    pos        inverse    inverseHv  inverseTx
     private static readonly Dictionary<string, string[]> Palettes = new()
     {
-        // Phobia — the signature look, and the default. Bold and quiet: a near-black page with a breath of
-        // violet in it, dark charcoal cards on hairline edges, one violet accent taken from the crystal's
-        // deep facets (white labels on it, 6.3:1), the crystal's own blue kept for the logos. Everything
-        // else is left out on purpose.
-        // bg        bgAlt      card       input      cardAlt    hover      bd         bd2        bd3        accent     accentBr   accentHv   accentSel  accentDim  text       textSoft   textDim    textMut    pos        inverse    inverseHv  inverseTx
-        ["phobia"] =
+        // Paper — the house itself: warm paper and near-black ink.
+        ["altumptic"] =
         [
-            "#0A0A10", "#0D0D14", "#14141C", "#101018", "#1A1A24", "#20202C",
-            "#22222E", "#2C2C3A", "#3A3A4C",
-            "#5B3FE8", "#5B3FE8", "#7A63F5", "#231A55", "#1C1640",
-            "#F4F4F8", "#C9C9D6", "#8C8CA0", "#6C6C82", "#3DDC97",
-            "#F4F4F8", "#FFFFFF", "#0A0A10",
+            "#ECEAE4", "#E4E1D9", "#FBF9F5", "#F4F2EC", "#EFECE5", "#E6E2D9",
+            "#DDD9CF", "#CDC8BC", "#B5AFA2",
+            .. AccentOnLight,
+            "#141413", "#33322E", "#52504A", "#66645C", "#1D7347",
+            "#141413", "#000000", "#F4F2EC",
         ],
-        // Honey gold — Umbrella's signature look and its default, kept under its old id: gold light on black. Near-neutral blacks with
-        // only a breath of warmth, so the gold reads as light on the surface rather than a tint over it;
-        // cards a step up from the page with hairline borders; clean white type; gains in a clear green
-        // that sits beside gold without competing. Accent buttons take dark labels.
-        // bg        bgAlt      card       input      cardAlt    hover      bd         bd2        bd3        accent     accentBr   accentHv   accentSel  accentDim  text       textSoft   textDim    textMut    pos        inverse    inverseHv  inverseTx
-        ["umbrella"] =
+        // Snow — clean white.
+        ["snow"] =
         [
-            "#070707", "#0A0A0A", "#101010", "#0C0C0C", "#161615", "#1D1C19",
-            "#1F1E1B", "#2A2825", "#3B3830",
-            "#E9B22E", "#F7C531", "#FFD75A", "#3A2C0A", "#2C220A",
-            "#F7F7F5", "#DAD7D0", "#A7A299", "#85807A", "#37D67A",
-            "#F7F7F5", "#FFFFFF", "#070707",
+            "#F5F6F8", "#ECEEF2", "#FFFFFF", "#F7F8FA", "#F0F2F5", "#E8EBF0",
+            "#E2E5EB", "#D2D7DF", "#B6BDC9",
+            .. AccentOnLight,
+            "#10131A", "#2C323D", "#4A515E", "#5E6573", "#137A4B",
+            "#10131A", "#000000", "#F5F6F8",
         ],
-        // Navy — the original signature: deep navy/graphite base (never pure black), matte glass cards,
-        // cool-white text and the cyan→blue→violet accent. Kept for everyone who chose it.
-        // Ice — the Android design: deep navy pages, blue-tinted cards on hairline edges, one bright
-        // crystal blue. White labels sit on its accent at 4.8:1.
-        ["ice"] =
+        // Sand — a warmer, deeper paper.
+        ["sand"] =
         [
-            "#071021", "#0A1528", "#0E1B31", "#0B172B", "#11223C", "#16294A",
-            "#1A2B47", "#213659", "#2B4672",
-            "#1E6FE0", "#3EA2FF", "#2A7BEE", "#11305A", "#173A6A",
-            "#F2F7FF", "#C7D3E8", "#8FA0BD", "#6E819F", "#3CD989",
-            "#F2F7FF", "#FFFFFF", "#071021",
+            "#EFE7D8", "#E7DECC", "#FAF5EA", "#F3ECDD", "#EDE5D3", "#E5DBC6",
+            "#DDD2BB", "#CCBFA4", "#B3A488",
+            .. AccentOnLight,
+            "#1C170E", "#3A3222", "#554B37", "#665B45", "#2F6B2A",
+            "#1C170E", "#000000", "#FAF5EA",
         ],
-        ["navy"] =
+        // Sage — a quiet green-grey.
+        ["sage"] =
         [
-            "#080D16", "#0B1220", "#111927", "#0F1826", "#151E2D", "#1B2740",
-            "#1E2A3D", "#26344A", "#33455F",
-            "#3478FF", "#2563EB", "#3B82F6", "#16233C", "#1E3A6B",
-            "#F7F9FC", "#C7D0DE", "#8994A7", "#626D80", "#45E6A5",
-            "#F7F9FC", "#FFFFFF", "#080D16",
+            "#E6EAE3", "#DDE2D9", "#F7F9F4", "#EEF1EA", "#E7EBE2", "#DDE3D7",
+            "#D5DBCF", "#C4CCBC", "#A9B3A0",
+            .. AccentOnLight,
+            "#121712", "#2B332C", "#475047", "#586158", "#24713A",
+            "#121712", "#000000", "#F7F9F4",
         ],
-        // bg       bgAlt    card     input    cardAlt  hover    bd       bd2      bd3      accent   accentBr accentHv accentSel accentDim text    textSoft textDim  textMut  pos
-        // Primary "the fear" look: monochrome noir — near-black with cool white accents (the
-        // FROSTFREED / reference mood). The accent is near-white, so accent-filled buttons read
-        // white-on-black like the references. The red editorial look lives on as the Ember theme.
-        ["purple"] =
+        // Ink — the house after dark: ivory on near-black.
+        ["altumptic-dark"] =
         [
-            "#050506", "#0C0D0F", "#131417", "#101114", "#1C1E22", "#24272C",
-            "#1E2024", "#2A2D33", "#373B42",
-            "#AEB6C2", "#EDF1F6", "#FFFFFF", "#2A2E36", "#22262C",
-            "#F4F6F9", "#C4CBD4", "#8A929C", "#6C737C", "#7FD69A",
-            "#F4F6F9", "#FFFFFF", "#050506",
+            "#141413", "#191917", "#1F1E1C", "#1A1A18", "#272624", "#302E2B",
+            "#2E2C29", "#3B3935", "#4F4C45",
+            .. AccentOnDark,
+            "#F0EEE6", "#D8D5CB", "#ABA9A0", "#8F8D85", "#6FCF97",
+            "#F0EEE6", "#FFFFFF", "#141413",
         ],
-        // Ember — crimson editorial on a WARM charcoal (the base carries a red undertone, so the theme
-        // reads as one warm room rather than a red accent dropped on neutral grey).
-        // bg        bgAlt      card       input      cardAlt    hover      bd         bd2        bd3        accent     accentBr   accentHv   accentSel  accentDim  text       textSoft   textDim    textMut    pos        inverse    inverseHv  inverseTx
-        ["signal"] =
+        // Graphite — a neutral dark.
+        ["graphite"] =
         [
-            "#0A0708", "#120C0E", "#181012", "#140D0F", "#221618", "#2E1D20",
-            "#201417", "#2E1E21", "#40292D",
-            "#C42230", "#DE1F33", "#EE3244", "#2E1013", "#260C0F",
-            "#F7F3F4", "#D6C9CB", "#9A8A8D", "#746668", "#3FD98A",
-            "#F7F3F4", "#FFFFFF", "#0A0708",
+            "#111214", "#16171A", "#1C1E21", "#17181B", "#242629", "#2C2F33",
+            "#2A2D31", "#363A40", "#4A5058",
+            .. AccentOnDark,
+            "#EDEFF2", "#D2D6DC", "#A6ACB5", "#8A919B", "#5FD39A",
+            "#EDEFF2", "#FFFFFF", "#111214",
         ],
-        // Void — a true OLED black (#000000 really is off pixels) with the electric-cyan glass accent
-        // the theme always promised. It used to be flat grey on grey, which made it the least
-        // distinctive theme in the list despite the boldest name.
-        ["black"] =
+        // Midnight — a deep navy.
+        ["midnight"] =
         [
-            "#000000", "#050607", "#0B0D0E", "#08090A", "#121517", "#1A1F22",
-            "#16191B", "#232829", "#333A3C",
-            "#0FA8BF", "#22D3EE", "#4AE3F7", "#072A31", "#052126",
-            "#FFFFFF", "#C9D2D4", "#93A0A3", "#6E7A7D", "#34D399",
-            "#FFFFFF", "#E8F6F8", "#000000",
-        ],
-        ["sunset"] =
-        [
-            "#1A0E14", "#221219", "#2B1720", "#26141C", "#3A1F2B", "#4A2836",
-            "#3A2029", "#4E2C38", "#5F3746",
-            "#A6455C", "#E8766A", "#C25A62", "#7E3446", "#6B3140",
-            "#FBF2F3", "#E0C6C7", "#A98D93", "#8E757B", "#F0A05A",
-            "#FBF2F3", "#FFFFFF", "#1A0E14",
-        ],
-        // Teal cyber on gunmetal — the tech/HUD mood.
-        // Uniswap: the exact hot-pink (#FF007A) on Uniswap's neutral near-black (app.uniswap.org dark).
-        ["uniswap"] =
-        [
-            "#0D0E0E", "#131415", "#191A1C", "#141517", "#202224", "#2A2D30",
-            "#1E2022", "#2C2F33", "#3A3E43",
-            "#D6006B", "#FF007A", "#FF4D9E", "#3A0B22", "#2E091B",
-            "#F5F6F7", "#CBD0D4", "#8D9499", "#727980", "#21C77A",
-            "#F5F6F7", "#FFFFFF", "#0D0E0E",
-        ],
-        // Binance — signature black + gold (#F0B90B), with Binance's OWN up-green (#0ECB81) rather
-        // than a generic mint, so gains look the way they do on the exchange itself.
-        ["binance"] =
-        [
-            "#0B0E11", "#12161B", "#181D24", "#141920", "#20262F", "#2A323C",
-            "#1C222A", "#2A323C", "#38424F",
-            "#B88A08", "#F0B90B", "#F5C838", "#3A2F0A", "#2E2608",
-            "#EAECEF", "#C7CDD4", "#848E9C", "#6A7482", "#0ECB81",
-            "#EAECEF", "#FFFFFF", "#0B0E11",
-        ],
-        // Telegram — its own blue (#2AABEE) on the Telegram-dark surface, and Telegram's own green.
-        ["telegram"] =
-        [
-            "#0E1621", "#17212B", "#1C2733", "#182430", "#22303C", "#2B3B47",
-            "#1E2A36", "#2A3947", "#38495A",
-            "#1E88C8", "#2AABEE", "#3FBEFF", "#123449", "#0F2A3A",
-            "#EAF3FA", "#B9CFDD", "#7E96A6", "#647B8A", "#4DCD5E",
-            "#EAF3FA", "#FFFFFF", "#0E1621",
-        ],
-        // Solana — the brand IS a gradient, so this theme paints the page as one (see
-        // GradientBackground) and uses Solana's own #14F195 green for gains.
-        ["solana"] =
-        [
-            "#07060A", "#0C0A12", "#121019", "#0E0C15", "#1C1826", "#262034",
-            "#1A1626", "#282236", "#3A3250",
-            "#7C3AED", "#9945FF", "#B06BFF", "#241546", "#1B1035",
-            "#F4F1FA", "#D2CCE4", "#9B93B0", "#7A7291", "#14F195",
-            "#F4F1FA", "#FFFFFF", "#07060A",
-        ],
-        // Ethereum — the #627EEA periwinkle on a cool blue-grey near-black.
-        ["ethereum"] =
-        [
-            "#06070C", "#0B0D15", "#10131D", "#0D1018", "#1A1E2B", "#232839",
-            "#181C28", "#262B3B", "#363D52",
-            "#4C63C7", "#627EEA", "#8098FF", "#182046", "#121936",
-            "#F2F4FB", "#CBD1E4", "#939BB4", "#737B94", "#5BD6A0",
-            "#F2F4FB", "#FFFFFF", "#06070C",
-        ],
-        // Nord — the arctic palette: cool slate greys, frost-blue accent.
-        ["nord"] =
-        [
-            "#242933", "#2E3440", "#3B4252", "#353C4A", "#434C5E", "#4C566A",
-            "#434C5E", "#4C566A", "#616E88",
-            "#5E81AC", "#88C0D0", "#8FBCBB", "#3B4252", "#2E3440",
-            "#ECEFF4", "#D8DEE9", "#A9B3C4", "#8892A4", "#A3BE8C",
-            "#ECEFF4", "#FFFFFF", "#242933",
-        ],
-        // Dracula — the classic dev theme: #BD93F9 purple, #50FA7B green, on #282A36.
-        ["dracula"] =
-        [
-            "#21222C", "#282A36", "#343746", "#2C2E3A", "#44475A", "#4E5267",
-            "#343746", "#44475A", "#565A70",
-            "#9B72E0", "#BD93F9", "#D0AEFF", "#3A2F55", "#2E2545",
-            "#F8F8F2", "#DCDCE4", "#A8A8B8", "#8A8A9C", "#50FA7B",
-            "#F8F8F2", "#FFFFFF", "#21222C",
+            "#0C1020", "#111628", "#171D32", "#12172B", "#1E2540", "#262E4C",
+            "#252D49", "#313B5C", "#465280",
+            .. AccentOnDark,
+            "#EEF0FA", "#D3D7EA", "#A7ADC8", "#8B92B0", "#56D6B0",
+            "#EEF0FA", "#FFFFFF", "#0C1020",
         ],
     };
 
-    /// <summary>The themes whose page background is a sweep rather than a flat fill. Solana is here
-    /// because its brand identity IS a gradient; Sunset because dusk has no single colour.</summary>
-    private static readonly HashSet<string> GradientThemes = new(StringComparer.Ordinal) { "sunset", "solana", "phobia" };
-
-    /// <summary>
-    /// The page of every other dark theme, in the Phobia manner: its own background, lifted by a soft glow
-    /// of its accent a little right of centre — so each theme reads as the same designed place in its
-    /// own colours, where it used to be a flat fill behind the cards. Light themes stay flat.
-    /// </summary>
-    private static IBrush AccentGlow(string[] palette)
-    {
-        var bg = Color.Parse(palette[Array.IndexOf(Keys, "UmBg")]);
-        var accent = Color.Parse(palette[Array.IndexOf(Keys, "UmAccent")]);
-        Color Mix(double t) => Color.FromRgb(
-            (byte)Math.Round(bg.R + ((accent.R - bg.R) * t)),
-            (byte)Math.Round(bg.G + ((accent.G - bg.G) * t)),
-            (byte)Math.Round(bg.B + ((accent.B - bg.B) * t)));
-
-        var glow = new RadialGradientBrush
-        {
-            Center = new RelativePoint(0.62, 0.42, RelativeUnit.Relative),
-            GradientOrigin = new RelativePoint(0.62, 0.42, RelativeUnit.Relative),
-            RadiusX = new RelativeScalar(0.75, RelativeUnit.Relative),
-            RadiusY = new RelativeScalar(0.85, RelativeUnit.Relative),
-        };
-        glow.GradientStops.Add(new GradientStop(Mix(0.16), 0.0));
-        glow.GradientStops.Add(new GradientStop(Mix(0.05), 0.45));
-        glow.GradientStops.Add(new GradientStop(bg, 1.0));
-        return glow;
-    }
-
-    /// <summary>Gradient themes paint the page as a sweep instead of a flat fill.</summary>
-    private static IBrush GradientBackground(string id)
-    {
-        if (id == "phobia")
-        {
-            // Near-black, with a breath of violet light from the top right — and nothing else.
-            var glow = new RadialGradientBrush
-            {
-                Center = new RelativePoint(0.85, 0.0, RelativeUnit.Relative),
-                GradientOrigin = new RelativePoint(0.85, 0.0, RelativeUnit.Relative),
-                RadiusX = new RelativeScalar(0.9, RelativeUnit.Relative),
-                RadiusY = new RelativeScalar(0.9, RelativeUnit.Relative),
-            };
-            glow.GradientStops.Add(new GradientStop(Color.Parse("#19132F"), 0.0));
-            glow.GradientStops.Add(new GradientStop(Color.Parse("#0D0C15"), 0.55));
-            glow.GradientStops.Add(new GradientStop(Color.Parse("#0A0A10"), 1.0));
-            return glow;
-        }
-
-        var stops = id switch
-        {
-            "sunset" => [("#2A0F1B", 0.0), ("#1C1020", 0.5), ("#120C18", 1.0)],
-            // Solana's purple → teal sweep, darkened to stay a background rather than a poster.
-            _ => new[] { ("#1A0B33", 0.0), ("#120C28", 0.5), ("#07211D", 1.0) },
-        };
-
-        var brush = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
-        };
-        foreach (var (colour, offset) in stops)
-        {
-            brush.GradientStops.Add(new GradientStop(Color.Parse(colour), offset));
-        }
-
-        return brush;
-    }
-
     public static string Current { get; private set; } = DefaultTheme;
 
-    /// <summary>The theme a fresh install opens in — Phobia's midnight violet.</summary>
-    public const string DefaultTheme = "phobia";
+    // The colours that mean something, readable on the page they are on: pale on the dark themes,
+    // deep on the light ones.
+    public static string WarnHex => IsLightTheme(Current) ? "#7A5200" : "#E7CA83";
+    public static string DangerHex => IsLightTheme(Current) ? "#A12622" : "#E09A9A";
+    public static string OkHex => IsLightTheme(Current) ? "#1D7347" : "#8FCB9B";
+    public static string MutedHex => PaletteOf(Current)![Keys[17]];
 
-    /// <summary>Light themes need dark artwork; the solid-white logo would vanish. Decided from the
-    /// palette's own background rather than a hardcoded id — the id this used to compare against
-    /// ("white") named a theme that no longer exists, so it silently answered false for everything.</summary>
+    /// <summary>Light themes need dark artwork. Decided from the palette's own background.</summary>
     public static bool IsLightTheme(string id) =>
-        Palettes.TryGetValue(id, out var palette)
-        && Luminance(Color.Parse(palette[Array.IndexOf(Keys, "UmBg")])) > 0.5;
+        Palettes.TryGetValue(id, out var palette) && Luminance(Color.Parse(palette[0])) > 0.5;
 
     public static bool IsKnown(string id) => Palettes.ContainsKey(id);
 
     /// <summary>
     /// A theme's raw colours keyed by resource name, or null for an unknown id. Exposed so the palettes
-    /// can be checked offline — contrast, distinctness, completeness — without standing up an Avalonia
-    /// Application just to read <c>Application.Current.Resources</c>.
+    /// can be checked offline — contrast, distinctness, completeness.
     /// </summary>
     public static IReadOnlyDictionary<string, string>? PaletteOf(string id) =>
         Palettes.TryGetValue(id, out var palette)
@@ -307,22 +180,10 @@ public static class Theming
     /// <summary>Near-black, the dark option for a label sitting on an accent fill.</summary>
     private static readonly Color AccentTextDark = Color.Parse("#0A0A0B");
 
-    /// <summary>
-    /// The label colour an accent-filled button uses: whichever of near-black or white actually reads
-    /// better ON that accent, measured with the WCAG contrast formula.
-    ///
-    /// This used to be a brightness threshold ("brighter than 0.62 → dark text"). A mid-bright accent
-    /// such as Sunset's coral fell just under the line and got white text at 2.9:1, when dark text on
-    /// the same colour gives 6.8:1. Comparing the two candidates directly removes the guess, and keeps
-    /// working for any accent added later. Shared with the palette tests so the rule is verified where
-    /// it is defined.
-    /// </summary>
+    /// <summary>The label colour on an accent fill: whichever of near-black or white reads better.</summary>
     public static Color AccentTextFor(Color accent) =>
-        WcagContrast(AccentTextDark, accent) >= WcagContrast(Colors.White, accent)
-            ? AccentTextDark
-            : Colors.White;
+        WcagContrast(AccentTextDark, accent) >= WcagContrast(Colors.White, accent) ? AccentTextDark : Colors.White;
 
-    /// <summary>WCAG 2.x relative luminance (gamma-corrected), for contrast ratios.</summary>
     private static double RelativeLuminance(Color c)
     {
         static double Channel(byte v)
@@ -334,7 +195,6 @@ public static class Theming
         return (0.2126 * Channel(c.R)) + (0.7152 * Channel(c.G)) + (0.0722 * Channel(c.B));
     }
 
-    /// <summary>WCAG contrast ratio between two colours, 1:1 (identical) to 21:1 (black on white).</summary>
     private static double WcagContrast(Color a, Color b)
     {
         var la = RelativeLuminance(a);
@@ -343,105 +203,119 @@ public static class Theming
         return (hi + 0.05) / (lo + 0.05);
     }
 
-    /// <summary>True when this theme paints its page as a gradient rather than a flat colour.</summary>
-    public static bool IsGradientTheme(string id) => GradientThemes.Contains(id);
+    private static double Luminance(Color c) => ((0.299 * c.R) + (0.587 * c.G) + (0.114 * c.B)) / 255.0;
 
     public static void Apply(string id)
     {
-        if (!Palettes.TryGetValue(id, out var palette)) return;
+        if (!Palettes.TryGetValue(id, out var stored)) return;
         var app = Application.Current?.Resources;
+        // The chosen accent goes where the theme's own sits.
+        var palette = (string[])stored.Clone();
+        var chosen = AccentColours(CurrentAccent, IsLightTheme(id));
+        for (var i = 0; i < chosen.Count; i++) palette[Array.IndexOf(Keys, "UmAccent") + i] = chosen[i];
         if (app is null) return;
 
-        // Built off to the side and swapped in whole. Writing each of the ~50 keys into the application's
-        // resources made every control in the window re-read its resources ~50 times: switching theme
-        // froze the window for most of a second.
+        // Built off to the side and swapped in whole: writing the keys one at a time made every control
+        // re-read its resources dozens of times and froze the window for most of a second.
         var resources = new Avalonia.Controls.ResourceDictionary();
-
         for (var i = 0; i < Keys.Length; i++)
         {
             resources[Keys[i]] = new SolidColorBrush(Color.Parse(palette[i]));
         }
 
-        if (GradientThemes.Contains(id)) resources["UmBg"] = GradientBackground(id);
-        else if (!IsLightTheme(id)) resources["UmBg"] = AccentGlow(palette);
-
-        // Card sheen: a GradientStop binds a Color, not a Brush, so these are published separately.
-        // Derived from the card colour so every theme keeps the same subtle top-down lift. A light
-        // theme has to lift DOWNWARD (darken) or the sheen would blow out to white.
+        Color C(string key) => Color.Parse(palette[Array.IndexOf(Keys, key)]);
+        IBrush Solid(string key) => new SolidColorBrush(C(key));
         var light = IsLightTheme(id);
-        var card = Color.Parse(palette[Array.IndexOf(Keys, "UmCard")]);
-        resources["UmCardTop"] = Lighten(card, light ? 1.0 : 1.10);
-        resources["UmCardBottom"] = Lighten(card, light ? 0.985 : 0.90);
+        var accent = C("UmAccentBright");
+        var card = C("UmCard");
+        var bg = C("UmBg");
+        var clear = Color.FromArgb(0, accent.R, accent.G, accent.B);
 
-        // Readable text colour ON the accent, chosen by the accent's brightness — so accent-filled
-        // buttons stay legible whether the theme accent is dark (red/violet) or light (mint/cyan).
-        var accent = Color.Parse(palette[Array.IndexOf(Keys, "UmAccentBright")]);
         resources["UmAccentText"] = new SolidColorBrush(AccentTextFor(accent));
-        // A soft translucent wash of the accent, for hover fills and glows that follow the theme.
-        resources["UmAccentWash"] = new SolidColorBrush(accent) { Opacity = 0.16 };
+        resources["UmAccentWash"] = new SolidColorBrush(accent) { Opacity = 0.10 };
 
-        // Glow colours for the splash and aurora effects, which used to be a fixed brand blue and
-        // showed as blue smudges on every other theme. GradientStops take Colors, not brushes.
-        var bg = Color.Parse(palette[Array.IndexOf(Keys, "UmBg")]);
-        resources["UmGlow"] = accent;
-        resources["UmGlowSoft"] = Color.FromArgb(0x55, accent.R, accent.G, accent.B);
-        resources["UmGlowFaint"] = Color.FromArgb(0x1A, accent.R, accent.G, accent.B);
-        resources["UmGlowClear"] = Color.FromArgb(0x00, accent.R, accent.G, accent.B);
-        resources["UmBgClear"] = Color.FromArgb(0x00, bg.R, bg.G, bg.B);
+        // Cards are one flat colour on a hairline edge, lifted off the page by a soft shadow.
+        resources["UmCardTop"] = card;
+        resources["UmCardBottom"] = card;
+        resources["UmCardEdge"] = Solid("UmBorder");
+        resources["UmCardShadow"] = BoxShadows.Parse(light ? "0 12 32 -20 #331A1712" : "0 14 34 -20 #99000000");
+        resources["UmPanelShadow"] = BoxShadows.Parse(light ? "0 8 22 -16 #2B1A1712" : "0 10 24 -16 #8C000000");
 
-        // The crystal logo and the crystals behind the window (Controls/CrystalArt) keep their own blues
-        // on the Phobia theme and take this theme's hue everywhere else; transparent means "as drawn".
-        resources["UmCrystalTint"] = id == DefaultTheme ? Colors.Transparent : accent;
-
-        // A soft fill in this theme's colours for marks drawn as a silhouette: light where it catches
-        // the light, the accent through the middle, deeper at the far edge.
-        var markFill = new LinearGradientBrush
+        // The one surface that carries the accent: the balance. White on it reads on every theme.
+        var (from, to) = HeroColours(CurrentAccent, light);
+        var glow = Color.Parse(from);
+        resources["UmBalanceFill"] = new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
             EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(glow, 0), new GradientStop(Color.Parse(to), 1) },
         };
-        markFill.GradientStops.Add(new GradientStop(Color.Parse(palette[Array.IndexOf(Keys, "UmAccentHover")]), 0.0));
-        markFill.GradientStops.Add(new GradientStop(accent, 0.45));
-        markFill.GradientStops.Add(new GradientStop(Color.Parse(palette[Array.IndexOf(Keys, "UmAccent")]), 1.0));
-        resources["UmMarkFill"] = markFill;
+        resources["UmBalanceShadow"] = new BoxShadows(new BoxShadow
+        {
+            OffsetY = 18, Blur = 38, Spread = -22,
+            Color = light ? Color.FromArgb(0xB0, glow.R, glow.G, glow.B) : Color.FromArgb(0xA0, 0, 0, 0),
+        });
+        resources["UmHeroCardShadow"] = BoxShadows.Parse("0 0 0 0 #00000000");
 
-        // Under every chart line: a wash of the accent fading to nothing, so the line reads as light.
+        resources["UmHeroGradient"] = new SolidColorBrush(card);
+        resources["UmHeroSurface"] = new SolidColorBrush(card);
+        resources["UmHeroWash"] = Brushes.Transparent;
+        resources["UmHeroEdge"] = Solid("UmBorder");
+        resources["UmHeroText"] = Solid("UmText");
+        resources["UmHeroTextSoft"] = Solid("UmTextDim");
+        resources["UmHeroAccent"] = Solid("UmAccentBright");
+        resources["UmHeroUnderlay"] = Brushes.Transparent;
+        resources["UmHeroShade"] = Colors.Transparent;
+        resources["UmHeroShadeClear"] = Colors.Transparent;
+
+        resources["UmDiscFill"] = Solid("UmCard");
+        resources["UmDiscEdge"] = Solid("UmBorder2");
+        resources["UmDiscIcon"] = Solid("UmAccentBright");
+        resources["UmDiscFillHover"] = Solid("UmCardAlt");
+        resources["UmDiscEdgeHover"] = Solid("UmBorder3");
+        resources["UmDiscIconHover"] = Solid("UmAccentHover");
+
+        resources["UmNavActiveFill"] = new SolidColorBrush(accent) { Opacity = 0.12 };
+        resources["UmNavActiveIcon"] = Solid("UmAccentBright");
+        resources["UmNavActiveText"] = Solid("UmText");
+
+        resources["UmPrimaryFill"] = Solid("UmAccentBright");
+        resources["UmPrimaryFillHover"] = Solid("UmAccentHover");
+        resources["UmPrimaryGlow"] = BoxShadows.Parse("0 0 0 0 #00000000");
+        resources["UmAccent2"] = Solid("UmAccentHover");
+        resources["UmTileEdge"] = Solid("UmBorder2");
+        resources["UmTileGlow"] = BoxShadows.Parse("0 0 0 0 #00000000");
+        resources["UmMarkFill"] = Solid("UmAccentBright");
+
+        // The one gradient left: a faint wash under a chart line.
         var chartArea = new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
             EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
         };
-        chartArea.GradientStops.Add(new GradientStop(Color.FromArgb(0x55, accent.R, accent.G, accent.B), 0.0));
-        chartArea.GradientStops.Add(new GradientStop(Color.FromArgb(0x16, accent.R, accent.G, accent.B), 0.55));
-        chartArea.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, accent.R, accent.G, accent.B), 1.0));
+        chartArea.GradientStops.Add(new GradientStop(Color.FromArgb(0x24, accent.R, accent.G, accent.B), 0.0));
+        chartArea.GradientStops.Add(new GradientStop(clear, 1.0));
         resources["UmChartArea"] = chartArea;
 
-        // The mark's tile: a hairline of the accent and a glow of it, like the app icon's own edge.
-        resources["UmTileEdge"] = new SolidColorBrush(accent) { Opacity = 0.6 };
-        resources["UmTileGlow"] = new BoxShadows(new BoxShadow
-        {
-            Blur = 22,
-            Color = Color.FromArgb(0x40, accent.R, accent.G, accent.B),
-        });
+        // No glows and no scenery; the wallet's logo keeps its own blues.
+        resources["UmGlow"] = accent;
+        resources["UmGlowSoft"] = clear;
+        resources["UmGlowFaint"] = clear;
+        resources["UmGlowClear"] = clear;
+        resources["UmBgClear"] = Color.FromArgb(0, bg.R, bg.G, bg.B);
+        resources["UmCrystalTint"] = Colors.Transparent;
+        resources["UmScenery"] = 0.0;
+        resources["UmHouseArt"] = 0.0;
+        resources["UmIsHouse"] = true;
+        resources["UmIsScenic"] = false;
 
-        // Hero balance-card gradient, DERIVED from the theme so the card never clashes with the palette.
-        // A fixed violet gradient used to sit under every theme, which "spoiled" the reds/greens/etc.
-        // Card → a dark tint of the theme accent → card-alt, on a diagonal — a premium, on-theme surface.
-        var heroCard = Color.Parse(palette[Array.IndexOf(Keys, "UmCard")]);
-        var heroTint = Color.Parse(palette[Array.IndexOf(Keys, "UmAccentDim")]);
-        var heroEnd = Color.Parse(palette[Array.IndexOf(Keys, "UmCardAlt")]);
-        var hero = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
-        };
-        hero.GradientStops.Add(new GradientStop(heroCard, 0.0));
-        hero.GradientStops.Add(new GradientStop(heroTint, 0.55));
-        hero.GradientStops.Add(new GradientStop(heroEnd, 1.0));
-        resources["UmHeroGradient"] = hero;
-
-        PublishSignature(resources, palette, hero, accent);
-        if (id == DefaultTheme) PublishPhobiaSignature(resources);
+        resources["UmWarn"] = new SolidColorBrush(Color.Parse(light ? "#7A5200" : "#E7CA83"));
+        resources["UmWarnEdge"] = new SolidColorBrush(Color.Parse(light ? "#D3AE55" : "#7A6230"));
+        resources["UmWarnBg"] = new SolidColorBrush(Color.Parse(light ? "#F7EBCB" : "#2A2418"));
+        resources["UmDanger"] = new SolidColorBrush(Color.Parse(light ? "#A12622" : "#E09A9A"));
+        resources["UmDangerEdge"] = new SolidColorBrush(Color.Parse(light ? "#D9948F" : "#7A3034"));
+        resources["UmDangerBg"] = new SolidColorBrush(Color.Parse(light ? "#F7DEDB" : "#2A1618"));
+        resources["UmOk"] = new SolidColorBrush(Color.Parse(light ? "#1D7347" : "#8FCB9B"));
 
         // The application's own defaults for these keys (App.axaml) would win over a merged dictionary,
         // so they step aside the first time; from then on the theme lives only in its dictionary.
@@ -455,117 +329,20 @@ public static class Theming
         else app.MergedDictionaries.Add(resources);
         _applied = resources;
 
+        // The toolkit's own controls (check boxes, pop-ups, scroll bars) follow the page.
+        Application.Current!.RequestedThemeVariant = light
+            ? Avalonia.Styling.ThemeVariant.Light
+            : Avalonia.Styling.ThemeVariant.Dark;
+
         Current = id;
+        Applied?.Invoke();
     }
+
+    /// <summary>Raised after a theme is applied; the phone repaints its system bars.</summary>
+    public static event Action? Applied;
 
     /// <summary>The theme dictionary in use, replaced whole by the next <see cref="Apply"/>.</summary>
     private static Avalonia.Controls.ResourceDictionary? _applied;
-
-    /// <summary>
-    /// The balance card, the action tiles and the active navigation item: one treatment on every theme,
-    /// in that theme's colours — dark surfaces, with the accent used as light. Every theme publishes
-    /// every one of these, so nothing from the previous theme can linger after a switch.
-    /// </summary>
-    private static void PublishSignature(
-        Avalonia.Controls.IResourceDictionary resources, string[] palette, IBrush hero, Color accent)
-    {
-        IBrush Solid(string key) => new SolidColorBrush(Color.Parse(palette[Array.IndexOf(Keys, key)]));
-
-        resources["UmHeroSurface"] = hero;
-        resources["UmHeroWash"] = new SolidColorBrush(accent) { Opacity = 0.16 };
-        resources["UmHeroEdge"] = Solid("UmBorder");
-        resources["UmHeroText"] = Solid("UmText");
-        resources["UmHeroTextSoft"] = Solid("UmTextDim");
-        resources["UmHeroAccent"] = Solid("UmAccentBright");
-        resources["UmHeroUnderlay"] = Brushes.Transparent;
-        resources["UmHeroShade"] = Color.Parse("#B3060B14");
-        resources["UmHeroShadeClear"] = Color.Parse("#00060B14");
-
-        // Action tiles: dark, with the accent only in the icon — and a hairline of it on hover.
-        resources["UmDiscFill"] = Solid("UmCard");
-        resources["UmDiscEdge"] = Solid("UmBorder2");
-        resources["UmDiscIcon"] = Solid("UmAccentBright");
-        resources["UmDiscFillHover"] = Solid("UmCardAlt");
-        resources["UmDiscEdgeHover"] = new SolidColorBrush(accent) { Opacity = 0.45 };
-        resources["UmDiscIconHover"] = Solid("UmAccentHover");
-
-        // The page you are on: a warm wash of the accent fading to the right, the icon lit in it.
-        var navFill = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
-        };
-        navFill.GradientStops.Add(new GradientStop(Color.FromArgb(0x38, accent.R, accent.G, accent.B), 0.0));
-        navFill.GradientStops.Add(new GradientStop(Color.FromArgb(0x0C, accent.R, accent.G, accent.B), 1.0));
-        resources["UmNavActiveFill"] = navFill;
-        resources["UmNavActiveIcon"] = Solid("UmAccentBright");
-        resources["UmNavActiveText"] = Solid("UmText");
-
-        // Buttons and card edges in this theme's plain form; Phobia replaces them with its own.
-        resources["UmPrimaryFill"] = Solid("UmAccentBright");
-        resources["UmPrimaryFillHover"] = Solid("UmAccentHover");
-        resources["UmPrimaryGlow"] = new BoxShadows(new BoxShadow { Color = Colors.Transparent });
-        resources["UmCardEdge"] = Solid("UmBorder");
-        resources["UmAccent2"] = Solid("UmAccentHover");
-    }
-
-    /// <summary>
-    /// Phobia's own finish, on top of the treatment every theme gets — restraint more than decoration:
-    /// <list type="bullet">
-    /// <item>Call-to-action buttons are one solid violet with a soft glow of it underneath.</item>
-    /// <item>Cards are charcoal on a hairline edge that is a shade lighter at the top.</item>
-    /// <item>The balance card is the same charcoal with violet light in its top-right corner.</item>
-    /// <item>The page you are on is marked by a violet wash.</item>
-    /// </list>
-    /// Every other theme publishes the plain versions of the same keys (PublishSignature), so nothing of
-    /// Phobia's lingers after a switch.
-    /// </summary>
-    private static void PublishPhobiaSignature(Avalonia.Controls.IResourceDictionary resources)
-    {
-        static LinearGradientBrush Sweep(double x1, double y1, double x2, double y2, params (string Colour, double At)[] stops)
-        {
-            var brush = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(x1, y1, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(x2, y2, RelativeUnit.Relative),
-            };
-            foreach (var (colour, at) in stops) brush.GradientStops.Add(new GradientStop(Color.Parse(colour), at));
-            return brush;
-        }
-
-        resources["UmPrimaryFill"] = new SolidColorBrush(Color.Parse("#5B3FE8"));
-        resources["UmPrimaryFillHover"] = new SolidColorBrush(Color.Parse("#6A50F0"));
-        resources["UmPrimaryGlow"] = new BoxShadows(new BoxShadow
-        {
-            OffsetY = 8, Blur = 24, Spread = -10, Color = Color.Parse("#905B3FE8"),
-        });
-        resources["UmCardEdge"] = Sweep(0, 0, 0, 1, ("#30303F", 0), ("#1E1E29", 1));
-
-        var hero = new RadialGradientBrush
-        {
-            Center = new RelativePoint(1.0, 0.0, RelativeUnit.Relative),
-            GradientOrigin = new RelativePoint(1.0, 0.0, RelativeUnit.Relative),
-            RadiusX = new RelativeScalar(1.1, RelativeUnit.Relative),
-            RadiusY = new RelativeScalar(1.3, RelativeUnit.Relative),
-        };
-        hero.GradientStops.Add(new GradientStop(Color.Parse("#2E2270"), 0.0));
-        hero.GradientStops.Add(new GradientStop(Color.Parse("#17162A"), 0.55));
-        hero.GradientStops.Add(new GradientStop(Color.Parse("#14141C"), 1.0));
-        resources["UmHeroSurface"] = hero;
-        resources["UmHeroWash"] = Brushes.Transparent;
-        resources["UmHeroEdge"] = new SolidColorBrush(Color.Parse("#2A2A3A"));
-        resources["UmNavActiveFill"] = Sweep(0, 0.5, 1, 0.5, ("#385B3FE8", 0), ("#085B3FE8", 1));
-        resources["UmAccent2"] = new SolidColorBrush(Color.Parse("#4E7BFF"));
-    }
-
-    /// <summary>Perceptual-ish brightness in 0..1, to decide dark-vs-light text on a colour.</summary>
-    private static double Luminance(Color c) => ((0.299 * c.R) + (0.587 * c.G) + (0.114 * c.B)) / 255.0;
-
-    /// <summary>Scales a colour's channels, clamped so bright themes don't wrap around to black.</summary>
-    private static Color Lighten(Color colour, double factor) => Color.FromRgb(
-        (byte)Math.Clamp(colour.R * factor, 0, 255),
-        (byte)Math.Clamp(colour.G * factor, 0, 255),
-        (byte)Math.Clamp(colour.B * factor, 0, 255));
 
     /// <summary>Seeds the default palette before the first window is shown.</summary>
     public static void ApplyDefaults() => Apply(Current);
