@@ -11,7 +11,6 @@
              x:CompileBindings="True">
   <StackPanel Classes="page" Spacing="16" MaxWidth="820" HorizontalAlignment="Left">
     <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
-      <Border Width="4" Height="24" CornerRadius="2" Background="{DynamicResource UmAccentBright}"/>
       <TextBlock Classes="serif" FontSize="26" Text="{Binding [nav.connect], Source={x:Static app:Loc.Instance}}" VerticalAlignment="Center"/>
     </StackPanel>
 

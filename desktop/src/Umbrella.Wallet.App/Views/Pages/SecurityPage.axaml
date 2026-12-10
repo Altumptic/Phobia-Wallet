@@ -20,7 +20,7 @@
     <!-- Privacy Radar: the wallet's network/metadata anonymity at a glance, privacy-WEIGHTED
          (Tor is the biggest lever), with the single biggest win named. Distinct from the raw
          protection count below it. -->
-    <Border Classes="card" Padding="18,14" BorderBrush="#5A6B8C">
+    <Border Classes="card" Padding="18,14" BorderBrush="{DynamicResource UmBorder}">
       <Grid ColumnDefinitions="Auto,*">
         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,18,0">
           <TextBlock FontSize="30" FontWeight="Bold" HorizontalAlignment="Center"
@@ -103,7 +103,7 @@
           <Border Background="{DynamicResource UmCard}" BorderBrush="{DynamicResource UmBorder}"
                   BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,0,8">
             <Grid ColumnDefinitions="30,*,Auto">
-              <TextBlock Text="{Binding Glyph}" FontSize="15" VerticalAlignment="Top" Margin="0,1,0,0"/>
+              <Ellipse Width="8" Height="8" Fill="{Binding StateColor}" VerticalAlignment="Top" Margin="2,6,4,0"/>
               <StackPanel Grid.Column="1" Spacing="3" Margin="6,0,12,0">
                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding Detail}" FontSize="11.5" TextWrapping="Wrap"

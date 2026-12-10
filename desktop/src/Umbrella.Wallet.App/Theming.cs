@@ -427,7 +427,7 @@ public static class Theming
 
         // The crystal logo and the crystals behind the window (Controls/CrystalArt) keep their own blues
         // on the Phobia theme and take this theme's hue everywhere else; transparent means "as drawn".
-        resources["UmCrystalTint"] = id == PhobiaTheme ? Colors.Transparent : accent;
+        resources["UmCrystalTint"] = id == PhobiaTheme || IsHouseTheme(id) ? Colors.Transparent : accent;
 
         // A soft fill in this theme's colours for marks drawn as a silhouette: light where it catches
         // the light, the accent through the middle, deeper at the far edge.
@@ -490,6 +490,8 @@ public static class Theming
 
         // The crystal scenery belongs to the product's own themes. The house style shows its mark instead.
         resources["UmScenery"] = IsHouseTheme(id) ? 0.0 : 1.0;
+        resources["UmIsHouse"] = IsHouseTheme(id);
+        resources["UmIsScenic"] = !IsHouseTheme(id);
         resources["UmHouseArt"] = IsHouseTheme(id) ? 0.09 : 0.0;
         if (IsHouseTheme(id))
         {

@@ -17,7 +17,7 @@
     <TextBlock Foreground="{DynamicResource UmTextDim}" TextWrapping="Wrap" FontSize="12.5"
                Text="{Binding [sec.sendDesc], Source={x:Static app:Loc.Instance}}"/>
     <!-- Roadmap H.5: a watch-only wallet has no keys, so nothing on this page can sign for it. -->
-    <Border IsVisible="{Binding IsWatchWallet}" Background="{DynamicResource UmCardAlt}" BorderBrush="#4A5E86"
+    <Border IsVisible="{Binding IsWatchWallet}" Background="{DynamicResource UmCardAlt}" BorderBrush="{DynamicResource UmBorder2}"
             BorderThickness="1" CornerRadius="8" Padding="12,10">
       <TextBlock Foreground="{DynamicResource UmTextSoft}" FontSize="12" TextWrapping="Wrap"
                  Text="{Binding [watch.banner], Source={x:Static app:Loc.Instance}}"/>
@@ -153,7 +153,7 @@
              Teal: information, not a warning. -->
         <Border IsVisible="{Binding HasSendPayjoinNote}" CornerRadius="8" Padding="12,8"
                 Background="#168FB8CB" BorderThickness="1" BorderBrush="#3E6E82">
-          <TextBlock Text="{Binding SendPayjoinNote}" Foreground="#B9D9E6" FontSize="12"
+          <TextBlock Text="{Binding SendPayjoinNote}" Foreground="{DynamicResource UmTextDim}" FontSize="12"
                      TextWrapping="Wrap"/>
         </Border>
 

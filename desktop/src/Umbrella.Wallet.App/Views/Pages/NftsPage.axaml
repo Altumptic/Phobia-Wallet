@@ -11,7 +11,6 @@
              x:CompileBindings="True">
   <StackPanel Classes="page" Spacing="16">
     <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
-      <Border Width="4" Height="24" CornerRadius="2" Background="{DynamicResource UmAccentBright}"/>
       <TextBlock Classes="serif" FontSize="26" Text="{Binding [nav.nfts], Source={x:Static app:Loc.Instance}}" VerticalAlignment="Center"/>
       <lottie:Lottie Path="avares://Umbrella.Wallet.App/Assets/stickers/67.json" Width="46" Height="46" VerticalAlignment="Center" RepeatCount="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).LottieRepeat}"/>
     </StackPanel>

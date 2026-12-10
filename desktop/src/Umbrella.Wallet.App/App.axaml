@@ -72,6 +72,8 @@
         <SolidColorBrush x:Key="UmDangerBg" Color="#F7DEDB"/>
         <SolidColorBrush x:Key="UmOk" Color="#1D7347"/>
         <x:Double x:Key="UmScenery">0</x:Double>
+        <x:Boolean x:Key="UmIsHouse">True</x:Boolean>
+        <x:Boolean x:Key="UmIsScenic">False</x:Boolean>
         <x:Double x:Key="UmHouseArt">0.09</x:Double>
         <BoxShadows x:Key="UmCardShadow">0 10 28 -20 #40281E12</BoxShadows>
         <BoxShadows x:Key="UmPanelShadow">0 6 16 -12 #30281E12</BoxShadows>
@@ -305,13 +307,12 @@
 
         <!-- A note a user can close for good: a soft card with an "i" mark and a quiet ✕. -->
         <Style Selector="Border.note">
-            <Setter Property="Background" Value="{DynamicResource UmCardAlt}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource UmBorder2}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="14" />
-            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
         </Style>
         <Style Selector="Border.noteMark">
+            <Setter Property="IsVisible" Value="False" />
             <Setter Property="Width" Value="26" />
             <Setter Property="Height" Value="26" />
             <Setter Property="CornerRadius" Value="13" />

@@ -141,11 +141,6 @@
           </Border>
         </Grid>
 
-        <Border Classes="card" Margin="0,20,0,0">
-          <TextBlock Foreground="{DynamicResource UmTextSoft}" FontSize="13" LineHeight="21" TextWrapping="Wrap"
-                     Text="{Binding [welcome.blurb], Source={x:Static app:Loc.Instance}}"/>
-        </Border>
-
         <!-- Side by side where they fit; on a phone the second one goes under the first. -->
         <WrapPanel HorizontalAlignment="Center" Margin="0,18,0,0">
           <Button Classes="primary" Margin="6" Content="{Binding [onboard.createBtn], Source={x:Static app:Loc.Instance}}" Command="{Binding GoToCreateCommand}"/>
@@ -325,9 +320,8 @@
         <!-- Normal unlock -->
         <StackPanel IsVisible="{Binding !IsResettingPassword}" Spacing="0">
           <TextBlock Classes="serif" FontSize="28" Text="{Binding [onboard.unlock], Source={x:Static app:Loc.Instance}}" HorizontalAlignment="Center" Margin="0,22,0,0"/>
-          <!-- A line that changes with every lock, in Phobia's voice — the screen people see most. -->
           <TextBlock Foreground="{DynamicResource UmTextDim}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0"
-                     FontStyle="Italic" Text="{Binding UnlockTagline}"/>
+                     Text="{Binding [app.tagline], Source={x:Static app:Loc.Instance}}"/>
           <!-- Enter submits the unlock, so a returning user never has to reach for the mouse. -->
           <TextBox Text="{Binding Password}" PasswordChar="●" Margin="0,22,0,0"
                    Watermark="{Binding [unlock.pw], Source={x:Static app:Loc.Instance}}">
