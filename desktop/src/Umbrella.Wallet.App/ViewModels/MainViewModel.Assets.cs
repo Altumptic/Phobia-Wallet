@@ -43,9 +43,9 @@ public partial class MainViewModel
     [ObservableProperty] private string _assetValueLabel = string.Empty;
     [ObservableProperty] private string _assetPriceLabel = string.Empty;
     [ObservableProperty] private string _assetChangeLabel = string.Empty;
-    [ObservableProperty] private string _assetChangeColor = "#8A9099";
+    [ObservableProperty] private string _assetChangeColor = Theming.MutedHex;
     [ObservableProperty] private string _assetStatusLabel = string.Empty;
-    [ObservableProperty] private string _assetStatusColor = "#8A9099";
+    [ObservableProperty] private string _assetStatusColor = Theming.MutedHex;
     [ObservableProperty] private string _assetDerivation = string.Empty;
     [ObservableProperty] private string _assetPrivacyNote = string.Empty;
     [ObservableProperty] private string _assetBadgeColor = "#5B4BD6";
@@ -111,9 +111,9 @@ public partial class MainViewModel
         AssetValueLabel = holding?.ValueLabel ?? Fx.Money(0);
         AssetPriceLabel = holding?.PriceLabel ?? priceRow?.PriceLabel ?? "—";
         AssetChangeLabel = holding?.ChangeLabel ?? priceRow?.ChangeLabel ?? "·";
-        AssetChangeColor = holding?.ChangeColor ?? priceRow?.ChangeColor ?? "#8A9099";
+        AssetChangeColor = holding?.ChangeColor ?? priceRow?.ChangeColor ?? Theming.MutedHex;
         AssetStatusLabel = account?.StatusLabel ?? "Not in this wallet";
-        AssetStatusColor = account?.StatusColor ?? "#8A9099";
+        AssetStatusColor = account?.StatusColor ?? Theming.MutedHex;
         AssetDerivation = account?.Derivation ?? string.Empty;
         AssetBadgeColor = CoinBadge.Color(sym);
         AssetBadgeGlyph = CoinGlyphs.For(sym);

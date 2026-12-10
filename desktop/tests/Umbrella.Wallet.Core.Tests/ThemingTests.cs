@@ -147,17 +147,47 @@ public sealed class ThemingTests
     }
 
     [Fact]
-    public void The_default_is_Phobia_violet_and_the_gold_is_still_offered()
+    public void The_default_is_the_Altumptic_paper_and_the_earlier_looks_are_still_offered()
     {
-        // The wallet became Phobia and its look violet; the gold that was the default is still there for
-        // everyone who picks it (under its old id, so a saved choice keeps working).
-        Assert.Equal("phobia", Theming.DefaultTheme);
+        // The house style: a light page, dark ink and a clay accent. Phobia's violet and the gold stay
+        // in the list for everyone who prefers them.
+        Assert.Equal("altumptic", Theming.DefaultTheme);
         Assert.Equal(Theming.DefaultTheme, Theming.Themes[0].Id);
-        var blue = Color.Parse(Theming.PaletteOf("phobia")!["UmAccentBright"]);
-        Assert.True(blue.B > 0xC0 && blue.B > blue.R + 0x80, $"the default accent is not violet-blue: {blue}");
-        var gold = Color.Parse(Theming.PaletteOf("umbrella")!["UmAccentBright"]);
-        Assert.True(gold.R > 0xE0 && gold.G > 0xB0 && gold.B < 0x70, $"the gold theme is not gold: {gold}");
+        Assert.True(Theming.IsLightTheme("altumptic"));
+        Assert.False(Theming.IsLightTheme("altumptic-dark"));
+        var clay = Color.Parse(Theming.PaletteOf("altumptic")!["UmAccentBright"]);
+        Assert.True(clay.R > clay.G && clay.G > clay.B, $"the default accent is not clay: {clay}");
+        Assert.True(Theming.IsKnown("phobia"));
+        Assert.True(Theming.IsKnown("umbrella"));
         Assert.True(Theming.IsKnown("navy"));
+    }
+
+    [Theory]
+    [InlineData("altumptic")]
+    [InlineData("altumptic-dark")]
+    public void Text_in_the_house_themes_reads_on_its_page_and_cards(string id)
+    {
+        var palette = Theming.PaletteOf(id)!;
+        foreach (var text in new[] { "UmText", "UmTextSoft", "UmTextDim", "UmTextMuted" })
+        foreach (var surface in new[] { "UmBg", "UmCard" })
+        {
+            var ratio = Contrast(Color.Parse(palette[text]), Color.Parse(palette[surface]));
+            Assert.True(ratio >= 4.5, $"{id}: {text} on {surface} is {ratio:0.0}:1, under 4.5:1");
+        }
+    }
+
+    [Theory]
+    [InlineData("phobia")]
+    [InlineData("ice")]
+    public void Somebody_still_on_the_previous_default_moves_to_the_house_style_once(string previous)
+    {
+        var settings = new UiSettings { Theme = previous, BrandVersion = 3 };
+        Assert.True(UiSettings.MoveToPhobia(settings));
+        Assert.Equal("altumptic", settings.Theme);
+
+        settings.Theme = previous;   // chosen again afterwards: kept
+        Assert.False(UiSettings.MoveToPhobia(settings));
+        Assert.Equal(previous, settings.Theme);
     }
 
     [Fact]
@@ -165,7 +195,7 @@ public sealed class ThemingTests
     {
         var old = new UiSettings { Theme = "umbrella", BrandVersion = 0, StickersEnabled = true };
         Assert.True(UiSettings.MoveToPhobia(old));
-        Assert.Equal("phobia", old.Theme);
+        Assert.Equal("altumptic", old.Theme);
         Assert.False(old.StickersEnabled);   // Phobia's look is clean: stickers become an opt-in
 
         // Picked gold and stickers again afterwards: kept.

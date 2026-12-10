@@ -117,10 +117,10 @@ public sealed record WalletAccountViewModel(
     /// <summary>Colour hint for the Receive list so status reads at a glance.</summary>
     public string StatusColor => SupportStatus switch
     {
-        "Ready" => "#8FCB9B",        // green — real address, balance tracked
+        "Ready" => Theming.OkHex,        // green — real address, balance tracked
         "Receive only" => "#8FB8CB", // teal — real address, no balance sync (Monero)
         "Watch" => "#9AB0D6",        // blue — external watch-only
-        _ => "#8A9099",               // muted — adapter pending
+        _ => Theming.MutedHex,               // muted — adapter pending
     };
 
     public bool IsReady => SupportStatus is "Ready" or "Watch" or "Receive only";
@@ -419,7 +419,7 @@ public sealed record HoldingRowViewModel(
     public string ChangeLabel =>
         $"{(Change24h > 0 ? "▲" : Change24h < 0 ? "▼" : "·")} {Math.Abs(Change24h):0.00}%";
     public string ChangeColor =>
-        Change24h > 0 ? "#8FCB9B" : Change24h < 0 ? "#E09A9A" : "#8A9099";
+        Change24h > 0 ? Theming.OkHex : Change24h < 0 ? Theming.DangerHex : Theming.MutedHex;
 
     /// <summary>The coin's price line over the market window, drawn in the row (from the market list).</summary>
     public System.Collections.Generic.List<Avalonia.Point> Spark { get; init; } = new();
@@ -777,7 +777,7 @@ public sealed record ActivityRowViewModel(
     public string IconColor => Kind switch
     {
         "Received" => "UmPos",
-        "Sent" => "#E58A8A",
+        "Sent" => Theming.DangerHex,
         "Settings" => "UmTextDim",
         _ => "UmAccentBright",
     };
@@ -842,13 +842,13 @@ public sealed record ActivityRowViewModel(
     /// theme/settings/security/sync housekeeping muted.</summary>
     public string KindColor => Kind switch
     {
-        "Sent" => "#E08A8A",
+        "Sent" => Theming.DangerHex,
         "Received" => "#5AC8B4",
         "Connected" => "#5AC8B4",
         "Swap" => "#8A5FD6",
         "Staked" => "#5FA8D3",
-        "Theme" => "#E7CA83",
-        _ => "#8A9099",
+        "Theme" => Theming.WarnHex,
+        _ => Theming.MutedHex,
     };
 
     // ---- Confirmation status (roadmap §6: pending / confirmed / failed) ----
@@ -862,9 +862,9 @@ public sealed record ActivityRowViewModel(
     /// <summary>Amber for in-flight, red for failed, teal for confirmed — read the outcome at a glance.</summary>
     public string StatusColor => Status switch
     {
-        "Pending" => "#E7CA83",
-        "Refunded" => "#E7CA83",   // the money is back; the swap did not happen
-        "Failed" => "#E08A8A",
+        "Pending" => Theming.WarnHex,
+        "Refunded" => Theming.WarnHex,   // the money is back; the swap did not happen
+        "Failed" => Theming.DangerHex,
         _ => "#5AC8B4",
     };
 
@@ -902,7 +902,7 @@ public sealed record NewsItemViewModel(string Tag, string TitleText, string Body
     /// <summary>Tag accent colour, so update/security/guide read at a glance.</summary>
     public string TagColor => Tag switch
     {
-        "SECURITY" => "#E7CA83",
+        "SECURITY" => Theming.WarnHex,
         "GUIDE" => "#5AC8B4",
         _ => "#8A5FD6",
     };
@@ -942,7 +942,7 @@ public sealed record MarketRowViewModel(
     /// <summary>Filled star when watched, hollow when not — the whole control is one toggle.</summary>
     public string WatchGlyph => IsWatched ? "★" : "☆";
 
-    public string WatchColor => IsWatched ? "#E7CA83" : "#8A9099";
+    public string WatchColor => IsWatched ? Theming.WarnHex : Theming.MutedHex;
 
     public string PriceLabel => HasPrice ? Fx.Price(Price) : "—";
 
@@ -951,14 +951,14 @@ public sealed record MarketRowViewModel(
         : "";
 
     public string ChangeColor =>
-        !HasPrice ? "#8A9099" : Change24h > 0 ? "#8FCB9B" : Change24h < 0 ? "#E09A9A" : "#8A9099";
+        !HasPrice ? Theming.MutedHex : Change24h > 0 ? Theming.OkHex : Change24h < 0 ? Theming.DangerHex : Theming.MutedHex;
 
     /// <summary>What this wallet holds of the coin ("2,1974 SOL · $258,19"), set by the view model from
     /// the read balances; null when nothing is held.</summary>
     public string? Held { get; init; }
 
     public string Accepts => Held ?? Umbrella.Wallet.App.Loc.Instance[IsSupported ? "market.canReceive" : "market.notYet"];
-    public string AcceptsColor => Held is not null ? "#E8E8EE" : IsSupported ? "#8FCB9B" : "#8A9099";
+    public string AcceptsColor => Held is not null ? "#E8E8EE" : IsSupported ? Theming.OkHex : Theming.MutedHex;
 
     /// <summary>Inline sparkline drawn in every row, so no coin is left without a chart.</summary>
     public System.Collections.Generic.List<Avalonia.Point> Spark { get; init; } = new();
@@ -1008,7 +1008,7 @@ public sealed record SendSimulationRow(string Label, string Amount, string Hint,
 public sealed record PrivacyFindingVm(string Text, string Limit, bool IsStrength)
 {
     public string Glyph => IsStrength ? "✓" : "!";
-    public string Color => IsStrength ? "#8FCB9B" : "#E7CA83";
+    public string Color => IsStrength ? Theming.OkHex : Theming.WarnHex;
 }
 
 /// <summary>One address the wallet has handed out, and what the last complete scan found on it

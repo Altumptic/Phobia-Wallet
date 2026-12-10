@@ -30,13 +30,13 @@ public partial class MainViewModel
     /// without constructing a view model (which touches the vault and the network layer).</summary>
     public static string Publisher =>
         typeof(MainViewModel).Assembly.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company
-        ?? "the fear";
+        ?? "Altumptic";
 
     /// <summary>"Phobia Wallet 4.10.0" — the product name and version as the assembly declares them.</summary>
     public string AboutProductLine =>
         $"{typeof(MainViewModel).Assembly.GetCustomAttribute<AssemblyProductAttribute>()?.Product ?? "Phobia Wallet"} {CurrentVersion}";
 
-    /// <summary>"A product by the fear" — the maker's mark in words, beside the gold ghost.</summary>
+    /// <summary>"A product by Altumptic" — the maker's mark in words, beside the strata.</summary>
     public string AboutPublisherLine =>
         string.Format(Loc.Instance["about.byPublisher"], Publisher);
 

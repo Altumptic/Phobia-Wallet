@@ -10,7 +10,7 @@ namespace Umbrella.Wallet.App.ViewModels;
 public sealed record LeakFindingVm(string Text, bool IsProtected)
 {
     public string Glyph => IsProtected ? "✓" : "•";
-    public string Color => IsProtected ? "#8FCB9B" : "#E7CA83";
+    public string Color => IsProtected ? Theming.OkHex : Theming.WarnHex;
 }
 
 /// <summary>

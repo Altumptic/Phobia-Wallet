@@ -54,12 +54,12 @@
         <Button Classes="primary" HorizontalAlignment="Left" IsEnabled="{Binding !IsBusy}"
                 Content="{Binding [watch.psbt.make], Source={x:Static app:Loc.Instance}}" Command="{Binding MakeWatchPsbtCommand}"/>
         <Border IsVisible="{Binding WatchPsbtError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                Background="#2A1618" BorderBrush="#7A3034" BorderThickness="1" CornerRadius="8" Padding="12,9">
-          <TextBlock Text="{Binding WatchPsbtError}" Foreground="#E09A9A" TextWrapping="Wrap" FontSize="12"/>
+                Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}" BorderThickness="1" CornerRadius="8" Padding="12,9">
+          <TextBlock Text="{Binding WatchPsbtError}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>
         </Border>
         <StackPanel Spacing="8" IsVisible="{Binding HasWatchPsbt}">
           <TextBlock Text="{Binding WatchPsbtSummary}" FontSize="12.5" TextWrapping="Wrap"/>
-          <TextBlock IsVisible="{Binding WatchPsbtNoOrigin}" Foreground="#E7CA83" FontSize="11.5" TextWrapping="Wrap"
+          <TextBlock IsVisible="{Binding WatchPsbtNoOrigin}" Foreground="{DynamicResource UmWarn}" FontSize="11.5" TextWrapping="Wrap"
                      Text="{Binding [watch.psbt.noOrigin], Source={x:Static app:Loc.Instance}}"/>
           <TextBox Classes="mono" Text="{Binding WatchPsbtText}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120" FontSize="11"/>
           <WrapPanel>
@@ -114,26 +114,26 @@
         <StackPanel Spacing="4" IsVisible="{Binding IsMemoChain}">
           <TextBlock Classes="eyebrow" Text="{Binding [send.memoLabel], Source={x:Static app:Loc.Instance}}"/>
           <TextBox Text="{Binding SendMemo}" Watermark="{Binding [send.memoPh], Source={x:Static app:Loc.Instance}}"/>
-          <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="#E7CA83"
+          <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource UmWarn}"
                      Text="{Binding [send.memoHint], Source={x:Static app:Loc.Instance}}"/>
         </StackPanel>
         <!-- XRP's destination tag does the same job for an exchange deposit, as a number. -->
         <StackPanel Spacing="4" IsVisible="{Binding IsDestinationTagChain}">
           <TextBlock Classes="eyebrow" Text="{Binding [send.tagLabel], Source={x:Static app:Loc.Instance}}"/>
           <TextBox Text="{Binding SendMemo}" Watermark="{Binding [send.tagPh], Source={x:Static app:Loc.Instance}}"/>
-          <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="#E7CA83"
+          <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource UmWarn}"
                      Text="{Binding [send.tagHint], Source={x:Static app:Loc.Instance}}"/>
         </StackPanel>
 
         <!-- Network-check-on-paste: advisory only, but flags a destination that doesn't look
              like the selected network before any funds move. -->
         <Border IsVisible="{Binding SendAddressWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                Background="#2A2416" BorderBrush="#7A6230" BorderThickness="1" CornerRadius="8" Padding="12,9">
+                Background="{DynamicResource UmWarnBg}" BorderBrush="{DynamicResource UmWarnEdge}" BorderThickness="1" CornerRadius="8" Padding="12,9">
           <!-- Grid (Auto icon, * text) so a long warning wraps inside the card instead of
                running off the right edge. -->
           <Grid ColumnDefinitions="Auto,*">
-            <TextBlock Text="⚠" Foreground="#E7CA83" VerticalAlignment="Top" Margin="0,0,8,0"/>
-            <TextBlock Grid.Column="1" Text="{Binding SendAddressWarning}" Foreground="#D8C79A"
+            <TextBlock Text="⚠" Foreground="{DynamicResource UmWarn}" VerticalAlignment="Top" Margin="0,0,8,0"/>
+            <TextBlock Grid.Column="1" Text="{Binding SendAddressWarning}" Foreground="{DynamicResource UmWarn}"
                        TextWrapping="Wrap" FontSize="11.5"/>
           </Grid>
         </Border>
@@ -143,8 +143,8 @@
         <Border IsVisible="{Binding SendKnownContactShown}" CornerRadius="8" Padding="12,8"
                 Background="#1622C55E" BorderThickness="1" BorderBrush="#2F7D53">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="✓" Foreground="#7DCF8F" FontWeight="Bold" VerticalAlignment="Center"/>
-            <TextBlock Text="{Binding SendKnownContact}" Foreground="#9FE0B1" FontSize="12"
+            <TextBlock Text="✓" Foreground="{DynamicResource UmOk}" FontWeight="Bold" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding SendKnownContact}" Foreground="{DynamicResource UmOk}" FontSize="12"
                        TextWrapping="Wrap" VerticalAlignment="Center"/>
           </StackPanel>
         </Border>
@@ -421,18 +421,18 @@
                 </StackPanel>
 
                 <TextBlock IsVisible="{Binding PrivateSendReady}" FontSize="11.5" TextWrapping="Wrap"
-                           Foreground="#8FCB9B"
+                           Foreground="{DynamicResource UmOk}"
                            Text="{Binding [psend.ready], Source={x:Static app:Loc.Instance}}"/>
 
                 <!-- What it cannot change. Never hidden, never empty. -->
                 <StackPanel Spacing="5">
-                  <TextBlock Classes="eyebrow" Foreground="#E7CA83"
+                  <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmWarn}"
                              Text="{Binding [psend.cannot], Source={x:Static app:Loc.Instance}}"/>
                   <ItemsControl ItemsSource="{Binding PrivateSendLimits}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="x:String">
                         <Grid ColumnDefinitions="Auto,*" Margin="0,2,0,0">
-                          <TextBlock Text="•" Foreground="#E7CA83"
+                          <TextBlock Text="•" Foreground="{DynamicResource UmWarn}"
                                      VerticalAlignment="Top" Margin="0,0,8,0" FontSize="11.5"/>
                           <TextBlock Grid.Column="1" Text="{Binding}" FontSize="11" TextWrapping="Wrap"
                                      Foreground="{DynamicResource UmTextDim}"/>
@@ -452,8 +452,8 @@
         </Expander>
 
         <Border IsVisible="{Binding HasSendError}"
-                Background="#2A1618" BorderBrush="#7A3034" BorderThickness="1" CornerRadius="8" Padding="12,9">
-          <SelectableTextBlock Text="{Binding SendErrorShown}" Foreground="#E09A9A" TextWrapping="Wrap" FontSize="12"/>
+                Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}" BorderThickness="1" CornerRadius="8" Padding="12,9">
+          <SelectableTextBlock Text="{Binding SendErrorShown}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>
         </Border>
         <!-- One button: it reads the fee and opens the review over the page (SendSheet). -->
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">

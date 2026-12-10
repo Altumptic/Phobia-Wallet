@@ -1,7 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="clr-namespace:Umbrella.Wallet.App"
-        xmlns:controls="using:Umbrella.Wallet.App.Controls"
         x:Class="Umbrella.Wallet.App.Views.SplashWindow"
         Width="480" Height="400"
         SystemDecorations="None"
@@ -12,22 +11,97 @@
         TransparencyLevelHint="Transparent"
         Background="Transparent">
 
-  <!-- Small animated intro window. Transparent window + a rounded Border give real rounded corners
-       (the sharp square edges came from a solid window). The Phobia crystal scales + fades in over a
-       breathing glow and the crystal mountains, then App.axaml.cs reveals the main window and closes
-       this one. -->
-  <Border CornerRadius="28" Background="{DynamicResource UmBg}" BorderBrush="{DynamicResource UmTileEdge}" BorderThickness="1"
-          BoxShadow="0 26 70 -22 #B3000000" ClipToBounds="True">
+  <!-- The Altumptic intro: the three strata draw themselves from the ground up, the clay core settles
+       in, and the product's name rises under them. About 1.3 s, then App.axaml.cs opens the wallet. -->
+  <Window.Styles>
+    <Style Selector="Path.stratum">
+      <Setter Property="StrokeThickness" Value="40"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+      <Setter Property="StrokeJoin" Value="Round"/>
+      <Setter Property="Stroke" Value="{DynamicResource UmText}"/>
+    </Style>
+    <!-- Dash lengths are in stroke widths: each line is one dash exactly as long as itself, slid in. -->
+    <Style Selector="Path#Outer">
+      <Setter Property="StrokeDashArray" Value="19.1,60"/>
+      <Style.Animations>
+        <Animation Duration="0:0:0.62" Easing="CubicEaseInOut" FillMode="Both">
+          <KeyFrame Cue="0%"><Setter Property="StrokeDashOffset" Value="19.1"/><Setter Property="Opacity" Value="0"/></KeyFrame>
+          <KeyFrame Cue="6%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="StrokeDashOffset" Value="0"/><Setter Property="Opacity" Value="1"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Path#Inner">
+      <Setter Property="StrokeDashArray" Value="11.9,60"/>
+      <Style.Animations>
+        <Animation Duration="0:0:0.55" Delay="0:0:0.22" Easing="CubicEaseInOut" FillMode="Both">
+          <KeyFrame Cue="0%"><Setter Property="StrokeDashOffset" Value="11.9"/><Setter Property="Opacity" Value="0"/></KeyFrame>
+          <KeyFrame Cue="8%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="StrokeDashOffset" Value="0"/><Setter Property="Opacity" Value="1"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Path#Core">
+      <Setter Property="RenderTransformOrigin" Value="48%,76%"/>
+      <Style.Animations>
+        <Animation Duration="0:0:0.42" Delay="0:0:0.62" Easing="BackEaseOut" FillMode="Both">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="ScaleTransform.ScaleX" Value="0.1"/><Setter Property="ScaleTransform.ScaleY" Value="0.1"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="ScaleTransform.ScaleX" Value="1"/><Setter Property="ScaleTransform.ScaleY" Value="1"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="TextBlock.rise">
+      <Style.Animations>
+        <Animation Duration="0:0:0.45" Delay="0:0:0.58" Easing="CubicEaseOut" FillMode="Both">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="14"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="StackPanel.maker">
+      <Style.Animations>
+        <Animation Duration="0:0:0.4" Delay="0:0:0.8" Easing="CubicEaseOut" FillMode="Both">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <!-- A clay rule that draws out across the bottom edge for as long as the wallet is loading. -->
+    <Style Selector="Border.progress">
+      <Style.Animations>
+        <Animation Duration="0:0:1.3" Easing="CubicEaseInOut" FillMode="Both">
+          <KeyFrame Cue="0%"><Setter Property="Width" Value="0"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Width" Value="480"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </Window.Styles>
+
+  <Border CornerRadius="24" Background="{DynamicResource UmBg}" BorderBrush="{DynamicResource UmBorder3}" BorderThickness="1"
+          BoxShadow="0 26 70 -26 #80000000" ClipToBounds="True">
     <Panel>
-      <controls:CrystalRidge Height="120" VerticalAlignment="Bottom"/>
-      <Ellipse Width="560" Height="560" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="splashGlow"/>
-      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18">
-        <controls:CrystalGem Width="150" Height="150" HorizontalAlignment="Center" Classes="splashLogo"/>
-        <TextBlock Text="PHOBIA WALLET" FontSize="23" FontWeight="SemiBold" LetterSpacing="6"
-                   HorizontalAlignment="Center" Foreground="{DynamicResource UmText}" Classes="splashTitle"/>
-        <TextBlock Text="{Binding [splash.tagline], Source={x:Static app:Loc.Instance}}" FontSize="13" HorizontalAlignment="Center"
-                   Foreground="{DynamicResource UmTextDim}" Classes="splashSub"/>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Viewbox Width="132" Height="132" HorizontalAlignment="Center">
+          <Canvas Width="506" Height="506">
+            <Path Name="Outer" Classes="stratum" Data="M 44,411 L 214,95 L 462,411"/>
+            <Path Name="Inner" Classes="stratum" Data="M 118.94,411 L 224.34,215.08 L 378.1,411"/>
+            <Path Name="Core" Data="M 193.89,411 L 234.69,335.16 L 294.2,411 Z" Fill="#D97757" Stroke="#D97757"
+                  StrokeThickness="40" StrokeJoin="Round"/>
+          </Canvas>
+        </Viewbox>
+        <TextBlock Classes="rise" Text="Phobia" FontFamily="{StaticResource UmSerif}" FontSize="46" FontWeight="Medium"
+                   Foreground="{DynamicResource UmText}" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+        <TextBlock Classes="rise" Text="{Binding [splash.tagline], Source={x:Static app:Loc.Instance}}" FontSize="13"
+                   Foreground="{DynamicResource UmTextDim}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
       </StackPanel>
+
+      <StackPanel Classes="maker" Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center"
+                  VerticalAlignment="Bottom" Margin="0,0,0,24">
+        <TextBlock Text="Altumptic" FontFamily="{StaticResource UmMakerFont}" FontSize="13" FontWeight="Bold"
+                   Foreground="{DynamicResource UmText}"/>
+      </StackPanel>
+
+      <Border Classes="progress" Height="3" Background="#D97757" HorizontalAlignment="Left" VerticalAlignment="Bottom"/>
     </Panel>
   </Border>
 </Window>

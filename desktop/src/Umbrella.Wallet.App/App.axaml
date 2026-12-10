@@ -59,6 +59,24 @@
             </Button>
         </DataTemplate>
 
+        <!-- Altumptic's type: Outfit for the interface, Newsreader for headings, Syne for the maker's
+             name. None of them has Cyrillic or Chinese, so those fall through to the system face. -->
+        <FontFamily x:Key="UmSans">avares://Umbrella.Wallet.App/Assets/fonts#Outfit, Segoe UI Variable, Segoe UI, AvaloniaSans</FontFamily>
+        <FontFamily x:Key="UmSerif">avares://Umbrella.Wallet.App/Assets/fonts#Newsreader, Georgia, Segoe UI, AvaloniaSans</FontFamily>
+        <FontFamily x:Key="UmMakerFont">avares://Umbrella.Wallet.App/Assets/fonts#Syne, Segoe UI, AvaloniaSans</FontFamily>
+        <SolidColorBrush x:Key="UmWarn" Color="#7A5200"/>
+        <SolidColorBrush x:Key="UmWarnEdge" Color="#D3AE55"/>
+        <SolidColorBrush x:Key="UmWarnBg" Color="#F7EBCB"/>
+        <SolidColorBrush x:Key="UmDanger" Color="#A12622"/>
+        <SolidColorBrush x:Key="UmDangerEdge" Color="#D9948F"/>
+        <SolidColorBrush x:Key="UmDangerBg" Color="#F7DEDB"/>
+        <SolidColorBrush x:Key="UmOk" Color="#1D7347"/>
+        <x:Double x:Key="UmScenery">0</x:Double>
+        <x:Double x:Key="UmHouseArt">0.09</x:Double>
+        <BoxShadows x:Key="UmCardShadow">0 10 28 -20 #40281E12</BoxShadows>
+        <BoxShadows x:Key="UmPanelShadow">0 6 16 -12 #30281E12</BoxShadows>
+        <BoxShadows x:Key="UmHeroCardShadow">0 12 32 -22 #48281E12</BoxShadows>
+
         <LinearGradientBrush x:Key="UmSignature" StartPoint="0%,0%" EndPoint="100%,100%">
             <GradientStop Offset="0" Color="#24C6FF"/>
             <GradientStop Offset="0.5" Color="#3478FF"/>
@@ -108,8 +126,8 @@
         <Style Selector="Window">
             <Setter Property="Background" Value="{DynamicResource UmBg}" />
             <Setter Property="Foreground" Value="{DynamicResource UmText}" />
-            <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI, AvaloniaSans" />
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontFamily" Value="{StaticResource UmSans}" />
+            <Setter Property="FontSize" Value="13.5" />
         </Style>
 
         <!-- Brand accent, reusable from markup -->
@@ -127,11 +145,9 @@
             <Setter Property="Foreground" Value="{DynamicResource UmTextMuted}" />
         </Style>
 
-        <!-- Headings. Once a book serif; Phobia sets them in the same clean sans as everything else,
-             just heavier — bold, quiet, nothing decorative. (The class keeps its old name so every
-             heading in the views follows without being touched.) -->
+        <!-- Headings, in the editorial serif. -->
         <Style Selector="TextBlock.serif">
-            <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI, AvaloniaSans" />
+            <Setter Property="FontFamily" Value="{StaticResource UmSerif}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
 
@@ -372,6 +388,34 @@
             <Setter Property="BorderBrush" Value="{DynamicResource UmAccent}" />
         </Style>
 
+        <!-- The home page's actions: pills. Sending and receiving filled with ink, the rest outlined. -->
+        <Style Selector="Button.quiet">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource UmText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource UmBorder3}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="Padding" Value="22,11"/>
+            <Setter Property="MinWidth" Value="132"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+        </Style>
+        <Style Selector="Button.quiet:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource UmHover}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UmText}"/>
+        </Style>
+        <Style Selector="Button.quiet.main">
+            <Setter Property="Background" Value="{DynamicResource UmText}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UmInverseText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource UmText}"/>
+        </Style>
+        <Style Selector="Button.quiet.main:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource UmAccent}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UmAccentText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource UmAccent}"/>
+        </Style>
+
         <!-- Primary: solid, bold — the single strongest call to action on a screen. -->
         <!-- Primary now carries the theme's accent (auto-contrast label), so each theme restyles the
              main call-to-action, not just the neutrals — orange on The fear, cyan on Blue, and so on. -->
@@ -447,9 +491,9 @@
 
         <!-- Danger: destructive actions (delete vault). -->
         <Style Selector="Button.danger">
-            <Setter Property="Background" Value="#241416" />
-            <Setter Property="Foreground" Value="#F0A8A8" />
-            <Setter Property="BorderBrush" Value="#5E2A2E" />
+            <Setter Property="Background" Value="{DynamicResource UmDangerBg}" />
+            <Setter Property="Foreground" Value="{DynamicResource UmDanger}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource UmDangerEdge}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
         <Style Selector="Button.danger /template/ ContentPresenter">
@@ -460,7 +504,7 @@
             </Setter>
         </Style>
         <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#3A1A1E" />
+            <Setter Property="Background" Value="{DynamicResource UmDangerBg}" />
         </Style>
 
         <!-- Quick action tile: used on the Portfolio row. Glassy, like the ghost buttons. -->
@@ -797,11 +841,11 @@
         </Style>
         <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource UmHover}" />
-            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="{DynamicResource UmText}" />
         </Style>
         <Style Selector="ComboBoxItem:selected /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource UmAccentSel}" />
-            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="{DynamicResource UmText}" />
         </Style>
 
         <!-- Inputs: subtle by default, bright focus ring so typing feels responsive. -->
@@ -886,11 +930,11 @@
         <Style Selector="Border.card">
             <Setter Property="BorderBrush" Value="{DynamicResource UmCardEdge}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="26" />
+            <Setter Property="CornerRadius" Value="16" />
             <Setter Property="Padding" Value="24" />
             <!-- Matte-glass: a bright hairline at the top edge + a soft, deep drop shadow so the card
                  floats above the navy ground like frosted glass. -->
-            <Setter Property="BoxShadow" Value="inset 0 1 0 0 #12FFFFFF, 0 20 48 -16 #66000914" />
+            <Setter Property="BoxShadow" Value="{DynamicResource UmCardShadow}" />
             <Setter Property="Background">
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                     <GradientStop Offset="0" Color="{DynamicResource UmCardTop}" />
@@ -905,7 +949,7 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="BorderBrush" Value="{DynamicResource UmAccentDim}" />
             <Setter Property="Background" Value="{DynamicResource UmHeroGradient}" />
-            <Setter Property="BoxShadow" Value="inset 0 1 0 0 #1FFFFFFF, 0 24 60 -20 #7300060F" />
+            <Setter Property="BoxShadow" Value="{DynamicResource UmHeroCardShadow}" />
         </Style>
 
         <Style Selector="Border.hairline">
@@ -915,7 +959,7 @@
             <Setter Property="Background" Value="{DynamicResource UmBgAlt}" />
             <!-- Lift the panel off the page so the layout reads as stacked cards, not flat text.
                  Kept soft with a negative spread so it stays subtle on small pill containers too. -->
-            <Setter Property="BoxShadow" Value="0 8 22 -8 #4A000000" />
+            <Setter Property="BoxShadow" Value="{DynamicResource UmPanelShadow}" />
         </Style>
 
         <!-- Section fade+rise on switch. Applied to the top-level panel of each workspace

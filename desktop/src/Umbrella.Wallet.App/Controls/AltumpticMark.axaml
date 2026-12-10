@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Umbrella.Wallet.App.Controls.AltumpticMark"
+             AutomationProperties.Name="Altumptic">
+  <!-- The Altumptic "Strata" mark, from the brand's mark.svg (viewBox 8 -11 506 506). The strokes
+       take the theme's ink so it reads on paper and on dark; the core is always the brand's clay. -->
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="506" Height="506">
+      <Path Data="M 44,411 L 214,95 L 462,411" Stroke="{DynamicResource UmText}" StrokeThickness="40"
+            StrokeLineCap="Round" StrokeJoin="Round"/>
+      <Path Data="M 118.94,411 L 224.34,215.08 L 378.1,411" Stroke="{DynamicResource UmText}" StrokeThickness="40"
+            StrokeLineCap="Round" StrokeJoin="Round"/>
+      <Path Data="M 193.89,411 L 234.69,335.16 L 294.2,411 Z" Fill="#D97757" Stroke="#D97757" StrokeThickness="40"
+            StrokeJoin="Round"/>
+    </Canvas>
+  </Viewbox>
+</UserControl>

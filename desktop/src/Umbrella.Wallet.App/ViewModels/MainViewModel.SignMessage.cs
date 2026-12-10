@@ -69,7 +69,7 @@ public partial class MainViewModel
     [ObservableProperty] private bool _verifyMsgOk;
 
     /// <summary>Green when the last check passed, red when it didn't — the string is auto-converted to a brush.</summary>
-    public string VerifyMsgColor => VerifyMsgOk ? "#8FCB9B" : "#E09A9A";
+    public string VerifyMsgColor => VerifyMsgOk ? Theming.OkHex : Theming.DangerHex;
     partial void OnVerifyMsgOkChanged(bool value) => OnPropertyChanged(nameof(VerifyMsgColor));
 
     [RelayCommand]

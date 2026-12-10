@@ -23,7 +23,7 @@ public sealed class PublisherAttributionTests
     public void The_assembly_names_the_fear_as_publisher()
     {
         var company = App.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company;
-        Assert.Equal("the fear", company);
+        Assert.Equal("Altumptic", company);   // the brand; the copyright below names who holds the rights
 
         // The view model reads the same metadata rather than hardcoding a second copy that could drift.
         Assert.Equal(company, MainViewModel.Publisher);
@@ -57,8 +57,8 @@ public sealed class PublisherAttributionTests
                    + File.ReadAllText(Path.Combine(views, "Pages", "OnboardingView.axaml"))
                    + File.ReadAllText(Path.Combine(views, "Pages", "SettingsPage.axaml"));
 
-        Assert.Contains("the fear", xaml, StringComparison.Ordinal);
-        Assert.Contains("FearMark", xaml, StringComparison.Ordinal);
+        Assert.Contains("Altumptic", xaml, StringComparison.Ordinal);
+        Assert.Contains("AltumpticMark", xaml, StringComparison.Ordinal);
 
         // And Settings carries the About card, which states the publisher from assembly metadata
         // rather than from a literal somebody could edit in one place and forget in the other.

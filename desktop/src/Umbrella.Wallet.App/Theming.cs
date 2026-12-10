@@ -25,11 +25,13 @@ public static class Theming
     /// </summary>
     public static IReadOnlyList<ThemeOption> Themes { get; } =
     [
+        new("altumptic", "Altumptic · paper"),
+        new("altumptic-dark", "Altumptic · ink"),
         new("phobia", "Phobia · midnight violet"),
         new("umbrella", "Honey gold · light on black"),
         new("navy", "Navy · the classic blue"),
         new("ice", "Ice · Phobia blue"),
-        new("purple", "The fear · monochrome noir"),
+        new("purple", "Noir · monochrome"),
         new("signal", "Ember · crimson editorial"),
         new("black", "Void · electric OLED"),
         new("sunset", "Sunset · dusk gradient"),
@@ -54,7 +56,28 @@ public static class Theming
 
     private static readonly Dictionary<string, string[]> Palettes = new()
     {
-        // Phobia — the signature look, and the default. Bold and quiet: a near-black page with a breath of
+        // Altumptic — the house style and the default: warm paper, near-black ink, one clay accent, as on
+        // altumptic's own pages. Flat surfaces on hairline edges; no glow, no gradient. White labels sit on
+        // the clay ink at 5.6:1.
+        // bg        bgAlt      card       input      cardAlt    hover      bd         bd2        bd3        accent     accentBr   accentHv   accentSel  accentDim  text       textSoft   textDim    textMut    pos        inverse    inverseHv  inverseTx
+        ["altumptic"] =
+        [
+            "#ECEAE4", "#E4E1D9", "#FBF9F5", "#F4F2EC", "#EFECE5", "#E6E2D9",
+            "#DDD9CF", "#CDC8BC", "#B5AFA2",
+            "#A24E2D", "#A24E2D", "#8A4125", "#F1DDD3", "#EDD9CE",
+            "#141413", "#33322E", "#52504A", "#66645C", "#1D7347",
+            "#141413", "#000000", "#F4F2EC",
+        ],
+        // The same house in the dark: ink paper, ivory type, the brand's clay.
+        ["altumptic-dark"] =
+        [
+            "#141413", "#191917", "#1F1E1C", "#1A1A18", "#272624", "#302E2B",
+            "#2E2C29", "#3B3935", "#4F4C45",
+            "#D97757", "#D97757", "#E48E71", "#46281C", "#33201A",
+            "#F0EEE6", "#D8D5CB", "#ABA9A0", "#8F8D85", "#6FCF97",
+            "#F0EEE6", "#FFFFFF", "#141413",
+        ],
+        // Phobia — the product's midnight violet, the default until the Altumptic style. Bold and quiet: a near-black page with a breath of
         // violet in it, dark charcoal cards on hairline edges, one violet accent taken from the crystal's
         // deep facets (white labels on it, 6.3:1), the crystal's own blue kept for the logos. Everything
         // else is left out on purpose.
@@ -282,8 +305,21 @@ public static class Theming
 
     public static string Current { get; private set; } = DefaultTheme;
 
-    /// <summary>The theme a fresh install opens in — Phobia's midnight violet.</summary>
-    public const string DefaultTheme = "phobia";
+    // The colours that mean something, readable on the page they are on: pale on the dark themes,
+    // deep on paper (each at least 4.5:1 on the Altumptic card).
+    public static string WarnHex => IsLightTheme(Current) ? "#7A5200" : "#E7CA83";
+    public static string DangerHex => IsLightTheme(Current) ? "#A12622" : "#E09A9A";
+    public static string OkHex => IsLightTheme(Current) ? "#1D7347" : "#8FCB9B";
+    public static string MutedHex => IsLightTheme(Current) ? "#66645C" : "#8A9099";
+
+    /// <summary>The theme a fresh install opens in — the Altumptic house style.</summary>
+    public const string DefaultTheme = "altumptic";
+
+    /// <summary>The product's own midnight-violet theme, with its own crystal blues and finish.</summary>
+    private const string PhobiaTheme = "phobia";
+
+    /// <summary>The house themes are flat: paper and ink, without glows or gradient surfaces.</summary>
+    private static bool IsHouseTheme(string id) => id is "altumptic" or "altumptic-dark";
 
     /// <summary>Light themes need dark artwork; the solid-white logo would vanish. Decided from the
     /// palette's own background rather than a hardcoded id — the id this used to compare against
@@ -363,7 +399,7 @@ public static class Theming
         }
 
         if (GradientThemes.Contains(id)) resources["UmBg"] = GradientBackground(id);
-        else if (!IsLightTheme(id)) resources["UmBg"] = AccentGlow(palette);
+        else if (!IsLightTheme(id) && !IsHouseTheme(id)) resources["UmBg"] = AccentGlow(palette);
 
         // Card sheen: a GradientStop binds a Color, not a Brush, so these are published separately.
         // Derived from the card colour so every theme keeps the same subtle top-down lift. A light
@@ -391,7 +427,7 @@ public static class Theming
 
         // The crystal logo and the crystals behind the window (Controls/CrystalArt) keep their own blues
         // on the Phobia theme and take this theme's hue everywhere else; transparent means "as drawn".
-        resources["UmCrystalTint"] = id == DefaultTheme ? Colors.Transparent : accent;
+        resources["UmCrystalTint"] = id == PhobiaTheme ? Colors.Transparent : accent;
 
         // A soft fill in this theme's colours for marks drawn as a silhouette: light where it catches
         // the light, the accent through the middle, deeper at the far edge.
@@ -438,10 +474,40 @@ public static class Theming
         hero.GradientStops.Add(new GradientStop(heroCard, 0.0));
         hero.GradientStops.Add(new GradientStop(heroTint, 0.55));
         hero.GradientStops.Add(new GradientStop(heroEnd, 1.0));
-        resources["UmHeroGradient"] = hero;
+        IBrush surface = IsHouseTheme(id) ? new SolidColorBrush(heroCard) : hero;
+        resources["UmHeroGradient"] = surface;
 
-        PublishSignature(resources, palette, hero, accent);
-        if (id == DefaultTheme) PublishPhobiaSignature(resources);
+        PublishSignature(resources, palette, surface, accent);
+        if (id == PhobiaTheme) PublishPhobiaSignature(resources);
+
+        resources["UmWarn"] = new SolidColorBrush(Color.Parse(light ? "#7A5200" : "#E7CA83"));
+        resources["UmWarnEdge"] = new SolidColorBrush(Color.Parse(light ? "#D3AE55" : "#7A6230"));
+        resources["UmWarnBg"] = new SolidColorBrush(Color.Parse(light ? "#F7EBCB" : "#2A2418"));
+        resources["UmDanger"] = new SolidColorBrush(Color.Parse(light ? "#A12622" : "#E09A9A"));
+        resources["UmDangerEdge"] = new SolidColorBrush(Color.Parse(light ? "#D9948F" : "#7A3034"));
+        resources["UmDangerBg"] = new SolidColorBrush(Color.Parse(light ? "#F7DEDB" : "#2A1618"));
+        resources["UmOk"] = new SolidColorBrush(Color.Parse(light ? "#1D7347" : "#8FCB9B"));
+
+        // The crystal scenery belongs to the product's own themes. The house style shows its mark instead.
+        resources["UmScenery"] = IsHouseTheme(id) ? 0.0 : 1.0;
+        resources["UmHouseArt"] = IsHouseTheme(id) ? 0.09 : 0.0;
+        if (IsHouseTheme(id))
+        {
+            resources["UmHeroShade"] = Colors.Transparent;
+            resources["UmHeroShadeClear"] = Colors.Transparent;
+            resources["UmHeroWash"] = Brushes.Transparent;
+            resources["UmGlowSoft"] = Color.FromArgb(0x00, accent.R, accent.G, accent.B);
+            resources["UmNavActiveFill"] = new SolidColorBrush(accent) { Opacity = 0.12 };
+        }
+
+        // Shadows: deep and blue-black behind the glass of the dark themes; on paper only a faint lift.
+        resources["UmCardShadow"] = BoxShadows.Parse(light
+            ? "0 10 28 -20 #40281E12"
+            : "inset 0 1 0 0 #12FFFFFF, 0 20 48 -16 #66000914");
+        resources["UmPanelShadow"] = BoxShadows.Parse(light ? "0 6 16 -12 #30281E12" : "0 8 22 -8 #4A000000");
+        resources["UmHeroCardShadow"] = BoxShadows.Parse(light
+            ? "0 12 32 -22 #48281E12"
+            : "inset 0 1 0 0 #1FFFFFFF, 0 24 60 -20 #7300060F");
 
         // The application's own defaults for these keys (App.axaml) would win over a merged dictionary,
         // so they step aside the first time; from then on the theme lives only in its dictionary.
@@ -454,6 +520,11 @@ public static class Theming
         if (at >= 0) app.MergedDictionaries[at] = resources;
         else app.MergedDictionaries.Add(resources);
         _applied = resources;
+
+        // The toolkit's own controls (check boxes, pop-ups, scroll bars) follow the page.
+        Application.Current!.RequestedThemeVariant = light
+            ? Avalonia.Styling.ThemeVariant.Light
+            : Avalonia.Styling.ThemeVariant.Dark;
 
         Current = id;
     }

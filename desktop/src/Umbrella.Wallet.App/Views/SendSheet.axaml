@@ -58,14 +58,14 @@
             </StackPanel>
 
             <!-- Anything worth stopping for comes BEFORE the button, in amber - not under ten other lines. -->
-            <Border IsVisible="{Binding HasSendReviewWarnings}" Background="#2A2416" BorderBrush="#7A6230"
+            <Border IsVisible="{Binding HasSendReviewWarnings}" Background="{DynamicResource UmWarnBg}" BorderBrush="{DynamicResource UmWarnEdge}"
                     BorderThickness="1" CornerRadius="10" Padding="12,9">
               <ItemsControl ItemsSource="{Binding SendSimulationWarnings}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="x:String">
                     <Grid ColumnDefinitions="Auto,*" Margin="0,2">
-                      <TextBlock Text="⚠" Foreground="#E7CA83" VerticalAlignment="Top" Margin="0,0,8,0"/>
-                      <TextBlock Grid.Column="1" Text="{Binding}" Foreground="#E7CA83" FontSize="12" TextWrapping="Wrap"/>
+                      <TextBlock Text="⚠" Foreground="{DynamicResource UmWarn}" VerticalAlignment="Top" Margin="0,0,8,0"/>
+                      <TextBlock Grid.Column="1" Text="{Binding}" Foreground="{DynamicResource UmWarn}" FontSize="12" TextWrapping="Wrap"/>
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -83,7 +83,7 @@
               </Border>
               <StackPanel Spacing="2" IsVisible="{Binding HasSendReviewMemo}" Margin="0,4,0,0">
                 <TextBlock Classes="eyebrow" Foreground="{DynamicResource UmTextMuted}" Text="{Binding SendReviewMemoCaption}"/>
-                <SelectableTextBlock Classes="mono" FontSize="12" TextWrapping="Wrap" Foreground="#E7CA83" Text="{Binding SendReviewMemo}"/>
+                <SelectableTextBlock Classes="mono" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource UmWarn}" Text="{Binding SendReviewMemo}"/>
               </StackPanel>
             </StackPanel>
 
@@ -117,7 +117,7 @@
               <StackPanel Spacing="10" Margin="0,6,0,0">
                 <TextBlock IsVisible="{Binding HasSendSimulation}" Classes="mono" FontSize="11.5" TextWrapping="Wrap"
                            Foreground="{DynamicResource UmTextDim}" Text="{Binding SendQuoteFee}"/>
-                <TextBlock FontSize="12" Foreground="#D8C79A" TextWrapping="Wrap" Text="{Binding SendReviewDebit}"/>
+                <TextBlock FontSize="12" Foreground="{DynamicResource UmWarn}" TextWrapping="Wrap" Text="{Binding SendReviewDebit}"/>
 
                 <!-- Privacy Radar (local, offline): what this send does to YOUR on-chain privacy. -->
                 <Border IsVisible="{Binding HasSendPrivacy}" CornerRadius="8" Padding="12,10"
@@ -170,7 +170,7 @@
 
             <!-- Tor off and the kill-switch off: this broadcast would show the node your own address. -->
             <Border IsVisible="{Binding ShowSendClearnetNote}" CornerRadius="8" Padding="12,9"
-                    Background="#22000000" BorderThickness="1" BorderBrush="#7A6230">
+                    Background="#22000000" BorderThickness="1" BorderBrush="{DynamicResource UmWarnEdge}">
               <Grid ColumnDefinitions="Auto,*">
                 <TextBlock Text="🧅" VerticalAlignment="Top" Margin="0,0,8,0"/>
                 <TextBlock Grid.Column="1" Text="{Binding [send.clearnetNote], Source={x:Static app:Loc.Instance}}"
@@ -178,9 +178,9 @@
               </Grid>
             </Border>
 
-            <Border IsVisible="{Binding HasSendError}" Background="#2A1618" BorderBrush="#7A3034"
+            <Border IsVisible="{Binding HasSendError}" Background="{DynamicResource UmDangerBg}" BorderBrush="{DynamicResource UmDangerEdge}"
                     BorderThickness="1" CornerRadius="8" Padding="12,9">
-              <SelectableTextBlock Text="{Binding SendErrorShown}" Foreground="#E09A9A" TextWrapping="Wrap" FontSize="12"/>
+              <SelectableTextBlock Text="{Binding SendErrorShown}" Foreground="{DynamicResource UmDanger}" TextWrapping="Wrap" FontSize="12"/>
             </Border>
 
             <!-- The password once more before anything is signed (Settings → Security). Enter confirms. -->
@@ -275,13 +275,13 @@
                 </StackPanel>
 
                 <!-- An unclear ending says exactly what is and is not known. -->
-                <Border IsVisible="{Binding SendReceipt.HasNote}" Background="#2A2416" BorderBrush="#7A6230"
+                <Border IsVisible="{Binding SendReceipt.HasNote}" Background="{DynamicResource UmWarnBg}" BorderBrush="{DynamicResource UmWarnEdge}"
                         BorderThickness="1" CornerRadius="10" Padding="12,9">
                   <StackPanel Spacing="5">
-                    <SelectableTextBlock Text="{Binding SendReceipt.Note}" Foreground="#E7CA83" FontSize="12" TextWrapping="Wrap"/>
+                    <SelectableTextBlock Text="{Binding SendReceipt.Note}" Foreground="{DynamicResource UmWarn}" FontSize="12" TextWrapping="Wrap"/>
                     <!-- What the server (or the silence) actually said, for whoever needs the exact words. -->
                     <SelectableTextBlock IsVisible="{Binding SendReceipt.HasDetail}" Text="{Binding SendReceipt.DetailShown}"
-                                         Foreground="#B9A873" FontSize="10.5" TextWrapping="Wrap"/>
+                                         Foreground="{DynamicResource UmWarn}" FontSize="10.5" TextWrapping="Wrap"/>
                   </StackPanel>
                 </Border>
 
@@ -389,7 +389,7 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <TextBlock IsVisible="{Binding SendLeakHasAvoidable}" FontSize="11.5" Foreground="#E7CA83"
+                  <TextBlock IsVisible="{Binding SendLeakHasAvoidable}" FontSize="11.5" Foreground="{DynamicResource UmWarn}"
                              TextWrapping="Wrap" Text="{Binding [leak.avoidable], Source={x:Static app:Loc.Instance}}"/>
                 </StackPanel>
               </Expander>

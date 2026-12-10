@@ -712,16 +712,44 @@ public sealed class PublicChainBalanceClient
             : null;
     }
 
+    /// <summary>
+    /// One address's Bitcoin balance, from the first of the wallet's Esplora servers that answers — the
+    /// same list, the same deadline and the same bench as the address scan (only the user's own server
+    /// when they chose one). It asked mempool.space alone: once that server starts refusing and then
+    /// holding requests open, each read waited twenty seconds and came back "unavailable" while the
+    /// next server would have answered in under a second.
+    /// </summary>
     private static async Task<ChainBalance?> GetBtcAsync(string address, CancellationToken ct)
     {
-        using var res = await Http.GetAsync(
-            $"{EsploraUtxoExplorer.BaseUrlFor("BTC")}/address/{Uri.EscapeDataString(address)}", ct);
-        if (!res.IsSuccessStatusCode) return null;
-        using var doc = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
-        var funded = doc.RootElement.GetProperty("chain_stats").GetProperty("funded_txo_sum").GetInt64();
-        var spent = doc.RootElement.GetProperty("chain_stats").GetProperty("spent_txo_sum").GetInt64();
-        var sats = funded - spent;
-        return new ChainBalance(ChainId.Btc, address, sats / 100_000_000m, "BTC");
+        var bases = EsploraUtxoExplorer.BasesFor("BTC");
+        foreach (var apiBase in ExplorerHttp.HealthyFirst(bases))
+        {
+            try
+            {
+                using var res = await ExplorerHttp.GetAsync(
+                    Http, $"{apiBase}/address/{Uri.EscapeDataString(address)}", ct, attempts: 1);
+                if (res.IsSuccessStatusCode)
+                {
+                    using var doc = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+                    var stats = doc.RootElement.GetProperty("chain_stats");
+                    var sats = stats.GetProperty("funded_txo_sum").GetInt64() - stats.GetProperty("spent_txo_sum").GetInt64();
+                    return new ChainBalance(ChainId.Btc, address, sats / 100_000_000m, "BTC");
+                }
+
+                if (!ExplorerHttp.IsTransient(res.StatusCode)) return null;   // a definite "no"
+                if (bases.Count > 1) ExplorerHttp.Bench(apiBase);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex) when (ExplorerHttp.IsTransient(ex) || ex is HttpRequestException or JsonException)
+            {
+                if (bases.Count > 1) ExplorerHttp.Bench(apiBase);
+            }
+        }
+
+        return null;
     }
 
     private static async Task<ChainBalance?> GetEsploraAsync(

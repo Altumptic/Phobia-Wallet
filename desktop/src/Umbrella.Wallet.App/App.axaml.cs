@@ -41,8 +41,8 @@ public partial class App : Application
             var splash = new SplashWindow();
             splash.Show();
 
-            // Let the intro animate for a beat, then build the main window (its view-model init runs
-            // here) and — after the animation finishes — reveal it and close the splash.
+            // Let the mark draw itself, then build the main window (its view-model init runs here, on the
+            // UI thread, so it waits until the lines are drawn rather than stuttering them) and reveal it.
             DispatcherTimer.RunOnce(() =>
             {
                 var main = new MainWindow
@@ -56,8 +56,8 @@ public partial class App : Application
                     main.Show();
                     main.Activate();
                     splash.Close();
-                }, TimeSpan.FromMilliseconds(250));
-            }, TimeSpan.FromMilliseconds(350));
+                }, TimeSpan.FromMilliseconds(200));
+            }, TimeSpan.FromMilliseconds(1100));
 
             // While the lock screen waits for the password: compile the vault's key derivation and the
             // address derivation once, off the UI thread, so the first unlock runs warm.

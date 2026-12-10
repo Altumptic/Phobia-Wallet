@@ -61,7 +61,7 @@ public sealed record SendReceiptVm(
     {
         SendReceiptState.Confirmed => "UmPos",
         SendReceiptState.Broadcast => "UmAccentBright",
-        _ => "#E7CA83",
+        _ => Theming.WarnHex,
     };
 
     public string Sticker => State switch

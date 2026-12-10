@@ -39,7 +39,7 @@ public partial class MainViewModel
 
     /// <summary>e.g. "5 of 7 protections active" — only the rows the user can actually turn on count.</summary>
     [ObservableProperty] private string _securityScoreLabel = string.Empty;
-    [ObservableProperty] private string _securityScoreColor = "#8FCB9B";
+    [ObservableProperty] private string _securityScoreColor = Theming.OkHex;
     [ObservableProperty] private int _securityScoreDone;
     [ObservableProperty] private int _securityScoreTotal;
 
@@ -49,7 +49,7 @@ public partial class MainViewModel
     [ObservableProperty] private int _privacyScoreValue;
     [ObservableProperty] private string _privacyScoreLabel = string.Empty; // "35 / 100"
     [ObservableProperty] private string _privacyGradeLabel = string.Empty; // Strong / Moderate / Exposed
-    [ObservableProperty] private string _privacyGradeColor = "#8FCB9B";
+    [ObservableProperty] private string _privacyGradeColor = Theming.OkHex;
     [ObservableProperty] private string _privacyTopFix = string.Empty;
 
     /// <summary>
@@ -62,9 +62,9 @@ public partial class MainViewModel
     /// </summary>
     public ObservableCollection<PrivacyFindingVm> PrivacyFindings { get; } = [];
 
-    private const string SecGood = "#8FCB9B";
-    private const string SecWarn = "#E7CA83";
-    private const string SecInfo = "#8B909A";
+    private static string SecGood => Theming.OkHex;
+    private static string SecWarn => Theming.WarnHex;
+    private static string SecInfo => Theming.MutedHex;
 
     /// <summary>
     /// Rebuilds the Security Center from live state. Rows that are always true (the vault cipher, the
@@ -155,7 +155,7 @@ public partial class MainViewModel
         SecurityScoreDone = good;
         SecurityScoreTotal = scored;
         SecurityScoreLabel = string.Format(L["sec.scoreFmt"], good, scored);
-        SecurityScoreColor = good == scored ? SecGood : good * 2 >= scored ? SecWarn : "#E09A9A";
+        SecurityScoreColor = good == scored ? SecGood : good * 2 >= scored ? SecWarn : Theming.DangerHex;
 
         // Privacy Radar headline: grade the network/metadata posture (Tor-weighted), from the same live
         // settings, and name the single biggest win. Pure inspector — this screen stays a mirror.
@@ -167,7 +167,7 @@ public partial class MainViewModel
         {
             PrivacyGrade.Strong => SecGood,
             PrivacyGrade.Moderate => SecWarn,
-            _ => "#E09A9A",
+            _ => Theming.DangerHex,
         };
         PrivacyTopFix = privacy.TopFixCode is { } fix ? L["pscore.fix." + fix] : L["pscore.allGood"];
 

@@ -112,7 +112,8 @@ public sealed class OnChainHistoryClient
         try
         {
             var url = $"{apiBase}/address/{Uri.EscapeDataString(address)}/txs";
-            using var res = await Http.GetAsync(url, ct);
+            // The explorers' own deadline: a server holding the request open costs eight seconds, not twenty.
+            using var res = await ExplorerHttp.GetAsync(Http, url, ct, attempts: 1);
             if (!res.IsSuccessStatusCode)
             {
                 if (bench && ((int)res.StatusCode == 429 || (int)res.StatusCode >= 500)) ExplorerHttp.Bench(apiBase);
