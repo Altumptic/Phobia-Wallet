@@ -39,6 +39,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versioning follo
   it on your other device. No server and no account: the file is encrypted so that only the same wallet can
   read it, and it contains no keys. Opening it adds what is missing and overwrites no contact or note.
 
+### Faster unlock
+
+- Unlocking is about a fifth faster (about 1.5 s on the test computer, from 1.85 s): the vault is opened
+  while the panic password is checked, not after it. The encryption settings are unchanged.
+
 ### A warmer look
 
 - The balance, its chart and the actions sit on one card in your accent colour, on the computer and the phone.

@@ -3009,11 +3009,7 @@ public partial class MainViewModel : ViewModelBase
         var timings = UnlockTimings.Start();
         LoadRememberedKeyFile();
         var typed = Password;
-        if (await Task.Run(() => Panic.Matches(typed)))
-        {
-            PanicWipe();
-            return;
-        }
+        var panicCheck = Task.Run(() => Panic.Matches(typed));
 
         // Somebody who finds this window open can otherwise type guesses as fast as they can type.
         // After three free mistakes the wait doubles, so the tenth guess costs minutes. It is not a
@@ -3023,18 +3019,31 @@ public partial class MainViewModel : ViewModelBase
             _uiSettings.FailedUnlocks, _uiSettings.LastFailedUnlockUtc, DateTimeOffset.UtcNow);
         if (wait > TimeSpan.Zero)
         {
-            Fail(string.Format(Loc.Instance["unlock.throttled"], UnlockThrottle.Describe(wait)));
+            if (await panicCheck) PanicWipe();
+            else Fail(string.Format(Loc.Instance["unlock.throttled"], UnlockThrottle.Describe(wait)));
             return;
         }
 
-        timings.Mark("panic-check");
         await RunBusyAsync(async () =>
         {
             timings.Mark("busy");
+            // The vault is opened while the panic password is being checked: each is a deliberately slow
+            // key derivation, and one after the other they were most of the wait. The panic answer is
+            // still read first, and a match wipes before anything is opened on screen.
+            var opening = _vault.UnlockAsync(typed);
+            if (await panicCheck)
+            {
+                try { await opening; }
+                catch { /* the panic password does not open the vault */ }
+                PanicWipe();
+                return;
+            }
+
+            timings.Mark("panic-check");
             string mnemonic;
             try
             {
-                mnemonic = await _vault.UnlockAsync(Password);
+                mnemonic = await opening;
                 timings.Mark("vault-opened");
             }
             catch
