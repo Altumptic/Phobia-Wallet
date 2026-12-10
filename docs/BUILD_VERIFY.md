@@ -123,7 +123,7 @@ You need the .NET SDK pinned in [`global.json`](../global.json) (8.0.423, latest
 ```bash
 git clone https://github.com/Altumptic/Phobia-Wallet.git
 cd Phobia-Wallet
-git checkout v4.10.0-beta.7          # the tag on the release page — never a moving branch
+git checkout v4.10.0-beta.8          # the tag on the release page — never a moving branch
 dotnet test desktop/Umbrella.Wallet.sln -c Release --filter "Category!=Live"
 ```
 

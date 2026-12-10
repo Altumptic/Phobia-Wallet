@@ -1,7 +1,7 @@
 # Phobia Wallet — roadmap
 
-**Product version:** 4.10.0-beta.7, shown to people as “Beta” (betas are not numbered in the app, the release titles or these documents).  
-**Public build:** [4.10.0-beta.7](https://github.com/Altumptic/Phobia-Wallet/releases/tag/v4.10.0-beta.7), published 2026-12-10 from [#190](https://github.com/Altumptic/Phobia-Wallet/pull/190).  
+**Product version:** 4.10.0-beta.8, shown to people as “Beta” (betas are not numbered in the app, the release titles or these documents).  
+**Public build:** [4.10.0-beta.8](https://github.com/Altumptic/Phobia-Wallet/releases/tag/v4.10.0-beta.8), 2026-12-10.  
 **Status date:** 2026-12-10. Change this line whenever a status in this file changes.  
 **Standard:** Altumptic Product Security Baseline v1.0, class A (custody) — [PSB.md](PSB.md).  
 **Owner:** the maintainer. **Review:** at every release, and once a month (see [STANDARDS.md](STANDARDS.md)).
@@ -73,7 +73,7 @@ All P1 items from the 2026 backlog are closed (§5). Open items that users will 
 | P1.3 | THORChain refund detail and retry for a failed broadcast (N.9) | 🟡 Paid as quoted and followed to the end is done. The remaining parts are the refund detail and the retry. |
 | P1.4 | Load older history where a source has a cursor (N.13) | 📅 |
 | P1.5 | Electrum-server option for BTC and LTC, and a documented self-hosted setup | 📅 |
-| P1.6 | Settings, the wallet list and the address counters sealed (PSB exception E-1) | 📅 Review by 2027-04-30. Moving the counters is a change of its own, because they set how far each wallet is scanned for funds. |
+| P1.6 | Settings, the wallet list and the address counters sealed (PSB exception E-1) | 🟡 Wallet names and private settings sealed on Windows and Android (4.10.0-beta.8). Open: the address counters, and Linux. Review by 2027-04-30. |
 
 ### P2 — privacy and hardware
 
@@ -202,7 +202,7 @@ Each exception has an end date and a compensating control. An exception past its
 
 | ID | Deviation | Ends | Owner | Status |
 |---|---|---|---|---|
-| E-1 | Settings, the wallet list and the address counters are plain text (owner-only) | 2027-04-30 | maintainer | Narrowed 2026-10-30; history and activity are sealed |
+| E-1 | Address counters and non-private settings are plain text; on Linux names and private settings too | 2027-04-30 | maintainer | Narrowed 2026-12-10 |
 | E-4 | Monero daemon's HTTP Digest login uses MD5 | 2027-04-30 | upstream | Review |
 
 ---
