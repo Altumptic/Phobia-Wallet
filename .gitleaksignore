@@ -21,3 +21,13 @@ c4cf437a4089073c80c5bb22be6f05d535120964:backend/src/telegram/telegram-webhook.c
 
 # Removed web demo mode: the published demo account's password ("demo12345"), shown on its login page.
 c4cf437a4089073c80c5bb22be6f05d535120964:src/lib/api/demo.ts:umbrella-password-in-config:8
+
+# The same four lines in an older commit, reachable only from the tag v1.7.0 (read 2026-12-10).
+4e35affd522acce79183d4848e03169532b735b7:backend/src/webhooks/webhooks.controller.ts:umbrella-generic-api-key:29
+4e35affd522acce79183d4848e03169532b735b7:backend/src/webhooks/webhooks.controller.ts:umbrella-generic-api-key:49
+4e35affd522acce79183d4848e03169532b735b7:backend/src/linked-bank-accounts/linked-bank-accounts.service.ts:umbrella-generic-api-key:99
+4e35affd522acce79183d4848e03169532b735b7:backend/src/telegram/telegram-webhook.controller.ts:umbrella-generic-api-key:21
+
+# Removed web stack, tag v1.7.0: the fixed password of the built-in "demo mode" account, which lived
+# entirely in the browser and opened nothing on any server (read 2026-12-10).
+4e35affd522acce79183d4848e03169532b735b7:src/lib/api/demo.ts:umbrella-password-in-config:8
