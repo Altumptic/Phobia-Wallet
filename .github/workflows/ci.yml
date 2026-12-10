@@ -13,6 +13,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The experimental Rust core (docs/adr/0001-rust-core.md): not shipped, but it must keep opening the
+  # same vault files the app writes.
+  rust-core:
+    name: rust core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Format, lint, test
+        working-directory: core
+        run: |
+          rustup component add rustfmt clippy
+          cargo fmt --check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --release --locked
+
   desktop:
     name: desktop
     runs-on: ubuntu-latest

@@ -70,6 +70,8 @@ Phobia is a non-custodial crypto wallet (.NET 8 + Avalonia) for **Windows and Li
 | Document | Description |
 |---|---|
 | [PSB.md](PSB.md) | Altumptic Product Security Baseline, class A: each requirement with its proof, and the dated exceptions |
+| [COMPLIANCE.md](COMPLIANCE.md) | Threats, controls and their tests, mapped to GDPR, CRA, ISO 27001, OWASP MASVS and WCAG, with the gaps |
+| [adr/0001-rust-core.md](adr/0001-rust-core.md) | Why a Rust core, what was measured, and the order of the migration |
 | [AUDIT_SCOPE.md](AUDIT_SCOPE.md) | What an external security review covers, in which order, and what is published afterwards |
 | [PRODUCT-QUALITY.md](PRODUCT-QUALITY.md) | What people notice, what makes the wallet worth choosing, the quality bar and the 30/60/90-day plan |
 | [STANDARDS.md](STANDARDS.md) | How every document is written, labelled, dated and kept current |
