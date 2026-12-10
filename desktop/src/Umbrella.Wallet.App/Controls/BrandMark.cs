@@ -29,7 +29,7 @@ public enum BrandKind
 public sealed class BrandMark : Panel
 {
     public static readonly StyledProperty<bool> GlowProperty =
-        AvaloniaProperty.Register<BrandMark, bool>(nameof(Glow), defaultValue: true);
+        AvaloniaProperty.Register<BrandMark, bool>(nameof(Glow), defaultValue: false);
 
     public static readonly StyledProperty<BrandKind> KindProperty =
         AvaloniaProperty.Register<BrandMark, BrandKind>(nameof(Kind), defaultValue: BrandKind.Mark);
@@ -39,7 +39,6 @@ public sealed class BrandMark : Panel
     public BrandMark()
     {
         _glow.Bind(DropShadowEffect.ColorProperty, this.GetResourceObservable("UmGlow"));
-        Effect = _glow;
         IsHitTestVisible = false;
         Build();
     }

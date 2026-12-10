@@ -355,16 +355,12 @@
                   HorizontalContentAlignment="Center" Margin="0,16,0,0"
                   IsEnabled="{Binding !IsBusy}" Command="{Binding UnlockCommand}"/>
           <!-- The two quiet options, side by side under the button, the same small size. -->
-          <UniformGrid Columns="2" HorizontalAlignment="Center" Margin="0,14,0,0" ColumnSpacing="10">
-            <Button Classes="ghost" FontSize="11.5" Padding="12,5" MinHeight="0" MinWidth="150"
-                    HorizontalContentAlignment="Center"
-                    Content="{Binding [unlock.advanced], Source={x:Static app:Loc.Instance}}"
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0" Spacing="12">
+            <Button Classes="link" Content="{Binding [unlock.advanced], Source={x:Static app:Loc.Instance}}"
                     Command="{Binding ToggleUnlockAdvancedCommand}"/>
-            <Button Classes="ghost" FontSize="11.5" Padding="12,5" MinHeight="0" MinWidth="150"
-                    HorizontalContentAlignment="Center"
-                    Content="{Binding [unlock.forgot], Source={x:Static app:Loc.Instance}}"
+            <Button Classes="link" Content="{Binding [unlock.forgot], Source={x:Static app:Loc.Instance}}"
                     Command="{Binding BeginPasswordResetCommand}"/>
-          </UniformGrid>
+          </StackPanel>
         </StackPanel>
 
         <!-- Forgot-password: restore this wallet from its recovery phrase + a new password -->

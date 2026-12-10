@@ -187,7 +187,6 @@ public sealed class UiSettings
                 {
                     Language = DefaultLanguage(),
                     BrandVersion = CurrentBrandVersion,
-                    // The phone app is designed in Ice; the desktop keeps Phobia's violet.
                     Theme = Theming.DefaultTheme,
                 };
             var settings = JsonSerializer.Deserialize<UiSettings>(File.ReadAllText(Path)) ?? new UiSettings();
@@ -223,15 +222,15 @@ public sealed class UiSettings
         // The floating crystals read as stray pixels on the page, not as decoration (version 3): off
         // once for everybody, still one switch away in Settings → Appearance.
         if (settings.BrandVersion < 3) settings.FloatingCrystals = false;
-        // The Altumptic style became the default: whoever was still on the previous default moves to it.
-        // A theme somebody chose stays; Phobia's violet is one tap away in Settings.
-        if (settings.BrandVersion < 4 && settings.Theme is "phobia" or "ice") settings.Theme = Theming.DefaultTheme;
+        // Version 4: the older colour themes were retired for the Altumptic set. A saved theme that no
+        // longer exists falls back to the default when the settings are read.
+        if (!Theming.IsKnown(settings.Theme)) settings.Theme = Theming.DefaultTheme;
         settings.BrandVersion = CurrentBrandVersion;
         return true;
     }
 
-    /// <summary>1 = the first Phobia build (blue); 2 = Phobia's violet, clean look; 3 = the beta
-    /// (floating crystals off).</summary>
+    /// <summary>1 = the first Phobia build; 2 = its clean look; 3 = floating crystals off; 4 = the
+    /// Altumptic themes.</summary>
     public const int CurrentBrandVersion = 4;
 
     /// <summary>The OS UI language if Phobia ships a translation for it, otherwise English.</summary>

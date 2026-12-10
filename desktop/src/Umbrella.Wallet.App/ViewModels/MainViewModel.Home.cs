@@ -483,7 +483,7 @@ public partial class MainViewModel
 
     /// <summary>The four themes offered on the home screen — Phobia's own blue first; every other one is
     /// in Settings.</summary>
-    private static readonly string[] SwatchThemes = ["altumptic", "altumptic-dark", "phobia", "black"];
+    private static readonly string[] SwatchThemes = ["altumptic", "snow", "altumptic-dark", "midnight"];
 
     public IReadOnlyList<ThemeSwatch> ThemeSwatches => SwatchThemes
         .Where(Theming.IsKnown)

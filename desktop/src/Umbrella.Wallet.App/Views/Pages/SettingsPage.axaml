@@ -337,7 +337,13 @@
              during initialisation and overwrote the saved choice. -->
         <ComboBox ItemsSource="{Binding SidebarPositions}"
                   SelectedValue="{Binding SidebarPosition, Mode=TwoWay}"
-                  Width="260" HorizontalAlignment="Left"/>
+                  Width="260" HorizontalAlignment="Left">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Text="{Binding Converter={x:Static app:SidebarPositionName.Instance}}"/>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
 
       </StackPanel>
     </Border>
@@ -381,7 +387,8 @@
           <ToggleSwitch Grid.Column="1" IsChecked="{Binding StickersEnabled, Mode=TwoWay}" OnContent="" OffContent=""/>
         </Grid>
         <!-- Individual toggles (only meaningful while the master toggle is on). -->
-        <StackPanel IsVisible="{Binding AnimationsEnabled}" Spacing="6" Margin="0,4,0,0">
+        <!-- The crystal effects belonged to the retired themes; the house style has none. -->
+        <StackPanel IsVisible="False" Spacing="6" Margin="0,4,0,0">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="{Binding [settings.floating], Source={x:Static app:Loc.Instance}}" VerticalAlignment="Center" FontSize="13"/>
             <ToggleSwitch Grid.Column="1" IsChecked="{Binding FloatingCrystals, Mode=TwoWay}" OnContent="" OffContent=""/>

@@ -222,3 +222,15 @@ public sealed class ChartLinePointConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+/// <summary>Where the navigation sits, in the user's language. The stored value stays "Left", "Top"…</summary>
+public sealed class SidebarPositionName : Avalonia.Data.Converters.IValueConverter
+{
+    public static readonly SidebarPositionName Instance = new();
+
+    public object? Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) =>
+        value is string position ? Loc.Instance["nav.pos." + position] : value;
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) =>
+        throw new NotSupportedException();
+}

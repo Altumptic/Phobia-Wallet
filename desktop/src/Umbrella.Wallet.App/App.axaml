@@ -160,8 +160,8 @@
         <!-- Base button: glassy, rounded, springy hover/press, clear disabled state.
              RenderTransformOrigin keeps the press-scale centred instead of pulling to a corner. -->
         <Style Selector="Button">
-            <Setter Property="CornerRadius" Value="15" />
-            <Setter Property="Padding" Value="16,11" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="16,10" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="BorderThickness" Value="1" />
@@ -176,10 +176,10 @@
             </Setter>
         </Style>
         <Style Selector="Button:pointerover">
-            <Setter Property="RenderTransform" Value="scale(1.015)" />
+            <Setter Property="RenderTransform" Value="none" />
         </Style>
         <Style Selector="Button:pressed">
-            <Setter Property="RenderTransform" Value="scale(0.965)" />
+            <Setter Property="RenderTransform" Value="scale(0.985)" />
         </Style>
         <Style Selector="Button:disabled">
             <Setter Property="Opacity" Value="0.4" />
@@ -451,34 +451,38 @@
             <Setter Property="BoxShadow" Value="0 0 0 0 #00000000" />
         </Style>
 
-        <!-- Ghost: quiet secondary action. Frosted-glass fill (translucent white over the
-             indigo base) instead of a flat block, so cards read as layered rather than painted. -->
+        <!-- Ghost: the quiet secondary action — an outline on the page. -->
         <Style Selector="Button.ghost">
             <Setter Property="Foreground" Value="{DynamicResource UmText}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource UmBorder3}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource UmBorder2}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="20,12" />
-            <Setter Property="MinHeight" Value="46" />
-            <!-- Frosted glass: brighter at the top edge for a sheen. -->
-            <Setter Property="Background">
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                    <GradientStop Offset="0" Color="#2EFFFFFF" />
-                    <GradientStop Offset="1" Color="#0AFFFFFF" />
-                </LinearGradientBrush>
-            </Setter>
-        </Style>
-        <Style Selector="Button.ghost /template/ ContentPresenter">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <BrushTransition Property="Background" Duration="0:0:0.12" />
-                </Transitions>
-            </Setter>
+            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontWeight" Value="Medium" />
         </Style>
         <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource UmCardAlt}" />
+            <Setter Property="Background" Value="{DynamicResource UmHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource UmBorder3}" />
+            <Setter Property="Foreground" Value="{DynamicResource UmText}" />
         </Style>
         <Style Selector="Button.ghost:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource UmCardAlt}" />
+        </Style>
+
+        <!-- Link: a lesser choice, written as text. -->
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Foreground" Value="{DynamicResource UmTextDim}" />
+        </Style>
+        <Style Selector="Button.link:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource UmText}" />
         </Style>
 
         <!-- Keyboard highlight (command palette): the row ↑/↓ has landed on. Reads as "pressed
@@ -513,13 +517,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource UmBorder3}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="18" />
-            <!-- Glass key: a bright top-edge sheen so tiles feel raised. -->
-            <Setter Property="Background">
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                    <GradientStop Offset="0" Color="#33FFFFFF" />
-                    <GradientStop Offset="1" Color="#0BFFFFFF" />
-                </LinearGradientBrush>
-            </Setter>
+            <Setter Property="Background" Value="{DynamicResource UmCard}" />
             <Setter Property="Foreground" Value="{DynamicResource UmTextSoft}" />
             <Setter Property="Height" Value="68" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -805,7 +803,7 @@
             <Setter Property="Background" Value="{DynamicResource UmInput}" />
             <Setter Property="BorderBrush" Value="{DynamicResource UmBorder2}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="15" />
+            <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="15,12" />
             <Setter Property="Foreground" Value="{DynamicResource UmText}" />
             <Setter Property="FontWeight" Value="Medium" />
@@ -854,7 +852,7 @@
             <Setter Property="Background" Value="{DynamicResource UmInput}" />
             <Setter Property="BorderBrush" Value="{DynamicResource UmBorder2}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="15" />
+            <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="15,12" />
             <Setter Property="MinHeight" Value="48" />
             <Setter Property="Foreground" Value="{DynamicResource UmText}" />
