@@ -143,22 +143,25 @@
 
         <!-- Side by side where they fit; on a phone the second one goes under the first. -->
         <WrapPanel HorizontalAlignment="Center" Margin="0,18,0,0">
-          <Button Classes="primary" Margin="6" Content="{Binding [onboard.createBtn], Source={x:Static app:Loc.Instance}}" Command="{Binding GoToCreateCommand}"/>
-          <Button Classes="ghost" Margin="6" Content="{Binding [onboard.importBtn], Source={x:Static app:Loc.Instance}}" Command="{Binding GoToImportCommand}"/>
-          <Button Classes="ghost" Margin="6" Content="{Binding [onboard.watchBtn], Source={x:Static app:Loc.Instance}}" Command="{Binding GoToWatchCommand}"/>
+          <Button Classes="primary" Margin="6" MinWidth="220" Content="{Binding [onboard.createBtn], Source={x:Static app:Loc.Instance}}" Command="{Binding GoToCreateCommand}"/>
+          <Button Classes="ghost" Margin="6" MinWidth="220" MinHeight="50" Content="{Binding [onboard.importBtn], Source={x:Static app:Loc.Instance}}" Command="{Binding GoToImportCommand}"/>
+          <Button Classes="ghost" Margin="6" MinWidth="220" MinHeight="50" Content="{Binding [onboard.watchBtn], Source={x:Static app:Loc.Instance}}" Command="{Binding GoToWatchCommand}"/>
         </WrapPanel>
 
         <!-- Only while adding an additional wallet: a way back to the wallet you already had. -->
         <Button Classes="ghost" Content="{Binding [onboard.cancelBack], Source={x:Static app:Loc.Instance}}" HorizontalAlignment="Center" Margin="0,14,0,0"
                 IsVisible="{Binding IsAddingWallet}" Command="{Binding CancelAddWalletCommand}"/>
 
-        <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center" Margin="0,28,0,0">
-          <TextBlock Text="{Binding [onboard.builtBy], Source={x:Static app:Loc.Instance}}" Foreground="{DynamicResource UmTextMuted}" FontSize="11" VerticalAlignment="Center"/>
-          <controls:AltumpticMark Width="24" Height="24" VerticalAlignment="Center"/>
-          <TextBlock Text="Altumptic" FontFamily="{StaticResource UmMakerFont}" FontSize="13.5" FontWeight="Bold"
-                     VerticalAlignment="Center"/>
+        <!-- Two short lines rather than one long one, so nothing is cut off on a phone. -->
+        <StackPanel Spacing="6" Margin="0,28,0,16">
+          <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
+            <TextBlock Text="{Binding [onboard.builtBy], Source={x:Static app:Loc.Instance}}" Foreground="{DynamicResource UmTextMuted}" FontSize="11" VerticalAlignment="Center"/>
+            <controls:AltumpticMark Width="22" Height="22" VerticalAlignment="Center"/>
+            <TextBlock Text="Altumptic" FontFamily="{StaticResource UmMakerFont}" FontSize="13.5" FontWeight="Bold"
+                       VerticalAlignment="Center"/>
+          </StackPanel>
           <TextBlock Text="{Binding [onboard.brandTagline], Source={x:Static app:Loc.Instance}}" Foreground="{DynamicResource UmTextMuted}" FontSize="11"
-                     VerticalAlignment="Center"/>
+                     TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
         </StackPanel>
       </StackPanel>
 

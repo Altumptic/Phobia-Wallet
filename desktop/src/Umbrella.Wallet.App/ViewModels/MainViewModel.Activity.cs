@@ -710,6 +710,7 @@ public partial class MainViewModel
             var csv = HistoryCsv.Build(rows);
             // UTF-8 with BOM so a spreadsheet (Excel especially) reads non-ASCII labels correctly.
             await System.IO.File.WriteAllTextAsync(path, csv, new System.Text.UTF8Encoding(true));
+            if (FinishSaveAsync is not null) await FinishSaveAsync(path);
             ShowToast(Loc.Instance["activity.exportOk"], isError: false);
             StatusMessage = string.Format(Loc.Instance["activity.exportDone"], rows.Count);
         }

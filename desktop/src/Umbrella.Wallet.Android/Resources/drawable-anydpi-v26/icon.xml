@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8 and later: the launcher shapes this itself. Without it, an old-style icon is shrunk
+     onto a white circle. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@color/phobia_icon_bg" />
+  <foreground android:drawable="@drawable/icon_foreground" />
+</adaptive-icon>

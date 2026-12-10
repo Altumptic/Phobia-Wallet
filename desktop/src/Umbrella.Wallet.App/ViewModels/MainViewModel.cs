@@ -5325,6 +5325,10 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Raised by the view to pick an image file (avatar/banner/background) to open.</summary>
     public Func<Task<string?>>? PickImageAsync { get; set; }
 
+    /// <summary>Called after a picked save file has been written. Where the system gave a document
+    /// rather than a path (Android), this is what puts the bytes into it.</summary>
+    public Func<string, Task>? FinishSaveAsync { get; set; }
+
     // --- Profile customisation: the user's own avatar, banner and sidebar background. Each is a
     // file they pick; we copy it into the data folder so it survives and never has to be bundled. ---
     [ObservableProperty] private Bitmap? _avatarImage;
@@ -5488,6 +5492,11 @@ public partial class MainViewModel : ViewModelBase
         if (string.IsNullOrWhiteSpace(path)) return;
 
         var (ok, message) = await VaultBackup.ExportAsync(path);
+        if (ok && FinishSaveAsync is not null)
+        {
+            try { await FinishSaveAsync(path); }
+            catch (Exception ex) { (ok, message) = (false, ex.Message); }   // never "saved" when it was not
+        }
         if (ok) BackupStatus = message; else BackupError = message;
     }
 

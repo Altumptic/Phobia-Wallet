@@ -56,8 +56,8 @@ public partial class App : Application
                     main.Show();
                     main.Activate();
                     splash.Close();
-                }, TimeSpan.FromMilliseconds(200));
-            }, TimeSpan.FromMilliseconds(1100));
+                }, TimeSpan.FromMilliseconds(150));
+            }, TimeSpan.FromMilliseconds(750));
 
             // While the lock screen waits for the password: compile the vault's key derivation and the
             // address derivation once, off the UI thread, so the first unlock runs warm.

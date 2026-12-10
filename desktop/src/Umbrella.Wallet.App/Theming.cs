@@ -274,7 +274,11 @@ public static class Theming
             : Avalonia.Styling.ThemeVariant.Dark;
 
         Current = id;
+        Applied?.Invoke();
     }
+
+    /// <summary>Raised after a theme is applied; the phone repaints its system bars.</summary>
+    public static event Action? Applied;
 
     /// <summary>The theme dictionary in use, replaced whole by the next <see cref="Apply"/>.</summary>
     private static Avalonia.Controls.ResourceDictionary? _applied;

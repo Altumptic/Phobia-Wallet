@@ -328,6 +328,7 @@ public partial class MainViewModel
         try
         {
             await File.WriteAllBytesAsync(path, psbt.ToBytes());
+            if (FinishSaveAsync is not null) await FinishSaveAsync(path);
             StatusMessage = Loc.Instance["psbt.saved"];
         }
         catch (Exception ex)

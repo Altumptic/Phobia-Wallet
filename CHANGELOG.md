@@ -6,6 +6,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versioning follo
 
 ## [Unreleased]
 
+### Android: locking and backups
+
+- **The phone app now locks** (PHB-2026-12, High). Auto-lock existed only on the desktop: on Android the
+  wallet stayed open indefinitely. It now locks after the idle time, when you come back after being away
+  that long, and as soon as you leave if you chose that. Until you update, lock it yourself.
+- **Saving and restoring a backup, exporting the history and PSBT files work on the phone.** The buttons
+  did nothing there. **If you thought you saved a backup file from the Android Beta, you did not:** make
+  one after updating, and keep your recovery phrase written down.
+
+### A new look
+
+- Phobia in the Altumptic style: seven calm themes (the older ones are gone), a one-column home screen,
+  a new app icon.
+
 ### Zcash: ready for NU7
 
 - **Zcash sends are now v5 transactions.** Zcash's upgrade NU7 activates at block 3,543,405, and from that

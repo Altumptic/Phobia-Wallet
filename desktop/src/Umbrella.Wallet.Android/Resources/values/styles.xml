@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="phobia_bg">#071021</color>
-  <style name="PhobiaTheme" parent="@style/Theme.AppCompat.NoActionBar">
+  <!-- The default theme's paper, shown while the app starts; after that MainActivity paints the
+       system bars in whichever theme the user chose. -->
+  <color name="phobia_bg">#ECEAE4</color>
+  <color name="phobia_icon_bg">#141413</color>
+  <style name="PhobiaTheme" parent="@style/Theme.AppCompat.Light.NoActionBar">
     <item name="android:windowBackground">@color/phobia_bg</item>
     <item name="android:statusBarColor">@color/phobia_bg</item>
     <item name="android:navigationBarColor">@color/phobia_bg</item>
+    <item name="android:windowLightStatusBar">true</item>
   </style>
   <style name="PhobiaTheme.NoActionBar" parent="PhobiaTheme">
     <item name="windowActionBar">false</item>
