@@ -3,7 +3,7 @@
 Phobia is a self-custody wallet. A bug here can cost somebody everything they hold, so this page is
 specific rather than reassuring.
 
-- How Phobia meets the Altumptic Product Security Baseline, with the proof for each point and the
+- How Phobia meets Strata, the Altumptic Product Security Baseline, with the proof for each point and the
   exceptions that remain: **[docs/PSB.md](docs/PSB.md)**.
 - Threat model, cryptography, what is deliberately not protected: **[docs/security-model.md](docs/security-model.md)**
   and **[THREAT_MODEL.md](THREAT_MODEL.md)**.
